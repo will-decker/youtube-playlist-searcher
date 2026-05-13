@@ -3,16 +3,20 @@ const YOUTUBE_API_URL = 'https://www.googleapis.com/youtube/v3';
 
 export default async function handler(req, res) {
   const { playlistId, pageToken } = req.query;
-  const token = pageToken === undefined ? '' : pageToken;
-  console.log(token)
+  console.log(pageToken)
   try {
-    const fetchURL = `${YOUTUBE_API_URL}/playlistItems?part=snippet&maxResults=50&playlistId=${playlistId}&key=${YOUTUBE_API_KEY}&pageToken=${token}`;
+    let fetchURL = `${YOUTUBE_API_URL}/playlistItems?part=snippet&maxResults=50&playlistId=${playlistId}&key=${YOUTUBE_API_KEY}`;
+    if (pageToken) {
+      fetchURL += `&pageToken=${pageToken}`;
+    }
     console.log(fetchURL)
     const response = await fetch(fetchURL);
     console.log(`res:${response}`)
     console.log(response)
     if (!response.ok) {
-      throw new Error('Failed to fetch playlist items');
+      const errorData = await response.json();
+      console.error('YouTube API Error:', JSON.stringify(errorData, null, 2));
+      throw new Error(errorData.error?.message || 'Failed to fetch playlist items');
     }
 
     const data = await response.json();
