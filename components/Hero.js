@@ -3,10 +3,6 @@ import Button from './Button';
 export default function Hero() {
     return (
         <section className="flex flex-col items-center justify-center py-20 md:py-32 text-center px-4 overflow-hidden relative">
-            {/* Background decorative elements */}
-            <div className="absolute top-10 left-10 w-16 h-16 bg-fuchsia-400 border-3 border-black shadow-neo hidden md:block animate-bounce duration-[3000ms]"></div>
-            <div className="absolute bottom-20 right-20 w-24 h-24 bg-lime-400 border-3 border-black shadow-neo rounded-full hidden md:block animate-pulse"></div>
-
             <div className="relative z-10 max-w-4xl mx-auto">
                 <h1 className="text-6xl md:text-8xl font-display font-bold uppercase leading-[0.9] tracking-tighter mb-6">
                     Stop <span className="text-white bg-black px-2">Scrolling</span>.<br />
