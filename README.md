@@ -14,6 +14,23 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Environment
+
+Copy `.env.example` to `.env.local` and fill in the values you need.
+
+`YOUTUBE_API_KEY` is required for playlist lookup.
+
+Transcript search first uses public captions through `youtube-transcript`. To enable the optional OpenAI fallback for videos without public captions, configure:
+
+```bash
+TRANSCRIPT_FALLBACK_PROVIDER=openai
+TRANSCRIPT_AUDIO_SOURCE_URL_TEMPLATE=https://your-audio-service.example/audio/{videoId}.mp3
+OPENAI_API_KEY=...
+OPENAI_TRANSCRIBE_MODEL=gpt-4o-mini-transcribe
+```
+
+`TRANSCRIPT_AUDIO_SOURCE_URL_TEMPLATE` must include `{videoId}` and return a downloadable audio file (`mp3`, `mp4`, `mpeg`, `mpga`, `m4a`, `wav`, or `webm`). Public captions remain the fast path; the OpenAI transcription path only runs when captions are empty or unavailable and the fallback is fully configured.
+
 You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
 
 [API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.

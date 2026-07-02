@@ -4,7 +4,9 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import Card from '../components/Card';
 import VideoModal from '../components/VideoModal';
+import escapeRegExp from '../lib/escapeRegExp';
 import filterVisibleVideos from '../lib/filterVisibleVideos';
+const { parsePlaylistId } = require('../lib/playlistId');
 
 export default function Search() {
   const [playlistId, setPlaylistId] = useState('');
@@ -20,23 +22,22 @@ export default function Search() {
     event.preventDefault();
     setError(null);
 
-    // Extract playlist ID if a full URL is provided
-    let cleanPlaylistId = playlistId.trim();
-    if (cleanPlaylistId.includes('list=')) {
-      cleanPlaylistId = cleanPlaylistId.split('list=')[1].split('&')[0];
-    } else if (cleanPlaylistId.includes('playlist/')) {
-      // Handle cases like youtube.com/playlist/ID
-      cleanPlaylistId = cleanPlaylistId.split('playlist/')[1].split('?')[0];
+    const parsedPlaylist = parsePlaylistId(playlistId);
+    if (parsedPlaylist.error) {
+      setError(parsedPlaylist.error);
+      setVideos([]);
+      setNextPageToken('');
+      return;
     }
 
     try {
       setIsLoading(true);
-      const fetchURL = `/api/playlist?playlistId=${cleanPlaylistId}`;
+      const fetchURL = `/api/playlist?playlistId=${encodeURIComponent(parsedPlaylist.playlistId)}`;
       const response = await fetch(fetchURL);
 
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error?.message || 'Failed to fetch playlist items');
+        throw new Error(errData.error?.message || errData.error || 'Failed to fetch playlist items');
       }
 
       const data = await response.json();
@@ -57,17 +58,18 @@ export default function Search() {
   const handleLoadMore = async () => {
     try {
       setIsLoading(true);
-      // We need to use the same logic again, ideally this should be a state or extracted function but keeping it simple for now
-      let cleanPlaylistId = playlistId.trim();
-      if (cleanPlaylistId.includes('list=')) {
-        cleanPlaylistId = cleanPlaylistId.split('list=')[1].split('&')[0];
+      const parsedPlaylist = parsePlaylistId(playlistId);
+      if (parsedPlaylist.error) {
+        setError(parsedPlaylist.error);
+        return;
       }
 
       const response = await fetch(
-        `/api/playlist?playlistId=${cleanPlaylistId}&pageToken=${nextPageToken}`
+        `/api/playlist?playlistId=${encodeURIComponent(parsedPlaylist.playlistId)}&pageToken=${encodeURIComponent(nextPageToken)}`
       );
       if (!response.ok) {
-        throw new Error('Failed to fetch playlist items');
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.error?.message || errData.error || 'Failed to fetch playlist items');
       }
 
       const data = await response.json();
@@ -140,7 +142,7 @@ export default function Search() {
                 // Helper for highlighting
                 const highlightText = (text, term) => {
                   if (!term) return text;
-                  const parts = text.split(new RegExp(`(${term})`, 'gi'));
+                  const parts = text.split(new RegExp(`(${escapeRegExp(term)})`, 'gi'));
                   return parts.map((part, i) =>
                     part.toLowerCase() === term.toLowerCase()
                       ? <span key={i} className="bg-lime-400 text-black px-0.5">{part}</span>

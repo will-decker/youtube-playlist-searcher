@@ -1,20 +1,29 @@
-import { YoutubeTranscript } from 'youtube-transcript';
+import { resolveTranscript } from '../../lib/transcriptPipeline';
 
 export default async function handler(req, res) {
     const { videoId } = req.query;
 
+    if (!videoId || typeof videoId !== 'string') {
+        return res.status(400).json({
+            status: 'error',
+            source: 'request',
+            transcript: [],
+            message: 'A videoId query parameter is required.',
+        });
+    }
+
     try {
-        const transcript = await YoutubeTranscript.fetchTranscript(videoId);
+        const result = await resolveTranscript(videoId);
+        const statusCode = result.status === 'error' ? 502 : 200;
 
-        if (!transcript || transcript.length === 0) {
-            // Fallback or explicit 404
-            return res.status(404).json({ error: 'No transcript found for this video.' });
-        }
-
-        res.status(200).json(transcript);
+        return res.status(statusCode).json(result);
     } catch (error) {
         console.warn('Transcript Fetch Error:', error.message);
-        // Return 404 for any fetch error to keep UI clean
-        res.status(404).json({ error: 'Transcript unavailable.' });
+        return res.status(500).json({
+            status: 'error',
+            source: 'server',
+            transcript: [],
+            message: 'Transcript lookup failed unexpectedly.',
+        });
     }
 }

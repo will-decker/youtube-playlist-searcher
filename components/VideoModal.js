@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import Button from './Button';
 import Input from './Input';
+import escapeRegExp from '../lib/escapeRegExp';
 
 export default function VideoModal({ video, onClose }) {
     const [transcript, setTranscript] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [transcriptStatus, setTranscriptStatus] = useState(null);
     const [search, setSearch] = useState('');
 
     useEffect(() => {
@@ -17,11 +19,29 @@ export default function VideoModal({ video, onClose }) {
     const fetchTranscript = async () => {
         setLoading(true);
         setError(null);
+        setTranscript([]);
+        setTranscriptStatus(null);
         try {
             const res = await fetch(`/api/transcript?videoId=${video.snippet.resourceId.videoId}`);
-            if (!res.ok) throw new Error('No transcript found');
             const data = await res.json();
-            setTranscript(data);
+            if (!res.ok) throw new Error(data.message || data.error || 'Transcript lookup failed');
+
+            if (Array.isArray(data)) {
+                setTranscript(data);
+                setTranscriptStatus({
+                    status: data.length > 0 ? 'ready' : 'unavailable',
+                    source: 'youtube-transcript',
+                    message: data.length > 0 ? 'Public captions loaded.' : 'No transcript lines were returned.',
+                });
+                return;
+            }
+
+            setTranscript(data.transcript || []);
+            setTranscriptStatus({
+                status: data.status,
+                source: data.source,
+                message: data.message,
+            });
         } catch (e) {
             setError(e.message);
         } finally {
@@ -35,7 +55,7 @@ export default function VideoModal({ video, onClose }) {
 
     const highlightText = (text, term) => {
         if (!term) return text;
-        const parts = text.split(new RegExp(`(${term})`, 'gi'));
+        const parts = text.split(new RegExp(`(${escapeRegExp(term)})`, 'gi'));
         return parts.map((part, i) =>
             part.toLowerCase() === term.toLowerCase()
                 ? <span key={i} className="bg-lime-400 text-black px-0.5 font-bold">{part}</span>
@@ -47,7 +67,7 @@ export default function VideoModal({ video, onClose }) {
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-300">
-            <div className="bg-white border-3 border-black shadow-neo w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden relative">
+            <div className="bg-white border-3 border-black shadow-neo w-full max-w-4xl h-[90vh] flex flex-col overflow-hidden relative">
                 <button
                     onClick={onClose}
                     className="absolute top-4 right-4 bg-red-500 text-white font-bold w-8 h-8 flex items-center justify-center border-2 border-black shadow-neo-sm hover:translate-y-px hover:shadow-none transition-all z-10"
@@ -55,9 +75,9 @@ export default function VideoModal({ video, onClose }) {
                     X
                 </button>
 
-                <div className="flex flex-col md:flex-row h-full">
+                <div className="flex min-h-0 flex-1 flex-col md:flex-row">
                     {/* Left: Video Player & Info */}
-                    <div className="w-full md:w-1/2 p-6 border-b-3 md:border-b-0 md:border-r-3 border-black bg-gray-50 overflow-y-auto">
+                    <div className="h-[42%] w-full shrink-0 md:h-auto md:w-1/2 md:shrink md:min-h-0 p-6 border-b-3 md:border-b-0 md:border-r-3 border-black bg-gray-50 overflow-y-auto">
                         <div className="aspect-video bg-black border-3 border-black mb-4 shadow-neo-sm">
                             <iframe
                                 width="100%"
@@ -81,12 +101,19 @@ export default function VideoModal({ video, onClose }) {
                     </div>
 
                     {/* Right: Transcript Search */}
-                    <div className="w-full md:w-1/2 flex flex-col h-1/2 md:h-auto">
-                        <div className="p-6 border-b-3 border-black bg-white">
+                    <div className="w-full md:w-1/2 flex min-h-0 flex-1 flex-col">
+                        <div className="shrink-0 p-6 border-b-3 border-black bg-white">
                             <h3 className="font-display font-bold text-xl uppercase mb-4 flex items-center gap-2">
                                 Full Transcript Search
-                                <span className="text-xs bg-lime-400 text-black px-1 border border-black">BETA</span>
+                                <span className="text-xs bg-lime-400 text-black px-1 border border-black">
+                                    {transcriptStatus?.source === 'openai' ? 'AI FALLBACK' : 'BETA'}
+                                </span>
                             </h3>
+                            {!loading && transcriptStatus?.message && (
+                                <p className="mb-3 text-xs font-bold uppercase text-gray-500">
+                                    {transcriptStatus.message}
+                                </p>
+                            )}
                             <Input
                                 placeholder="Search inside video..."
                                 value={search}
@@ -95,14 +122,27 @@ export default function VideoModal({ video, onClose }) {
                             />
                         </div>
 
-                        <div className="flex-1 overflow-y-auto p-6 bg-white space-y-2">
+                        <div className="min-h-0 flex-1 overflow-y-auto p-6 bg-white space-y-2">
                             {loading && <div className="text-center font-bold animate-pulse">FETCHING TRANSCRIPT...</div>}
                             {error && (
                                 <div className="text-center text-gray-400 p-8">
                                     <p className="font-bold mb-2">TRANSCRIPT UNAVAILABLE</p>
                                     <p className="text-xs">
-                                        Transcripts could not be loaded for this video. <br />
-                                        (YouTube API limitations or captions disabled)
+                                        {error}
+                                    </p>
+                                </div>
+                            )}
+
+                            {!loading && !error && transcript.length === 0 && transcriptStatus && (
+                                <div className="text-center text-gray-500 p-8 border-2 border-dashed border-gray-300">
+                                    <p className="font-bold mb-2 uppercase">
+                                        {transcriptStatus.status === 'fallback_unconfigured'
+                                            ? 'Fallback Not Configured'
+                                            : 'Transcript Unavailable'}
+                                    </p>
+                                    <p className="text-xs">
+                                        {transcriptStatus.message ||
+                                            'No searchable transcript could be loaded for this video.'}
                                     </p>
                                 </div>
                             )}
