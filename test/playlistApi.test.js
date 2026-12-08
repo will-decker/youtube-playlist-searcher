@@ -7,6 +7,23 @@ const silentLogger = {
   error() {},
 };
 
+test('requests publication and availability metadata and preserves membership identities', async () => {
+  const items = [{ id: 'membership-one', snippet: { resourceId: { videoId: 'same-video' } } }, { id: 'membership-two', snippet: { resourceId: { videoId: 'same-video' } } }];
+  const handler = createPlaylistHandler({
+    env: { YOUTUBE_API_KEY: 'test-key' }, logger: silentLogger,
+    fetch: async value => {
+      const url = new URL(value);
+      assert.equal(url.searchParams.get('part'), 'snippet,contentDetails,status');
+      assert.equal(url.searchParams.get('pageToken'), 'page-two');
+      return { ok: true, json: async () => ({ items }) };
+    },
+  });
+  const res = createResponse();
+  await handler({ method: 'GET', query: { playlistId: 'PLabc123_DEF-456', pageToken: 'page-two' } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.body.items, items);
+});
+
 function createResponse() {
   return {
     statusCode: undefined,

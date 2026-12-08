@@ -1,24 +1,27 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+YouTube Playlist Searcher is being modernized with Next.js 16, TypeScript, and PostgreSQL. The new `/library` workflow connects Google with read-only YouTube access and imports complete, verified playlist snapshots. The original public search remains at `/search`.
+
+See [Connected library setup](docs/library-import-implementation.md) for OAuth, database migrations, the background worker, and verification. The local pilot is configured with Supabase and Google OAuth; two real private-playlist imports and token renewal passed. Other environments require their own secrets and exact callback configuration.
+
+The library also includes a review workspace: sort and filter the complete snapshot, select entries across pages, and save Keep / protect, Review later, or Removal candidate decisions. Decisions stay attached to individual playlist memberships through reimports. They do not modify YouTube. Run `npm run db:migrate` when updating an existing installation to apply the review schema.
+
+AI-assisted review proposes decisions with metadata evidence, explanations, and uncertainty. Each playlist has its own saved purpose; an optional AI scan suggests three possible review directions for you to choose. Focused sessions show 10 entries, with separate attention and batch Keep queues. Protected entries stay protected and approvals remain explicit. Changing criteria requires a fresh review; earlier results retain their original purpose. It uses the server's existing `OPENAI_API_KEY`; run `npm run db:migrate` to apply migrations through `004-review-criteria.sql`. See [AI review setup, limits, and verification](docs/ai-review-implementation.md).
 
 ## Getting Started
 
-First, run the development server:
+Use Node 24 LTS (`.nvmrc`), install dependencies, and start the app:
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [your library](http://localhost:3000/library) or [public search](http://localhost:3000/search). The library shows a setup state until OAuth and PostgreSQL are configured.
 
 ## Environment
 
-Copy `.env.example` to `.env.local` and fill in the values you need.
+Add the required variables from `.env.example` to `.env.local`, preserving any existing values. Use Node 24 LTS (`.nvmrc`).
 
-`YOUTUBE_API_KEY` is required for playlist lookup.
+`YOUTUBE_API_KEY` is required for public playlist lookup. The connected library instead uses `DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. Follow the [setup guide](docs/library-import-implementation.md) to register the exact Google callback URL, apply migrations with `npm run db:migrate`, and start the background process with `npm run worker`.
 
 Transcript search first uses public captions through `youtube-transcript`. To enable the optional OpenAI fallback for videos without public captions, configure:
 
@@ -31,25 +34,21 @@ OPENAI_TRANSCRIBE_MODEL=gpt-4o-mini-transcribe
 
 `TRANSCRIPT_AUDIO_SOURCE_URL_TEMPLATE` must include `{videoId}` and return a downloadable audio file (`mp3`, `mp4`, `mpeg`, `mpga`, `m4a`, `wav`, or `webm`). Public captions remain the fast path; the OpenAI transcription path only runs when captions are empty or unavailable and the fallback is fully configured.
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+## Verification
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+```bash
+npm test
+npm run build
+npm run typecheck
+```
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+With the app running locally and Google Chrome installed, run `npm run test:e2e`. Connected browser cases use fixtures; database tests use PGlite with the production SQL schema. Separate live pilot checks verified Google consent, token renewal, 80-playlist discovery, complete 64- and 642-entry imports, and background completion with the library tab closed. Revoked-grant reconnection and disconnect/deletion still need live acceptance.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+## Application structure and hosting
 
-## Learn More
+- `app/library` and `app/api/library`: new TypeScript library screens and authenticated endpoints.
+- `server`: Google connection, PostgreSQL access, import checkpoints, and snapshot search.
+- `db` and `scripts`: schema migration and background import/retention worker.
+- `pages` and `components`: existing landing page, public search, and transcript viewer.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+A hosted pilot needs a Next.js Node runtime, PostgreSQL, and a supervised `npm run worker` process sharing the same database and OAuth configuration. The worker continues imports after the browser closes and removes stale API metadata. A serverless web deployment alone does not provide those background duties. See the [implementation and setup guide](docs/library-import-implementation.md) for the selected architecture and remaining acceptance checks.

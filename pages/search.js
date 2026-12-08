@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Layout from '../components/Layout';
 import Button from '../components/Button';
 import Input from '../components/Input';
@@ -7,9 +7,12 @@ import VideoModal from '../components/VideoModal';
 import escapeRegExp from '../lib/escapeRegExp';
 import filterVisibleVideos from '../lib/filterVisibleVideos';
 const { parsePlaylistId } = require('../lib/playlistId');
+const { getPlaylistMetadata } = require('../lib/playlistMetadata');
 
 export default function Search() {
   const [playlistId, setPlaylistId] = useState('');
+  const [loadedPlaylistId, setLoadedPlaylistId] = useState('');
+  const request = useRef({ version: 0, controller: null });
   const [videos, setVideos] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [nextPageToken, setNextPageToken] = useState('');
@@ -17,23 +20,42 @@ export default function Search() {
   const [error, setError] = useState(null);
   const [selectedVideo, setSelectedVideo] = useState(null);
   const filteredVideos = filterVisibleVideos(videos, searchTerm);
+  useEffect(() => () => request.current.controller?.abort(), []);
+
+  const beginRequest = () => {
+    request.current.controller?.abort();
+    const controller = new AbortController();
+    const version = request.current.version + 1;
+    request.current = { controller, version };
+    return { controller, version };
+  };
+  const withMetadata = (item) => {
+    const metadata = getPlaylistMetadata(item);
+    return { ...item, snippet: { ...item.snippet, title: metadata.title, description: metadata.description }, url: metadata.videoId ? `https://www.youtube.com/watch?v=${metadata.videoId}` : null };
+  };
 
   const handleSearch = async (event) => {
     event.preventDefault();
+    const { controller, version } = beginRequest();
     setError(null);
+    setVideos([]);
+    setNextPageToken('');
+    setLoadedPlaylistId('');
+    setSelectedVideo(null);
 
     const parsedPlaylist = parsePlaylistId(playlistId);
     if (parsedPlaylist.error) {
       setError(parsedPlaylist.error);
       setVideos([]);
       setNextPageToken('');
+      setIsLoading(false);
       return;
     }
 
     try {
       setIsLoading(true);
       const fetchURL = `/api/playlist?playlistId=${encodeURIComponent(parsedPlaylist.playlistId)}`;
-      const response = await fetch(fetchURL);
+      const response = await fetch(fetchURL, { signal: controller.signal });
 
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
@@ -41,31 +63,29 @@ export default function Search() {
       }
 
       const data = await response.json();
-      const videosWithUrl = data.items.map((item) => ({
-        ...item,
-        url: `https://www.youtube.com/watch?v=${item.snippet.resourceId.videoId}`,
-      }));
+      if (version !== request.current.version) return;
+      const videosWithUrl = data.items.map(withMetadata);
       setVideos(videosWithUrl);
-      setNextPageToken(data.nextPageToken);
+      setLoadedPlaylistId(parsedPlaylist.playlistId);
+      setNextPageToken(data.nextPageToken || '');
     } catch (error) {
+      if (controller.signal.aborted || version !== request.current.version) return;
       setError(error.message);
       setVideos([]);
     } finally {
-      setIsLoading(false);
+      if (version === request.current.version) setIsLoading(false);
     }
   };
 
   const handleLoadMore = async () => {
+    if (isLoading || !loadedPlaylistId || !nextPageToken) return;
+    const { controller, version } = beginRequest();
     try {
+      setError(null);
       setIsLoading(true);
-      const parsedPlaylist = parsePlaylistId(playlistId);
-      if (parsedPlaylist.error) {
-        setError(parsedPlaylist.error);
-        return;
-      }
-
       const response = await fetch(
-        `/api/playlist?playlistId=${encodeURIComponent(parsedPlaylist.playlistId)}&pageToken=${encodeURIComponent(nextPageToken)}`
+        `/api/playlist?playlistId=${encodeURIComponent(loadedPlaylistId)}&pageToken=${encodeURIComponent(nextPageToken)}`,
+        { signal: controller.signal }
       );
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
@@ -73,16 +93,19 @@ export default function Search() {
       }
 
       const data = await response.json();
-      const videosWithUrl = data.items.map((item) => ({
-        ...item,
-        url: `https://www.youtube.com/watch?v=${item.snippet.resourceId.videoId}`,
-      }));
-      setVideos(videos.concat(videosWithUrl));
-      setNextPageToken(data.nextPageToken);
+      if (version !== request.current.version) return;
+      const videosWithUrl = data.items.map(withMetadata);
+      setVideos(previous => {
+        const byMembership = new Map(previous.map(item => [item.id, item]));
+        videosWithUrl.forEach(item => byMembership.set(item.id, item));
+        return [...byMembership.values()];
+      });
+      setNextPageToken(data.nextPageToken || '');
     } catch (error) {
+      if (controller.signal.aborted || version !== request.current.version) return;
       setError(error.message);
     } finally {
-      setIsLoading(false);
+      if (version === request.current.version) setIsLoading(false);
     }
   };
 
@@ -174,14 +197,14 @@ export default function Search() {
                         >
                           {highlightText(video.snippet.title, searchTerm)}
                         </h2>
-                        <p className="text-sm text-gray-600 font-medium mb-2">{video.snippet.channelTitle}</p>
+                        <p className="text-sm text-gray-600 font-medium mb-2">{getPlaylistMetadata(video).uploader || 'Uploader unknown'}</p>
                         <p className="text-xs text-gray-500 line-clamp-3 mb-3 border-l-2 border-gray-200 pl-2">
                           {highlightText(video.snippet.description, searchTerm)}
                         </p>
                       </div>
                       <div className="flex justify-between items-center mt-auto border-t-2 border-gray-100 pt-3">
                         <span className="text-xs font-mono bg-black text-white px-2 py-1">
-                          {video.snippet.resourceId.videoId}
+                          {getPlaylistMetadata(video).videoId || 'Unavailable entry'}
                         </span>
                         <button
                           onClick={() => setSelectedVideo(video)}
@@ -201,7 +224,7 @@ export default function Search() {
                 No loaded videos match {searchTerm ? `"${searchTerm}"` : 'your current filter'}.
               </p>
               <p className="mt-3 text-sm font-medium text-gray-600">
-                Try a broader title, transcript, or channel keyword.
+                Try a broader title, description, or uploader keyword.
               </p>
             </div>
           )}

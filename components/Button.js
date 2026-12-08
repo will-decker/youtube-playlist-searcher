@@ -12,6 +12,7 @@ export default function Button({ children, onClick, variant = 'primary', classNa
         ${variants[variant]}
         border-3 border-black
         font-bold font-display
+        whitespace-nowrap
         px-6 py-3
         shadow-neo active:shadow-none active:translate-x-[3px] active:translate-y-[3px]
         transition-all

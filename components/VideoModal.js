@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import Button from './Button';
 import Input from './Input';
 import escapeRegExp from '../lib/escapeRegExp';
+import { getPlaylistMetadata } from '../lib/playlistMetadata';
 
 export default function VideoModal({ video, onClose }) {
+    const metadata = getPlaylistMetadata(video);
     const [transcript, setTranscript] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -21,8 +23,13 @@ export default function VideoModal({ video, onClose }) {
         setError(null);
         setTranscript([]);
         setTranscriptStatus(null);
+        if (!metadata.videoId) {
+            setLoading(false);
+            setTranscriptStatus({ status: 'unavailable', message: 'No video ID is available for this entry.' });
+            return;
+        }
         try {
-            const res = await fetch(`/api/transcript?videoId=${video.snippet.resourceId.videoId}`);
+            const res = await fetch(`/api/transcript?videoId=${encodeURIComponent(metadata.videoId)}`);
             const data = await res.json();
             if (!res.ok) throw new Error(data.message || data.error || 'Transcript lookup failed');
 
@@ -79,21 +86,23 @@ export default function VideoModal({ video, onClose }) {
                     {/* Left: Video Player & Info */}
                     <div className="h-[42%] w-full shrink-0 md:h-auto md:w-1/2 md:shrink md:min-h-0 p-6 border-b-3 md:border-b-0 md:border-r-3 border-black bg-gray-50 overflow-y-auto">
                         <div className="aspect-video bg-black border-3 border-black mb-4 shadow-neo-sm">
-                            <iframe
+                            {metadata.videoId ? <iframe
                                 width="100%"
                                 height="100%"
-                                src={`https://www.youtube.com/embed/${video.snippet.resourceId.videoId}`}
+                                src={`https://www.youtube.com/embed/${encodeURIComponent(metadata.videoId)}`}
                                 title="YouTube video player"
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                 allowFullScreen
                                 className="w-full h-full"
-                            ></iframe>
+                            ></iframe> : <p className="p-4 text-white">Video unavailable</p>}
                         </div>
                         <h2 className="font-display font-bold text-2xl uppercase leading-tight mb-2">
                             {video.snippet.title}
                         </h2>
                         <p className="text-sm font-mono text-gray-500 mb-4">
-                            {new Date(video.snippet.publishedAt).toLocaleDateString()}
+                            Published: {metadata.publishedAt ? new Date(metadata.publishedAt).toLocaleDateString() : 'Unknown'}
+                            <br />
+                            Added to playlist: {metadata.addedAt ? new Date(metadata.addedAt).toLocaleDateString() : 'Unknown'}
                         </p>
                         <p className="text-gray-700 whitespace-pre-wrap text-sm border-l-4 border-lime-400 pl-4">
                             {video.snippet.description}

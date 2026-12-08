@@ -7,7 +7,8 @@ export default function Layout({ children }) {
                         VidList<span className="text-lime-600">Pro</span>
                     </a>
                     <nav className="flex gap-4 font-bold text-sm uppercase">
-                        <a href="/search" className="hover:underline decoration-lime-400">App</a>
+                        <a href="/library" className="hover:underline decoration-lime-400">Library</a>
+                        <a href="/search" className="hover:underline decoration-lime-400">Search</a>
                         <a href="/" className="hover:underline decoration-lime-400">Home</a>
                     </nav>
                 </header>
