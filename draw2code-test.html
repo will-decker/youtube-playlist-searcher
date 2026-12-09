@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playlist URL Input</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Open Sans', sans-serif;
+    }
+
+    /* Additional styles if needed */
+    .toggle-checkbox:checked {
+      @apply: right-0 border-blue-600;
+      right: 0;
+      border-color: #4F46E5;
+    }
+
+    .toggle-checkbox:checked+.toggle-label {
+      @apply: bg-blue-600;
+      background-color: #4F46E5;
+    }
+  </style>
+</head>
+
+<body class="bg-white text-gray-800 transition duration-500 ease-in-out">
+  <div class="flex justify-between items-center p-4">
+    <h1 class="text-xl font-bold">VidListPro</h1>
+    <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+      <input type="checkbox" name="toggle" id="toggle"
+        class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer" />
+      <label for="toggle"
+        class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+    </div>
+  </div>
+  <div class="flex items-center justify-center h-screen">
+    <div class="bg-white p-6 rounded-lg shadow-lg">
+      <div class="flex items-center space-x-4">
+        <input type="text" id="playlistUrl" placeholder="Enter YouTube Playlist URL"
+          class="bg-gray-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 placeholder-gray-500 rounded p-2 flex-grow w-96">
+        <button id="submitBtn"
+          class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+          Submit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // JavaScript for toggle switch
+    const toggleSwitch = document.getElementById('toggle');
+    toggleSwitch.addEventListener('change', function () {
+      if (this.checked) {
+        document.body.classList.add('dark');
+        document.body.classList.remove('bg-white', 'text-gray-800');
+        document.body.classList.add('bg-gray-800', 'text-white');
+      } else {
+        document.body.classList.remove('dark');
+        document.body.classList.remove('bg-gray-800', 'text-white');
+        document.body.classList.add('bg-white', 'text-gray-800');
+      }
+    });
+
+    // Placeholder for any JavaScript you might want to add
+    document.getElementById('submitBtn').addEventListener('click', function () {
+      var playlistUrl = document.getElementById('playlistUrl').value;
+      // Functionality to handle the playlist URL can be added here
+      console.log('Playlist URL submitted:', playlistUrl);
+    });
+  </script>
+</body>
+
+</html>

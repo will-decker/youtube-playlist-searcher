@@ -1,0 +1,280 @@
+// Manual browser QA against the real services and embedded PostgreSQL.
+// No Google/OpenAI requests, credentials, or production database access.
+// Start the production UI on :3000, then: npx tsx test/fixtures/ai-review-server.ts
+import { createServer, get } from "node:http";
+import { readFile } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
+import type { Database } from "../../server/db";
+import {
+  aiReviewState,
+  startAiReview,
+  runAiReviewStep,
+  reviewAiSuggestions,
+  changeAiReview,
+} from "../../server/ai-review";
+import { libraryItems } from "../../server/library";
+import { saveDecisions } from "../../server/review";
+import { framerReviewPurpose } from "../../lib/ai-review";
+import type { ReviewProvider } from "../../server/ai-review-provider";
+import {
+  saveReviewPurpose,
+  scanReviewCriteria,
+} from "../../server/review-criteria";
+
+async function main() {
+  const pg = new PGlite();
+  const wrap = (tx: { query: PGlite["query"] }): Database => ({
+    query: (sql, params) => tx.query(sql, params),
+    transaction: (work) => work(wrap(tx)),
+  });
+  const db: Database = {
+    query: (sql, params) => pg.query(sql, params),
+    transaction: (work) =>
+      pg.transaction((tx) =>
+        work(wrap(tx as unknown as { query: PGlite["query"] })),
+      ),
+  };
+  await pg.exec(
+    `CREATE SCHEMA playlist_app; SET search_path=playlist_app,public; CREATE TABLE "user"(id text PRIMARY KEY); CREATE TABLE account(id text PRIMARY KEY); INSERT INTO "user" VALUES('qa'); INSERT INTO account VALUES('qa');`,
+  );
+  for (const name of [
+    "001-library",
+    "002-review",
+    "003-ai-review",
+    "004-review-criteria",
+  ])
+    await pg.exec(await readFile(`db/${name}.sql`, "utf8"));
+  const playlist = "PL_ai_browser_fixture",
+    snapshot = "00000000-0000-4000-8000-000000000001";
+  await db.query(
+    `INSERT INTO library_playlist(user_id,youtube_id,channel_id,title,privacy,source_item_count,active_import_id,synced_at) VALUES('qa',$1,'qa','Framer UI verification (synthetic)','private',16,$2,now())`,
+    [playlist, snapshot],
+  );
+  await db.query(
+    `INSERT INTO import_job(id,user_id,playlist_id,account_id,state,expected_count,imported_count) VALUES($1,'qa',$2,'qa','complete',16,16)`,
+    [snapshot, playlist],
+  );
+  const titles = [
+    "Typography and visual hierarchy fundamentals",
+    "How to cook fresh pasta",
+    "Access Framer CMS through private collection internals",
+    "Protected design reference",
+    ...Array.from(
+      { length: 12 },
+      (_, i) => `Design fundamentals lesson ${i + 1}`,
+    ),
+  ];
+  for (let i = 0; i < titles.length; i++)
+    await db.query(
+      `INSERT INTO import_item(import_id,playlist_item_id,position,etag,title,uploader,published_at,added_at,duration,availability) VALUES($1,$2,$3,'fixture',$4,'Synthetic example','2019-01-01','2026-11-01','PT10M','available')`,
+      [snapshot, `qa-${i}`, i, titles[i]],
+    );
+  await saveDecisions(db, "qa", {
+    playlist,
+    snapshot,
+    ids: ["qa-3"],
+    decision: "keep",
+    revision: 0,
+  });
+  const provider: ReviewProvider = async (input) => ({
+    assessments: input.entries.map((e) => ({
+      id: e.id,
+      flag:
+        e.id === "qa-1"
+          ? "off_topic"
+          : e.id === "qa-2"
+            ? "potentially_outdated"
+            : "relevant",
+      suggestedDecision:
+        e.id === "qa-1" ? "remove" : e.id === "qa-2" ? "later" : "keep",
+      confidence: "high",
+      explanation:
+        e.id === "qa-1"
+          ? "Synthetic QA example: cooking is outside the stated website-building purpose."
+          : e.id === "qa-2"
+            ? "Synthetic QA example: private collection internals may no longer be supported. Verify the method against the linked current Framer documentation."
+            : "Synthetic QA example: typography remains useful for current Framer websites despite this older publication date.",
+      evidence: [{ field: "title", quote: e.title }],
+      referenceIds: e.id === "qa-2" ? ["cms-internals"] : [],
+    })),
+    inputTokens: 0,
+    outputTokens: 0,
+  });
+  const started = await startAiReview(
+    db,
+    "qa",
+    { playlist, snapshot, purpose: framerReviewPurpose, purposeRevision: 0 },
+    "synthetic-qa-no-api",
+  );
+  await runAiReviewStep(db, "qa", started.id, provider);
+  await runAiReviewStep(db, "qa", started.id, provider);
+  const cooking = "PL_cooking_browser_fixture",
+    cookingSnapshot = "00000000-0000-4000-8000-000000000002";
+  await db.query(
+    "INSERT INTO library_playlist(user_id,youtube_id,channel_id,title,privacy,source_item_count,active_import_id,synced_at) VALUES('qa',$1,'qa','Cooking (synthetic)','private',3,$2,now())",
+    [cooking, cookingSnapshot],
+  );
+  await db.query(
+    "INSERT INTO import_job(id,user_id,playlist_id,account_id,state,expected_count,imported_count) VALUES($1,'qa',$2,'qa','complete',3,3)",
+    [cookingSnapshot, cooking],
+  );
+  await db.query(
+    "INSERT INTO import_item(import_id,playlist_item_id,position,etag,title,uploader,availability) VALUES($1,'cook-1',0,'fixture','Bake a loaf of bread','Kitchen','available'),($1,'cook-2',1,'fixture','Simple pasta sauce','Kitchen','available'),($1,'cook-3',2,'fixture','Knife skills','Kitchen','available')",
+    [cookingSnapshot],
+  );
+  const server = createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url || "/", "http://localhost:3001");
+      const selectedPlaylist = url.searchParams.get("playlist") || playlist;
+      const json = (data: unknown, status = 200) => {
+        res.writeHead(status, {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        });
+        res.end(JSON.stringify(data));
+      };
+      if (url.pathname === "/api/library")
+        return json({
+          configured: true,
+          user: { name: "Synthetic QA", email: "qa@example.invalid" },
+          playlists: [
+            {
+              youtube_id: playlist,
+              title: "Framer UI verification (synthetic)",
+              privacy: "private",
+              source_item_count: 16,
+              saved_count: 16,
+              active_import_id: snapshot,
+              synced_at: "2026-11-01T00:00:00Z",
+            },
+            {
+              youtube_id: cooking,
+              title: "Cooking (synthetic)",
+              privacy: "private",
+              source_item_count: 3,
+              saved_count: 3,
+              active_import_id: cookingSnapshot,
+              synced_at: "2026-11-03T00:00:00Z",
+            },
+          ],
+          jobs: [],
+        });
+      if (url.pathname === "/api/library/items")
+        return json(
+          await libraryItems(
+            db,
+            "qa",
+            selectedPlaylist,
+            url.searchParams.get("q") || "",
+            Number(url.searchParams.get("page") || 1),
+            selectedPlaylist === cooking ? cookingSnapshot : snapshot,
+            Object.fromEntries(url.searchParams),
+            url.searchParams.get("selection") === "all",
+          ),
+        );
+      if (url.pathname === "/api/library/ai-review" && req.method === "GET")
+        return json({
+          ...(await aiReviewState(db, "qa", selectedPlaylist, {
+            run: url.searchParams.get("run") || undefined,
+            filter: url.searchParams.get("filter") || undefined,
+            page: Number(url.searchParams.get("page") || 1),
+            pageSize: Number(url.searchParams.get("pageSize") || 20),
+          })),
+          configured: true,
+        });
+      if (
+        req.method === "POST" &&
+        ["/api/library/ai-review", "/api/library/review"].includes(url.pathname)
+      ) {
+        let raw = "";
+        for await (const chunk of req) {
+          raw += chunk;
+          if (raw.length > 100000) throw Error("QA request too large");
+        }
+        const body = JSON.parse(raw);
+        if (url.pathname === "/api/library/review")
+          return json(await saveDecisions(db, "qa", body));
+        if (body.action === "save_purpose")
+          return json(await saveReviewPurpose(db, "qa", body));
+        if (body.action === "scan_criteria")
+          return json(
+            await scanReviewCriteria(db, "qa", body, async (input) => ({
+              summary: `Synthetic sample: this playlist contains ${input.title} topics. Choose your preferred scope.`,
+              proposals: [
+                {
+                  label: "Practical cooking",
+                  purpose:
+                    "Keep practical cooking recipes and kitchen techniques. Flag unrelated material; preserve useful older fundamentals.",
+                  reason: "A broad reference for daily cooking.",
+                },
+                {
+                  label: "Baking practice",
+                  purpose:
+                    "Prioritize bread, pastry, and baking methods. Review other cooking topics later and keep useful foundational lessons.",
+                  reason: "A focused baking practice collection.",
+                },
+                {
+                  label: "Kitchen skills",
+                  purpose:
+                    "Keep reusable cooking techniques, knife skills, and explanations of ingredients. Review recipe-only videos separately.",
+                  reason: "A collection of transferable kitchen skills.",
+                },
+              ],
+            })),
+          );
+        if (body.action === "approve" || body.action === "dismiss")
+          return json(await reviewAiSuggestions(db, "qa", body));
+        if (body.action === "start")
+          return json(
+            await startAiReview(db, "qa", body, "synthetic-qa-no-api"),
+          );
+        if (body.action === "step")
+          await runAiReviewStep(db, "qa", body.run, provider);
+        else if (body.action === "resume" || body.action === "cancel")
+          await changeAiReview(db, "qa", body.run, body.action);
+        else throw Error("Unsupported QA action");
+        return json({ ok: true });
+      }
+      // Only UI/static GETs are proxied. Never forward cookies or API mutations.
+      if (
+        req.method === "GET" &&
+        (url.pathname === "/library" ||
+          url.pathname.startsWith("/_next/") ||
+          url.pathname === "/favicon.ico")
+      ) {
+        get("http://127.0.0.1:3000" + url.pathname + url.search, (upstream) => {
+          res.writeHead(upstream.statusCode || 502, upstream.headers);
+          upstream.pipe(res);
+        }).on("error", () =>
+          json({ error: "Start the UI on port 3000." }, 502),
+        );
+        return;
+      }
+      json({ error: "Unavailable in the isolated QA fixture." }, 404);
+    } catch (error) {
+      res.writeHead((error as { status?: number }).status || 400, {
+        "Content-Type": "application/json",
+      });
+      res.end(
+        JSON.stringify({
+          error: error instanceof Error ? error.message : "QA error",
+        }),
+      );
+    }
+  });
+  server.listen(3001, "127.0.0.1", () =>
+    console.log(
+      "Synthetic UI QA: http://localhost:3001/library?playlist=PL_ai_browser_fixture",
+    ),
+  );
+  for (const signal of ["SIGINT", "SIGTERM"])
+    process.on(signal, () =>
+      server.close(() => {
+        pg.close().finally(() => process.exit());
+      }),
+    );
+}
+main().catch(() => {
+  console.error("Synthetic UI fixture failed to start.");
+  process.exitCode = 1;
+});
