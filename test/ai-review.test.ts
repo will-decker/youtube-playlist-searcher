@@ -1120,4 +1120,87 @@ test("AI review uses durable owned snapshots and explicit guarded approval", asy
       );
     },
   );
+  await t.test(
+    "suggestions include media metadata and support direct override decisions with undo",
+    async () => {
+      const f = await fixture(4);
+      await db.query(
+        "UPDATE import_item SET thumbnail='https://i.ytimg.com/vi/video-2/mqdefault.jpg',uploader='Framer Studio',duration='PT10M',description='Detailed Framer CMS walkthrough' WHERE import_id=$1 AND playlist_item_id='item-2'",
+        [f.snapshot],
+      );
+      const { id } = await f.start();
+      await f.finish(id);
+      const initial = await f.get(id, "attention");
+      const cmsItem = initial.suggestions.find(
+        (s) => s.playlist_item_id === "item-2",
+      )!;
+      assert.equal(
+        cmsItem.thumbnail,
+        "https://i.ytimg.com/vi/video-2/mqdefault.jpg",
+      );
+      assert.equal(cmsItem.uploader, "Framer Studio");
+      assert.equal(cmsItem.description, "Detailed Framer CMS walkthrough");
+      assert.equal(cmsItem.duration_seconds, 600);
+      assert.equal(cmsItem.assessment?.suggestedDecision, "later");
+
+      // Override AI's "later" suggestion directly to "keep" -> saves keep, marks suggestion dismissed.
+      const decided = await reviewAiSuggestions(db, "owner", {
+        run: id,
+        action: "decide",
+        ids: ["item-2"],
+        decision: "keep",
+        revision: initial.revision,
+      });
+      assert.equal(decided.revision, initial.revision + 1);
+      const afterDecide = await f.get(id, "all");
+      const updated = afterDecide.suggestions.find(
+        (s) => s.playlist_item_id === "item-2",
+      )!;
+      assert.equal(updated.decision, "keep");
+      assert.equal(updated.status, "dismissed");
+
+      // Stale revision undo is rejected.
+      await assert.rejects(
+        reviewAiSuggestions(db, "owner", {
+          run: id,
+          action: "undo",
+          ids: ["item-2"],
+          revision: initial.revision,
+        }),
+        /Refresh/,
+      );
+
+      // Undo restores both library decision and ready suggestion cleanly.
+      const undone = await reviewAiSuggestions(db, "owner", {
+        run: id,
+        action: "undo",
+        ids: ["item-2"],
+        revision: decided.revision,
+      });
+      assert.equal(undone.revision, decided.revision + 1);
+      const afterUndo = await f.get(id, "attention");
+      const restored = afterUndo.suggestions.find(
+        (s) => s.playlist_item_id === "item-2",
+      )!;
+      assert.equal(restored.decision, "unreviewed");
+      assert.equal(restored.status, "ready");
+      assert.equal(restored.can_approve, true);
+
+      // Re-deciding to match AI's suggestion ("later") marks suggestion approved.
+      const agreed = await reviewAiSuggestions(db, "owner", {
+        run: id,
+        action: "decide",
+        ids: ["item-2"],
+        decision: "later",
+        revision: undone.revision,
+      });
+      const finalState = await f.get(id, "all");
+      const agreedItem = finalState.suggestions.find(
+        (s) => s.playlist_item_id === "item-2",
+      )!;
+      assert.equal(agreedItem.decision, "later");
+      assert.equal(agreedItem.status, "approved");
+      assert.equal(agreed.revision, undone.revision + 1);
+    },
+  );
 });

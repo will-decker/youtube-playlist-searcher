@@ -31,11 +31,16 @@ function rows(id: string) {
     position: index,
     title:
       id === first ? `Learning video ${index + 1}` : "Color and composition",
+    description: "Helpful tutorial walkthrough with key takeaways.",
     uploader: "Independent creator",
     published_at: "2018-01-01T00:00:00Z",
     added_at: "2026-10-01T00:00:00Z",
     availability: index === 2 ? "metadata_unavailable" : "available",
     duration_seconds: index === 2 ? null : 600,
+    thumbnail:
+      index === 2
+        ? null
+        : `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#111"/></svg>')}`,
     decision: "unreviewed",
     duplicate_count: id === first && index < 2 ? 2 : 1,
   }));
@@ -141,26 +146,56 @@ test("library renders the setup state and links to public search", async ({
   await expect(page.getByRole("button", { name: "SEARCH NOW" })).toBeVisible();
 });
 
-test("saved library searches all entries and resets pagination when switching playlists", async ({
+test("saved library supports Focus Triage, Visual Browse cards/table, search and playlist switching", async ({
   page,
 }) => {
   const errors = await fixture(page, connected());
   await page.goto("/library");
   await page.getByRole("button", { name: /Frontend learning/ }).click();
-  await expect(page.getByRole("row")).toHaveCount(51);
+
+  // Opens directly into Focus Triage with first card and quick actions.
+  await expect(
+    page.getByRole("tab", { name: "Focus Triage", selected: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Learning video 1", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("article", { name: /Triage card/ })
+      .getByRole("button", { name: /Keep \/ protect/ }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Skip for now →" }).click();
+  await expect(
+    page.getByRole("link", { name: "Learning video 2", exact: true }),
+  ).toBeVisible();
+
+  // Switch to Visual Browse -> Cards default, plus Table toggle & pagination.
+  await page.getByRole("tab", { name: "Visual Browse" }).click();
+  await expect(
+    page.getByRole("button", { name: "Cards", pressed: true }),
+  ).toBeVisible();
   await expect(page.getByText("Video metadata unavailable")).toBeVisible();
+
+  await page.getByRole("button", { name: "Table" }).click();
+  await expect(page.getByRole("row")).toHaveCount(51);
+
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(
     page.getByRole("link", { name: "Learning video 51", exact: true }),
   ).toBeVisible();
+
   await page.getByRole("button", { name: /Design foundations/ }).click();
   await expect(
     page.getByRole("link", { name: "Color and composition" }),
   ).toBeVisible();
+
+  await page.getByRole("button", { name: /Frontend learning/ }).click();
+  await page.getByRole("tab", { name: "Visual Browse" }).click();
+  await page.getByRole("button", { name: "Table" }).click();
   await expect(
     page.getByRole("button", { name: "Previous", exact: true }),
   ).toBeDisabled();
-  await page.getByRole("button", { name: /Frontend learning/ }).click();
   await page.getByLabel("Search all saved entries").fill("video 51");
   await expect(
     page.getByRole("link", { name: "Learning video 51", exact: true }),

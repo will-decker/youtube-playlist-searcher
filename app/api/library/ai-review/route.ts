@@ -71,7 +71,12 @@ export async function POST(request: Request) {
         );
       return json(await startAiReview(db, user.id, body));
     }
-    if (body.action === "approve" || body.action === "dismiss")
+    if (
+      body.action === "approve" ||
+      body.action === "dismiss" ||
+      body.action === "decide" ||
+      body.action === "undo"
+    )
       return json(await reviewAiSuggestions(db, user.id, body));
     if (typeof body.run !== "string")
       throw new AppError("invalid", "Choose an AI review.");

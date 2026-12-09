@@ -78,6 +78,13 @@ export type AiRun = {
 export type AiSuggestion = {
   playlist_item_id: string;
   title: string;
+  description: string;
+  uploader: string;
+  published_at: string | null;
+  added_at: string | null;
+  duration_seconds: number | null;
+  thumbnail: string | null;
+  availability: string;
   position: number;
   video_id: string | null;
   status: "pending" | "ready" | "approved" | "dismissed" | "skipped";

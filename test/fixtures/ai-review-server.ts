@@ -54,6 +54,10 @@ async function main() {
     `INSERT INTO import_job(id,user_id,playlist_id,account_id,state,expected_count,imported_count) VALUES($1,'qa',$2,'qa','complete',16,16)`,
     [snapshot, playlist],
   );
+  const svgThumb = (label: string, bg: string, accent: string) =>
+    `data:image/svg+xml;utf8,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270" viewBox="0 0 480 270"><rect width="480" height="270" fill="${bg}"/><rect x="20" y="20" width="440" height="230" fill="none" stroke="${accent}" stroke-width="4"/><text x="36" y="135" fill="#ffffff" font-family="sans-serif" font-size="26" font-weight="700">${label}</text><text x="36" y="175" fill="${accent}" font-family="monospace" font-size="16">VIDLIST PREVIEW</text></svg>`,
+    )}`;
   const titles = [
     "Typography and visual hierarchy fundamentals",
     "How to cook fresh pasta",
@@ -64,11 +68,39 @@ async function main() {
       (_, i) => `Design fundamentals lesson ${i + 1}`,
     ),
   ];
-  for (let i = 0; i < titles.length; i++)
+  const palette = [
+    ["#111827", "#a3e635"],
+    ["#7c2d12", "#fdba74"],
+    ["#3b0764", "#c4b5fd"],
+    ["#064e3b", "#6ee7b7"],
+    ["#1e293b", "#38bdf8"],
+  ];
+  for (let i = 0; i < titles.length; i++) {
+    const [bg, accent] = palette[i % palette.length];
     await db.query(
-      `INSERT INTO import_item(import_id,playlist_item_id,position,etag,title,uploader,published_at,added_at,duration,availability) VALUES($1,$2,$3,'fixture',$4,'Synthetic example','2019-01-01','2026-11-01','PT10M','available')`,
-      [snapshot, `qa-${i}`, i, titles[i]],
+      `INSERT INTO import_item(import_id,playlist_item_id,video_id,position,etag,title,description,uploader,published_at,added_at,duration,thumbnail,availability) VALUES($1,$2,$3,$4,'fixture',$5,$6,$7,$8,'2026-11-01',$9,$10,'available')`,
+      [
+        snapshot,
+        `qa-${i}`,
+        `dQw4w9WgX${String(i).padStart(2, "0")}`,
+        i,
+        titles[i],
+        i === 1
+          ? "Step-by-step handmade pasta dough recipe with flour, eggs, and rolling tips."
+          : i === 2
+            ? "Walkthrough showing older internal Framer CMS collection imports and legacy override props."
+            : `Practical breakdown of ${titles[i].toLowerCase()} with real layout examples, spacing ratios, and responsive notes.`,
+        i === 1
+          ? "Chef Studio"
+          : i === 2
+            ? "Legacy Framer Tips"
+            : "Design Craft",
+        i % 3 === 0 ? "2019-04-12" : i % 3 === 1 ? "2023-08-20" : "2025-10-05",
+        i % 3 === 0 ? "PT14M20S" : i % 3 === 1 ? "PT6M45S" : "PT28M10S",
+        svgThumb(titles[i].slice(0, 26), bg, accent),
+      ],
     );
+  }
   await saveDecisions(db, "qa", {
     playlist,
     snapshot,
@@ -222,7 +254,12 @@ async function main() {
               ],
             })),
           );
-        if (body.action === "approve" || body.action === "dismiss")
+        if (
+          body.action === "approve" ||
+          body.action === "dismiss" ||
+          body.action === "decide" ||
+          body.action === "undo"
+        )
           return json(await reviewAiSuggestions(db, "qa", body));
         if (body.action === "start")
           return json(

@@ -433,13 +433,23 @@ export async function reviewAiSuggestions(
 ) {
   if (
     !uuid(body.run) ||
-    !["approve", "dismiss"].includes(body.action as string) ||
+    !["approve", "dismiss", "decide", "undo"].includes(body.action as string) ||
     !Number.isSafeInteger(body.revision)
   )
     throw new AppError("invalid", "Choose suggestions to review.");
+  const chosenDecision =
+    body.action === "decide" ? body.decision : undefined;
+  if (
+    body.action === "decide" &&
+    (typeof chosenDecision !== "string" ||
+      !["keep", "later", "remove"].includes(chosenDecision))
+  )
+    throw new AppError("invalid", "Choose Keep, Later, or Removal candidate.");
   const ids = selection(body.ids),
-    action = body.action,
+    action = body.action as "approve" | "dismiss" | "decide" | "undo",
     initial = await ownedRun(db, userId, body.run);
+  if (action === "undo" && ids.length > 50)
+    throw new AppError("invalid", "Undo supports at most 50 entries at once.");
   return db.transaction(async (tx) => {
     const current = await ownedPlaylist(tx, userId, initial.playlist_id, true);
     const criteria = await getReviewCriteria(tx, userId, initial.playlist_id);
@@ -459,9 +469,62 @@ export async function reviewAiSuggestions(
     )
       throw new AppError(
         "review_changed",
-        "The playlist or decisions changed. Refresh suggestions before approving.",
+        "The playlist or decisions changed. Refresh suggestions before continuing.",
         409,
       );
+    if (action === "undo") {
+      const reviewed = (
+        await tx.query<{
+          playlist_item_id: string;
+          base_decision: string;
+          current_decision: string;
+          current_updated_at: string | null;
+        }>(
+          `SELECT s.playlist_item_id,s.base_decision,coalesce(d.decision,'unreviewed') AS current_decision,d.updated_at::text AS current_updated_at
+        FROM ai_review_suggestion s LEFT JOIN playlist_decision d ON d.user_id=$2 AND d.playlist_id=$3 AND d.playlist_item_id=s.playlist_item_id
+        WHERE s.run_id=$1 AND s.playlist_item_id=ANY($4::text[]) AND s.status IN ('approved','dismissed')`,
+          [initial.id, userId, initial.playlist_id, ids],
+        )
+      ).rows;
+      if (reviewed.length !== ids.length)
+        throw new AppError(
+          "review_changed",
+          "Those suggestions can no longer be undone. Refresh the queue.",
+          409,
+        );
+      for (const s of reviewed) {
+        let restoredAt: string | null = s.current_updated_at;
+        if (s.current_decision !== s.base_decision) {
+          if (s.base_decision === "unreviewed") {
+            await tx.query(
+              "DELETE FROM playlist_decision WHERE user_id=$1 AND playlist_id=$2 AND playlist_item_id=$3",
+              [userId, initial.playlist_id, s.playlist_item_id],
+            );
+            restoredAt = null;
+          } else {
+            const restored = await tx.query<{ updated_at: string }>(
+              `INSERT INTO playlist_decision(user_id,playlist_id,playlist_item_id,decision) VALUES($1,$2,$3,$4)
+              ON CONFLICT(user_id,playlist_id,playlist_item_id) DO UPDATE SET decision=excluded.decision,updated_at=now()
+              RETURNING updated_at::text AS updated_at`,
+              [userId, initial.playlist_id, s.playlist_item_id, s.base_decision],
+            );
+            restoredAt = restored.rows[0]?.updated_at || null;
+          }
+        }
+        await tx.query(
+          "UPDATE ai_review_suggestion SET status='ready',reviewed_at=NULL,base_updated_at=$3::timestamptz WHERE run_id=$1 AND playlist_item_id=$2",
+          [initial.id, s.playlist_item_id, restoredAt],
+        );
+      }
+      await tx.query(
+        "UPDATE library_playlist SET review_revision=review_revision+1 WHERE user_id=$1 AND youtube_id=$2",
+        [userId, initial.playlist_id],
+      );
+      return {
+        changed: ids.length,
+        revision: current.review_revision + 1,
+      };
+    }
     const suggestions = (
       await tx.query<{
         playlist_item_id: string;
@@ -477,16 +540,20 @@ export async function reviewAiSuggestions(
     ).rows;
     if (
       suggestions.length !== ids.length ||
-      (action === "approve" && suggestions.some((s) => !s.valid))
+      ((action === "approve" || action === "decide") &&
+        suggestions.some((s) => !s.valid))
     )
       throw new AppError(
         "review_changed",
         "Some suggestions were already reviewed, protected, or changed manually. Refresh and select again.",
         409,
       );
-    if (action === "approve") {
+    if (action === "approve" || action === "decide") {
       for (const s of suggestions) {
-        const decision = s.assessment?.suggestedDecision;
+        const decision =
+          action === "decide"
+            ? (chosenDecision as "keep" | "later" | "remove")
+            : s.assessment?.suggestedDecision;
         if (!["keep", "later", "remove"].includes(decision))
           throw new AppError(
             "ai_output",
@@ -504,13 +571,25 @@ export async function reviewAiSuggestions(
         [userId, initial.playlist_id],
       );
     }
-    await tx.query(
-      "UPDATE ai_review_suggestion SET status=$3,reviewed_at=now() WHERE run_id=$1 AND playlist_item_id=ANY($2::text[])",
-      [initial.id, ids, action === "approve" ? "approved" : "dismissed"],
-    );
+    if (action === "decide") {
+      await tx.query(
+        `UPDATE ai_review_suggestion SET
+          status=CASE WHEN assessment->>'suggestedDecision'=$3 THEN 'approved' ELSE 'dismissed' END,
+          reviewed_at=now()
+        WHERE run_id=$1 AND playlist_item_id=ANY($2::text[])`,
+        [initial.id, ids, chosenDecision],
+      );
+    } else {
+      await tx.query(
+        "UPDATE ai_review_suggestion SET status=$3,reviewed_at=now() WHERE run_id=$1 AND playlist_item_id=ANY($2::text[])",
+        [initial.id, ids, action === "approve" ? "approved" : "dismissed"],
+      );
+    }
     return {
       changed: ids.length,
-      revision: current.review_revision + (action === "approve" ? 1 : 0),
+      revision:
+        current.review_revision +
+        (action === "approve" || action === "decide" ? 1 : 0),
     };
   });
 }
@@ -629,7 +708,9 @@ export async function aiReviewState(
       };
     }>(
       `WITH entries AS (
-    SELECT s.playlist_item_id,s.status,s.skip_reason,s.assessment,i.title,i.position,i.video_id,coalesce(d.decision,'unreviewed') AS decision,
+    SELECT s.playlist_item_id,s.status,s.skip_reason,s.assessment,
+      i.title,left(i.description,600) AS description,i.uploader,i.published_at,i.added_at,i.duration_seconds,i.thumbnail,i.availability,
+      i.position,i.video_id,coalesce(d.decision,'unreviewed') AS decision,
     ($7::boolean AND s.status='ready' AND coalesce(d.decision,'unreviewed')<>'keep' AND coalesce(d.decision,'unreviewed')=s.base_decision AND d.updated_at IS NOT DISTINCT FROM s.base_updated_at) AS can_approve
     FROM ai_review_suggestion s JOIN import_item i ON i.import_id=s.snapshot_id AND i.playlist_item_id=s.playlist_item_id
     LEFT JOIN playlist_decision d ON d.user_id=$2 AND d.playlist_id=$3 AND d.playlist_item_id=s.playlist_item_id

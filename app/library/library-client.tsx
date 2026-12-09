@@ -9,6 +9,8 @@ type Playlist = {
   privacy: string;
   source_item_count: number;
   saved_count: number;
+  saved_decision_count?: number;
+  metadata_expired?: boolean;
   active_import_id: string | null;
   synced_at: string | null;
 };
@@ -65,6 +67,7 @@ export default function Library() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [cursor, setCursor] = useState<string | null>(null);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const refresh = useCallback(async (signal?: AbortSignal) => {
@@ -220,30 +223,80 @@ export default function Library() {
             </a>
           </nav>
         </header>
-        <main className="p-5 sm:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-5 mb-8">
-            <div>
-              <h1 className="font-display font-bold text-4xl sm:text-5xl uppercase tracking-tight">
-                Your library
-              </h1>
-              <p className="mt-3 text-gray-600 max-w-2xl">
-                Bring your playlists into one place. Import every entry, keep
-                its order, and search your saved library.
-              </p>
-            </div>
-            {state?.user && (
-              <div className="text-sm sm:text-right">
-                <p className="font-bold">{state.user.name}</p>
-                <p className="text-gray-600 break-all">{state.user.email}</p>
+        <main className={selected ? "p-4 sm:p-5" : "p-5 sm:p-8"}>
+          {selected && state?.user ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-gray-200">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-display font-bold text-xl uppercase tracking-tight mr-2">
+                  Your library
+                </h1>
+                <button
+                  className={`${button} py-1.5 text-xs`}
+                  disabled={busy}
+                  onClick={() => discover()}
+                >
+                  {busy ? "Working…" : "Find my playlists"}
+                </button>
+                {cursor && (
+                  <button
+                    className={`${button} py-1.5 text-xs`}
+                    disabled={busy}
+                    onClick={() => discover(true)}
+                  >
+                    Load more playlists
+                  </button>
+                )}
+                {state.playlists.length > 0 && (
+                  <button
+                    type="button"
+                    className={`${button} py-1.5 text-xs`}
+                    aria-expanded={sidebarOpen}
+                    onClick={() => setSidebarOpen((v) => !v)}
+                  >
+                    {sidebarOpen
+                      ? "Hide playlist sidebar"
+                      : `Show playlists (${state.playlists.length})`}
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <span className="font-bold">{state.user.name}</span>
+                <span className="text-gray-600 hidden sm:inline">
+                  {state.user.email}
+                </span>
                 <button
                   onClick={() => setConfirmDisconnect(true)}
-                  className="underline mt-2"
+                  className="underline"
                 >
-                  Disconnect and delete saved data
+                  Disconnect &amp; delete
                 </button>
               </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-start justify-between gap-5 mb-8">
+              <div>
+                <h1 className="font-display font-bold text-4xl sm:text-5xl uppercase tracking-tight">
+                  Your library
+                </h1>
+                <p className="mt-3 text-gray-600 max-w-2xl">
+                  Bring your playlists into one place. Import every entry, keep
+                  its order, and visually review your saved library.
+                </p>
+              </div>
+              {state?.user && (
+                <div className="text-sm sm:text-right">
+                  <p className="font-bold">{state.user.name}</p>
+                  <p className="text-gray-600 break-all">{state.user.email}</p>
+                  <button
+                    onClick={() => setConfirmDisconnect(true)}
+                    className="underline mt-2"
+                  >
+                    Disconnect and delete saved data
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
           {error && (
             <div
               role="alert"
@@ -359,24 +412,28 @@ export default function Library() {
             </section>
           ) : (
             <>
-              <div className="flex flex-wrap gap-3 mb-6">
-                <button
-                  className={button}
-                  disabled={busy}
-                  onClick={() => discover()}
-                >
-                  {busy ? "Working…" : "Find my playlists"}
-                </button>
-                {cursor && (
-                  <button
-                    className={button}
-                    disabled={busy}
-                    onClick={() => discover(true)}
-                  >
-                    Load more playlists
-                  </button>
-                )}
-              </div>
+              {!selected && (
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      className={button}
+                      disabled={busy}
+                      onClick={() => discover()}
+                    >
+                      {busy ? "Working…" : "Find my playlists"}
+                    </button>
+                    {cursor && (
+                      <button
+                        className={button}
+                        disabled={busy}
+                        onClick={() => discover(true)}
+                      >
+                        Load more playlists
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
               {!state.playlists.length ? (
                 <div className="border-t-2 border-black py-10">
                   <h2 className="font-bold text-xl">
@@ -388,47 +445,63 @@ export default function Library() {
                   </p>
                 </div>
               ) : (
-                <div className="grid lg:grid-cols-[260px_minmax(0,1fr)] gap-7">
-                  <aside
-                    aria-label="Playlists"
-                    className="border-2 border-black max-h-[32vh] lg:max-h-[75vh] overflow-y-auto"
-                  >
-                    <h2 className="font-bold p-4 border-b-2 border-black">
-                      {state.playlists.length} playlists listed
-                    </h2>
-                    <ul>
-                      {state.playlists.map((item) => (
-                        <li key={item.youtube_id}>
-                          <button
-                            onClick={() => {
-                              setSelected(item.youtube_id);
-                              window.history.replaceState(
-                                null,
-                                "",
-                                `/library?playlist=${encodeURIComponent(item.youtube_id)}`,
-                              );
-                              setError("");
-                            }}
-                            aria-pressed={selected === item.youtube_id}
-                            className={`text-left w-full p-4 border-b border-gray-200 hover:bg-lime-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset ${selected === item.youtube_id ? "bg-lime-100 border-l-4 border-l-black" : ""}`}
-                          >
-                            <span className="font-bold block break-words">
-                              {item.title}
-                            </span>
-                            <span className="text-xs text-gray-600 mt-2 block">
-                              {item.source_item_count} on YouTube ·{" "}
-                              {item.privacy}
-                            </span>
-                            <span className="text-xs mt-1 block">
-                              {item.active_import_id
-                                ? `${item.saved_count} saved entries`
-                                : "Not imported"}
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </aside>
+                <div
+                  className={
+                    sidebarOpen
+                      ? "grid lg:grid-cols-[260px_minmax(0,1fr)] gap-7"
+                      : "block"
+                  }
+                >
+                  {sidebarOpen && (
+                    <aside
+                      aria-label="Playlists"
+                      className="border-2 border-black max-h-[32vh] lg:max-h-[75vh] overflow-y-auto"
+                    >
+                      <h2 className="font-bold p-4 border-b-2 border-black">
+                        {state.playlists.length} playlists listed
+                      </h2>
+                      <ul>
+                        {state.playlists.map((item) => (
+                          <li key={item.youtube_id}>
+                            <button
+                              onClick={() => {
+                                setSelected(item.youtube_id);
+                                window.history.replaceState(
+                                  null,
+                                  "",
+                                  `/library?playlist=${encodeURIComponent(item.youtube_id)}`,
+                                );
+                                setError("");
+                              }}
+                              aria-pressed={selected === item.youtube_id}
+                              className={`text-left w-full p-4 border-b border-gray-200 hover:bg-lime-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset ${selected === item.youtube_id ? "bg-lime-100 border-l-4 border-l-black" : ""}`}
+                            >
+                              <span className="font-bold block break-words">
+                                {item.title}
+                              </span>
+                              <span className="text-xs text-gray-600 mt-1.5 block">
+                                {item.metadata_expired
+                                  ? "Metadata expired · click Find my playlists"
+                                  : `${item.source_item_count} on YouTube · ${item.privacy}`}
+                              </span>
+                              <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs">
+                                <span>
+                                  {item.active_import_id
+                                    ? `${item.saved_count} saved`
+                                    : "Not imported"}
+                                </span>
+                                {(item.saved_decision_count || 0) > 0 && (
+                                  <span className="px-1.5 py-0.5 bg-lime-200 border border-black font-bold text-[11px]">
+                                    {item.saved_decision_count} reviewed
+                                  </span>
+                                )}
+                              </div>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </aside>
+                  )}
                   {!playlist ? (
                     <p className="py-10 text-gray-600">
                       Choose a playlist to view its saved entries.
@@ -438,24 +511,24 @@ export default function Library() {
                       aria-labelledby="playlist-title"
                       className="min-w-0"
                     >
-                      <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
-                        <div>
+                      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 min-w-0">
                           <h2
                             id="playlist-title"
-                            className="font-display font-bold text-2xl break-words"
+                            className="font-display font-bold text-xl sm:text-2xl break-words"
                           >
                             {playlist.title}
                           </h2>
-                          <p className="text-sm text-gray-600 mt-1">
+                          <span className="text-xs text-gray-600">
                             {playlist.synced_at
-                              ? `Verified snapshot · ${date(playlist.synced_at)}`
+                              ? `Verified · ${date(playlist.synced_at)}`
                               : "No saved snapshot yet"}
-                          </p>
+                          </span>
                         </div>
                         {(!job ||
                           ["complete", "cancelled"].includes(job.state)) && (
                           <button
-                            className={`${button} bg-lime-400`}
+                            className={`${button} bg-lime-400 py-1.5 text-xs`}
                             disabled={busy}
                             onClick={() => manage("import")}
                           >
@@ -537,12 +610,27 @@ export default function Library() {
                           key={`${selected}:${snapshot}`}
                           playlist={selected}
                           snapshot={snapshot}
+                          onLibraryRefresh={async () => {
+                            await refresh();
+                          }}
                         />
                       ) : (
-                        <p className="border-t-2 border-black pt-6 text-gray-600">
-                          Import this playlist to save every entry and search
-                          the complete snapshot.
-                        </p>
+                        <div className="border-t-2 border-black pt-6 text-gray-600 space-y-2">
+                          <p>
+                            {playlist.metadata_expired
+                              ? "Cached YouTube metadata expired after 30 days, while your saved decisions and criteria were preserved. Refresh playlists or re-import to restore entries."
+                              : "Import this playlist to save every entry and visually review the complete snapshot."}
+                          </p>
+                          {(playlist.saved_decision_count || 0) > 0 && (
+                            <p className="text-xs font-bold text-black">
+                              {playlist.saved_decision_count} saved{" "}
+                              {playlist.saved_decision_count === 1
+                                ? "decision"
+                                : "decisions"}{" "}
+                              will reattach automatically when you re-import.
+                            </p>
+                          )}
+                        </div>
                       )}
                     </section>
                   )}

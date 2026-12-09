@@ -41,6 +41,8 @@ async function setup(pg: PGlite) {
     INSERT INTO "user" VALUES('owner'),('other');INSERT INTO account VALUES('account','owner'),('other-account','other');`);
   await pg.exec(await readFile("db/001-library.sql", "utf8"));
   await pg.exec(await readFile("db/002-review.sql", "utf8"));
+  await pg.exec(await readFile("db/003-ai-review.sql", "utf8"));
+  await pg.exec(await readFile("db/004-review-criteria.sql", "utf8"));
 }
 function fixture(count: number, playlist = "PL_fixture_playlist") {
   const items: Resource[] = Array.from({ length: count }, (_, index) => ({
@@ -457,6 +459,103 @@ test("library imports use PostgreSQL transactions and durable snapshots", async 
         (await db.query("SELECT * FROM import_item")).rows.length,
         0,
       );
+    },
+  );
+
+  await t.test(
+    "30-day cleanup deletes untouched stale playlists but scrubs metadata while preserving user decisions and criteria",
+    async () => {
+      await reset();
+      const untouched = fixture(1, "PL_untouched_stale");
+      const jobA = await startImport(
+        db,
+        untouched.client,
+        "owner",
+        "account",
+        untouched.playlist,
+      );
+      await finish(db, jobA.id, untouched.client);
+
+      const reviewed = fixture(2, "PL_reviewed_stale");
+      const jobB = await startImport(
+        db,
+        reviewed.client,
+        "owner",
+        "account",
+        reviewed.playlist,
+      );
+      await finish(db, jobB.id, reviewed.client);
+
+      await db.query(
+        `INSERT INTO playlist_decision(user_id,playlist_id,playlist_item_id,decision) VALUES('owner',$1,'member-0','keep')`,
+        [reviewed.playlist],
+      );
+      await db.query(
+        `UPDATE library_playlist SET review_purpose='Keep current fundamentals for this course.',purpose_revision=1 WHERE user_id='owner' AND youtube_id=$1`,
+        [reviewed.playlist],
+      );
+
+      // Age both playlists and their snapshots past 30 days.
+      await db.query(
+        "UPDATE import_job SET created_at=now()-interval '31 days'",
+      );
+      await db.query(
+        "UPDATE library_playlist SET discovered_at=now()-interval '31 days',synced_at=now()-interval '31 days'",
+      );
+
+      await cleanupStoredData(db);
+
+      // Untouched stale playlist is deleted; cached snapshots/items are gone.
+      assert.equal(
+        (await db.query("SELECT * FROM import_job")).rows.length,
+        0,
+      );
+      assert.equal(
+        (await db.query("SELECT * FROM import_item")).rows.length,
+        0,
+      );
+      const state = await libraryState(db, "owner");
+      assert.equal(state.playlists.length, 1);
+      assert.equal(state.playlists[0].youtube_id, reviewed.playlist);
+      assert.equal(state.playlists[0].metadata_expired, true);
+      assert.equal(state.playlists[0].channel_id, "");
+      assert.equal(state.playlists[0].active_import_id, null);
+      assert.equal(state.playlists[0].saved_decision_count, 1);
+      assert.equal(
+        state.playlists[0].review_purpose,
+        "Keep current fundamentals for this course.",
+      );
+      assert.equal(
+        (
+          await db.query(
+            "SELECT decision FROM playlist_decision WHERE user_id='owner' AND playlist_id=$1",
+            [reviewed.playlist],
+          )
+        ).rows[0]?.decision,
+        "keep",
+      );
+
+      // Re-importing restores YouTube metadata and reattaches saved decisions.
+      const reimported = await startImport(
+        db,
+        reviewed.client,
+        "owner",
+        "account",
+        reviewed.playlist,
+      );
+      await finish(db, reimported.id, reviewed.client);
+      const restored = await libraryItems(
+        db,
+        "owner",
+        reviewed.playlist,
+        "",
+        1,
+      );
+      assert.equal(restored.items[0].decision, "keep");
+      assert.equal(restored.items[1].decision, "unreviewed");
+      const refreshedState = await libraryState(db, "owner");
+      assert.equal(refreshedState.playlists[0].metadata_expired, false);
+      assert.equal(refreshedState.playlists[0].title, "Learning");
     },
   );
 });

@@ -11,7 +11,10 @@ import {
 export async function libraryState(db: Database, userId: string) {
   const [playlists, jobs] = await Promise.all([
     db.query(
-      `SELECT p.*,coalesce(j.imported_count,0) AS saved_count FROM library_playlist p
+      `SELECT p.*,coalesce(j.imported_count,0) AS saved_count,
+        (SELECT count(*)::int FROM playlist_decision d WHERE d.user_id=p.user_id AND d.playlist_id=p.youtube_id) AS saved_decision_count,
+        (p.channel_id='') AS metadata_expired
+      FROM library_playlist p
       LEFT JOIN import_job j ON j.id=p.active_import_id WHERE p.user_id=$1 ORDER BY lower(p.title),p.youtube_id`,
       [userId],
     ),

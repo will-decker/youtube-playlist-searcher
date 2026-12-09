@@ -339,16 +339,33 @@ export async function changeImport(
 
 export async function cleanupStoredData(db: Database) {
   await db.transaction(async (tx) => {
-    // API metadata is refreshed by imports or deleted within 30 days. Run the
-    // worker daily even when there are no imports queued.
-    await tx.query(
-      "DELETE FROM library_playlist WHERE greatest(discovered_at,coalesce(synced_at,discovered_at))<now()-interval '30 days'",
-    );
+    // Expire cached YouTube snapshots older than 30 days (cascades import_item
+    // and ai_review_*). Run the worker daily even when no imports are queued.
     await tx.query(
       "UPDATE library_playlist SET active_import_id=NULL,synced_at=NULL WHERE active_import_id IN (SELECT id FROM import_job WHERE created_at<now()-interval '30 days')",
     );
     await tx.query(
       "DELETE FROM import_job WHERE created_at<now()-interval '30 days'",
+    );
+    // Remove untouched stale playlists completely.
+    await tx.query(
+      `DELETE FROM library_playlist p
+       WHERE greatest(p.discovered_at,coalesce(p.synced_at,p.discovered_at))<now()-interval '30 days'
+         AND p.review_purpose IS NULL
+         AND NOT EXISTS (
+           SELECT 1 FROM playlist_decision d
+           WHERE d.user_id=p.user_id AND d.playlist_id=p.youtube_id
+         )`,
+    );
+    // Scrub cached YouTube API metadata on stale playlists that hold user-authored
+    // decisions or saved criteria so a 30-day hiatus never wipes the user's work.
+    await tx.query(
+      `UPDATE library_playlist
+       SET channel_id='',title='Saved review — refresh playlists to restore',description='',
+           privacy='unknown',source_item_count=0,active_import_id=NULL,synced_at=NULL,
+           criteria_scan_token=NULL,criteria_scan_until=NULL
+       WHERE greatest(discovered_at,coalesce(synced_at,discovered_at))<now()-interval '30 days'
+         AND channel_id<>''`,
     );
     await tx.query("DELETE FROM api_budget WHERE day<CURRENT_DATE-2");
   });

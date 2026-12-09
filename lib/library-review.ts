@@ -44,10 +44,12 @@ export type ReviewItem = {
   video_id: string | null;
   position: number;
   title: string;
+  description: string;
   uploader: string;
   published_at: string | null;
   added_at: string | null;
   duration_seconds: number | null;
+  thumbnail: string | null;
   availability: string;
   decision: Decision;
   duplicate_count: number;
