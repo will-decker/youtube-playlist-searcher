@@ -112,43 +112,43 @@ export default async function ToolLandingPage({
       />
 
       <header className="border-b border-[#2A2E37] bg-[#111214]/95">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:gap-4 sm:px-6">
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center gap-2.5 font-display text-lg font-bold tracking-[-0.02em] text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap font-display text-base font-bold tracking-[-0.02em] text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:gap-2.5 sm:text-lg"
           >
-            <span aria-hidden="true" className="h-5 w-1 rounded-sm bg-[#FF4F1F]" />
+            <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-sm bg-[#FF4F1F]" />
             <span>VidList Pro</span>
           </Link>
 
-          <nav aria-label="Primary navigation" className="flex items-center gap-1 sm:gap-2">
+          <nav aria-label="Primary navigation" className="flex items-center gap-0.5 sm:gap-2">
             <Link
               href="/search"
-              className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm text-[#9AA3B2] hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-md px-2 text-sm text-[#9AA3B2] hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:px-3"
             >
               Free Search
             </Link>
             <Link
               href="/tools"
-              className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-md px-2 text-sm font-medium text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:px-3"
             >
               Tools
             </Link>
             <Link
               href="/guides"
-              className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm text-[#9AA3B2] hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-md px-2 text-sm text-[#9AA3B2] hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:px-3"
             >
               Guides
             </Link>
             <Link
               href="/library"
-              className="hidden min-h-[44px] items-center rounded-md px-3 text-sm text-[#9AA3B2] hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] md:inline-flex"
+              className="hidden min-h-[44px] items-center whitespace-nowrap rounded-md px-3 text-sm text-[#9AA3B2] hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] md:inline-flex"
             >
               Library
             </Link>
             <Link
               href="/#waitlist"
-              className="ml-1 hidden min-h-[44px] items-center rounded-md border border-[#2A2E37] bg-[#191B1F] px-3.5 text-sm font-medium text-[#F5F7FA] hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:inline-flex"
+              className="ml-1 hidden min-h-[44px] items-center whitespace-nowrap rounded-md border border-[#2A2E37] bg-[#191B1F] px-3.5 text-sm font-medium text-[#F5F7FA] hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:inline-flex"
             >
               Join Waitlist
             </Link>

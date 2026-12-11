@@ -55,7 +55,7 @@ test("homepage renders Direction A layout, validates waitlist, and submits via m
   // Client-side waitlist validation rejects invalid email without hitting /api/waitlist.
   await page.getByLabel("Email address").fill("not-an-email");
   await page.getByRole("button", { name: "Join Early Access" }).click();
-  await expect(page.getByRole("alert")).toContainText(
+  await expect(page.locator("#waitlist-error")).toContainText(
     "Please enter a valid email address.",
   );
   expect(waitlistCalls).toBe(0);
@@ -96,7 +96,7 @@ test("public /search renders controls and validates invalid playlist input witho
 
   // Submitting empty input surfaces validation error without calling /api/playlist.
   await page.getByRole("button", { name: "SEARCH NOW" }).click();
-  await expect(page.getByRole("alert")).toContainText(
+  await expect(page.locator("main [role='alert']")).toContainText(
     "Paste a YouTube playlist URL or playlist ID.",
   );
   expect(playlistCalls).toBe(0);
@@ -214,7 +214,9 @@ test("/tools/youtube-playlist-length-calculator calculates durations and handles
   // Client-side validation for invalid input.
   await page.getByLabel("Public YouTube Playlist URL or ID").fill("bad!");
   await page.getByRole("button", { name: "Calculate Length" }).click();
-  await expect(page.getByRole("alert")).toContainText("Playlist IDs can only");
+  await expect(page.locator("#tool-playlist-error")).toContainText(
+    "Playlist IDs can only",
+  );
 
   // Mocked playlist response calculates 1h 30m runtime and playback speed breakdown.
   await page
@@ -235,8 +237,12 @@ test("/tools/youtube-playlist-length-calculator calculates durations and handles
   // Mocked 429 rate-limit response surfaces Retry-After clearly.
   mode = "rate_limit";
   await page.getByRole("button", { name: "Calculate Length" }).click();
-  await expect(page.getByRole("alert")).toContainText("Try again in 42s");
-  await expect(page.getByRole("alert")).toContainText("rate-limited");
+  await expect(page.locator("#tool-playlist-error")).toContainText(
+    "Try again in 42s",
+  );
+  await expect(page.locator("#tool-playlist-error")).toContainText(
+    "rate-limited",
+  );
   expect(
     errors.filter((msg) => !/status of 429/i.test(msg)),
   ).toEqual([]);
