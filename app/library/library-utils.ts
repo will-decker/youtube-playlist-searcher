@@ -5,7 +5,7 @@ export const buttonBase =
   "inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#2A2E37] bg-[#1D2027] px-3.5 py-2 font-medium text-sm text-[#F5F7FA] hover:bg-[#232730] hover:border-[#3A404D] transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F1F]";
 
 export const buttonPrimary =
-  "inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#FF4F1F] bg-[#FF4F1F] px-4 py-2 font-semibold text-sm text-white hover:bg-[#E64519] hover:border-[#E64519] transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F1F]";
+  "inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#FF4F1F] bg-[#FF4F1F] px-4 py-2 font-semibold text-sm text-[#111214] hover:bg-[#E64519] hover:border-[#E64519] transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F1F]";
 
 export const controlBase =
   "w-full min-w-0 min-h-[44px] sm:min-h-[38px] rounded-lg border border-[#2A2E37] bg-[#16181D] px-3 py-2 text-sm text-[#F5F7FA] placeholder:text-[#7A8496] hover:border-[#3A404D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F1F] focus-visible:border-[#FF4F1F] transition-colors duration-150 disabled:opacity-50";

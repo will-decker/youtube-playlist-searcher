@@ -31,8 +31,8 @@ All body and caption ink meets WCAG AA (>= 4.5:1) against its backing surface.
 ### Signal Accent (Restrained <= 10%)
 | Token | Hex | Usage |
 |---|---|---|
-| `--accent-primary` | `#FF4F1F` | Primary CTAs, active tab underlines, active sprint pips, active playlist dot, focus-visible rings |
-| `--accent-hover` | `#E64519` | Primary CTA hover |
+| `--accent-primary` | `#FF4F1F` | Primary CTAs (paired with `#111214` dark ink for 5.70:1 AA contrast), active tab underlines, active sprint pips, active playlist dot, focus-visible rings |
+| `--accent-hover` | `#E64519` | Primary CTA hover (4.67:1 with `#111214` ink) |
 | `--accent-tint` | `#2B1611` | Subtle vermilion selected-state fill |
 
 ### Semantic Triage Tokens
