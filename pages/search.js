@@ -1,26 +1,88 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import Head from 'next/head';
 import Layout from '../components/Layout';
-import Button from '../components/Button';
-import Input from '../components/Input';
-import Card from '../components/Card';
 import VideoModal from '../components/VideoModal';
 import escapeRegExp from '../lib/escapeRegExp';
-import filterVisibleVideos from '../lib/filterVisibleVideos';
 const { parsePlaylistId } = require('../lib/playlistId');
 const { getPlaylistMetadata } = require('../lib/playlistMetadata');
+const {
+  computePlaylistStats,
+  exportItemsToCsv,
+  exportItemsToMarkdown,
+  filterAndSortPlaylistItems,
+  formatVideoDuration,
+  getDuplicateVideoIds,
+  getVideoDurationSeconds,
+  isVideoUnavailable,
+} = require('../lib/playlistStats');
+
+const MAX_BOUNDED_ITEMS = 250;
+
+const FILTER_OPTIONS = [
+  { id: 'all', label: 'All' },
+  { id: 'duplicates', label: 'Duplicates' },
+  { id: 'unavailable', label: 'Unavailable' },
+];
+
+const SORT_OPTIONS = [
+  { id: 'playlist', label: 'Playlist order' },
+  { id: 'newest', label: 'Newest' },
+  { id: 'oldest', label: 'Oldest' },
+  { id: 'shortest', label: 'Shortest' },
+  { id: 'longest', label: 'Longest' },
+];
+
+function isPrivateOrNotFoundError(message) {
+  if (!message) return false;
+  return /private|not found|cannot be found|404|403|forbidden|inaccessible|permission/i.test(
+    String(message)
+  );
+}
+
+function mergePlaylistItems(previous, incoming) {
+  const byMembership = new Map(previous.map((item) => [item.id, item]));
+  incoming.forEach((item) => byMembership.set(item.id, item));
+  return [...byMembership.values()];
+}
+
+function triggerClientDownload(content, filename, mimeType) {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 export default function Search() {
+  const playlistInputId = useId();
+  const filterInputId = useId();
+
   const [playlistId, setPlaylistId] = useState('');
   const [loadedPlaylistId, setLoadedPlaylistId] = useState('');
   const request = useRef({ version: 0, controller: null });
   const [videos, setVideos] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('playlist');
   const [nextPageToken, setNextPageToken] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [batchProgress, setBatchProgress] = useState(null);
   const [error, setError] = useState(null);
   const [selectedVideo, setSelectedVideo] = useState(null);
-  const filteredVideos = filterVisibleVideos(videos, searchTerm);
+  const [exportNotice, setExportNotice] = useState('');
+
   useEffect(() => () => request.current.controller?.abort(), []);
+
+  useEffect(() => {
+    if (!exportNotice) return undefined;
+    const timer = setTimeout(() => setExportNotice(''), 2500);
+    return () => clearTimeout(timer);
+  }, [exportNotice]);
 
   const beginRequest = () => {
     request.current.controller?.abort();
@@ -29,9 +91,41 @@ export default function Search() {
     request.current = { controller, version };
     return { controller, version };
   };
+
+  const handleCancelLoading = () => {
+    request.current.controller?.abort();
+    request.current = { version: request.current.version + 1, controller: null };
+    setIsLoading(false);
+    setBatchProgress(null);
+  };
+
   const withMetadata = (item) => {
     const metadata = getPlaylistMetadata(item);
-    return { ...item, snippet: { ...item.snippet, title: metadata.title, description: metadata.description }, url: metadata.videoId ? `https://www.youtube.com/watch?v=${metadata.videoId}` : null };
+    return {
+      ...item,
+      snippet: {
+        ...item.snippet,
+        title: metadata.title,
+        description: metadata.description,
+      },
+      url: metadata.videoId
+        ? `https://www.youtube.com/watch?v=${metadata.videoId}`
+        : null,
+    };
+  };
+
+  const fetchPlaylistPage = async ({ targetPlaylistId, pageToken, signal }) => {
+    const query = new URLSearchParams({ playlistId: targetPlaylistId });
+    if (pageToken) query.set('pageToken', pageToken);
+
+    const response = await fetch(`/api/playlist?${query.toString()}`, { signal });
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(
+        errData.error?.message || errData.error || 'Failed to fetch playlist items'
+      );
+    }
+    return response.json();
   };
 
   const handleSearch = async (event) => {
@@ -42,35 +136,32 @@ export default function Search() {
     setNextPageToken('');
     setLoadedPlaylistId('');
     setSelectedVideo(null);
+    setSearchTerm('');
+    setStatusFilter('all');
+    setSortBy('playlist');
+    setBatchProgress(null);
 
     const parsedPlaylist = parsePlaylistId(playlistId);
     if (parsedPlaylist.error) {
       setError(parsedPlaylist.error);
-      setVideos([]);
-      setNextPageToken('');
       setIsLoading(false);
       return;
     }
 
     try {
       setIsLoading(true);
-      const fetchURL = `/api/playlist?playlistId=${encodeURIComponent(parsedPlaylist.playlistId)}`;
-      const response = await fetch(fetchURL, { signal: controller.signal });
-
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error?.message || errData.error || 'Failed to fetch playlist items');
-      }
-
-      const data = await response.json();
+      const data = await fetchPlaylistPage({
+        targetPlaylistId: parsedPlaylist.playlistId,
+        signal: controller.signal,
+      });
       if (version !== request.current.version) return;
       const videosWithUrl = data.items.map(withMetadata);
       setVideos(videosWithUrl);
       setLoadedPlaylistId(parsedPlaylist.playlistId);
       setNextPageToken(data.nextPageToken || '');
-    } catch (error) {
+    } catch (fetchError) {
       if (controller.signal.aborted || version !== request.current.version) return;
-      setError(error.message);
+      setError(fetchError.message);
       setVideos([]);
     } finally {
       if (version === request.current.version) setIsLoading(false);
@@ -83,164 +174,720 @@ export default function Search() {
     try {
       setError(null);
       setIsLoading(true);
-      const response = await fetch(
-        `/api/playlist?playlistId=${encodeURIComponent(loadedPlaylistId)}&pageToken=${encodeURIComponent(nextPageToken)}`,
-        { signal: controller.signal }
-      );
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error?.message || errData.error || 'Failed to fetch playlist items');
-      }
-
-      const data = await response.json();
+      const data = await fetchPlaylistPage({
+        targetPlaylistId: loadedPlaylistId,
+        pageToken: nextPageToken,
+        signal: controller.signal,
+      });
       if (version !== request.current.version) return;
       const videosWithUrl = data.items.map(withMetadata);
-      setVideos(previous => {
-        const byMembership = new Map(previous.map(item => [item.id, item]));
-        videosWithUrl.forEach(item => byMembership.set(item.id, item));
-        return [...byMembership.values()];
-      });
+      setVideos((previous) => mergePlaylistItems(previous, videosWithUrl));
       setNextPageToken(data.nextPageToken || '');
-    } catch (error) {
+    } catch (fetchError) {
       if (controller.signal.aborted || version !== request.current.version) return;
-      setError(error.message);
+      setError(fetchError.message);
     } finally {
       if (version === request.current.version) setIsLoading(false);
     }
   };
 
+  const handleLoadUpTo250 = async () => {
+    if (
+      isLoading ||
+      !loadedPlaylistId ||
+      !nextPageToken ||
+      videos.length >= MAX_BOUNDED_ITEMS
+    ) {
+      return;
+    }
+
+    const { controller, version } = beginRequest();
+    let accumulated = [...videos];
+    let currentToken = nextPageToken;
+    let pagesFetched = 0;
+
+    try {
+      setError(null);
+      setIsLoading(true);
+      setBatchProgress({
+        loaded: accumulated.length,
+        target: MAX_BOUNDED_ITEMS,
+        pagesFetched: 0,
+      });
+
+      while (currentToken && accumulated.length < MAX_BOUNDED_ITEMS) {
+        const data = await fetchPlaylistPage({
+          targetPlaylistId: loadedPlaylistId,
+          pageToken: currentToken,
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted || version !== request.current.version) {
+          return;
+        }
+
+        const incoming = data.items.map(withMetadata);
+        accumulated = mergePlaylistItems(accumulated, incoming);
+        currentToken = data.nextPageToken || '';
+        pagesFetched += 1;
+
+        setVideos(accumulated);
+        setNextPageToken(currentToken);
+        setBatchProgress({
+          loaded: Math.min(accumulated.length, MAX_BOUNDED_ITEMS),
+          target: MAX_BOUNDED_ITEMS,
+          pagesFetched,
+        });
+      }
+    } catch (fetchError) {
+      if (controller.signal.aborted || version !== request.current.version) return;
+      setError(fetchError.message);
+    } finally {
+      if (version === request.current.version) {
+        setIsLoading(false);
+        setBatchProgress(null);
+      }
+    }
+  };
+
+  const stats = useMemo(() => computePlaylistStats(videos), [videos]);
+  const duplicateVideoIds = useMemo(() => getDuplicateVideoIds(videos), [videos]);
+  const displayedVideos = useMemo(
+    () =>
+      filterAndSortPlaylistItems(videos, {
+        searchTerm,
+        filter: statusFilter,
+        sort: sortBy,
+      }),
+    [videos, searchTerm, statusFilter, sortBy]
+  );
+
+  const trimmedSearch = searchTerm.trim();
+  const normalizedSearch = trimmedSearch.toLowerCase();
+  const highlightRegex = useMemo(() => {
+    if (!trimmedSearch) return null;
+    return new RegExp(`(${escapeRegExp(trimmedSearch)})`, 'gi');
+  }, [trimmedSearch]);
+
+  const renderHighlightedText = (text) => {
+    if (!highlightRegex || !text) return text;
+    return text.split(highlightRegex).map((part, index) =>
+      part.toLowerCase() === normalizedSearch ? (
+        <mark
+          key={index}
+          className="rounded bg-[#FF4F1F]/25 px-0.5 font-medium text-[#F5F7FA]"
+        >
+          {part}
+        </mark>
+      ) : (
+        part
+      )
+    );
+  };
+
+  const handleExportCsv = () => {
+    if (displayedVideos.length === 0) return;
+    const csv = exportItemsToCsv(displayedVideos);
+    triggerClientDownload(
+      csv,
+      `vidlist-${loadedPlaylistId || 'playlist'}.csv`,
+      'text/csv;charset=utf-8'
+    );
+    setExportNotice('CSV downloaded');
+  };
+
+  const handleExportMarkdown = () => {
+    if (displayedVideos.length === 0) return;
+    const markdown = exportItemsToMarkdown(displayedVideos, {
+      playlistId: loadedPlaylistId,
+      stats: computePlaylistStats(displayedVideos),
+    });
+    triggerClientDownload(
+      markdown,
+      `vidlist-${loadedPlaylistId || 'playlist'}.md`,
+      'text/markdown;charset=utf-8'
+    );
+    setExportNotice('Markdown downloaded');
+  };
+
+  const showLargePlaylistCta =
+    videos.length > 50 || (videos.length >= 50 && Boolean(nextPageToken));
+  const showPrivateErrorCta = Boolean(error && isPrivateOrNotFoundError(error));
+  const reachedBoundedCap =
+    videos.length >= MAX_BOUNDED_ITEMS && Boolean(nextPageToken);
+
   return (
     <Layout>
-      <div className="flex flex-col items-center mb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <h1 className="text-5xl md:text-7xl font-display font-bold text-center mb-6 uppercase tracking-tighter">
-          Unlock Your <br />
-          <span className="bg-lime-400 px-2 shadow-neo-sm box-decoration-clone">Playlists</span>
-        </h1>
-        <p className="text-lg font-medium text-gray-600 mb-8 max-w-xl text-center">
-          The power-tool for power users. Search, filter, and find any video in seconds.
-        </p>
+      <Head>
+        <title>Free Public YouTube Playlist Search &amp; Stats — VidList Pro</title>
+        <meta
+          name="description"
+          content="Search any public YouTube playlist by title, channel, or transcript. Inspect total duration, duplicates, unavailable videos, and export to CSV or Markdown."
+        />
+      </Head>
 
-        <form onSubmit={handleSearch} className="w-full max-w-2xl flex flex-col md:flex-row gap-4">
-          <Input
-            value={playlistId}
-            onChange={(e) => setPlaylistId(e.target.value)}
-            placeholder="Paste YouTube Playlist URL or ID..."
-            className="text-lg flex-grow"
-          />
-          <Button type="submit" disabled={isLoading}>
-            {isLoading ? 'LOADING...' : 'SEARCH NOW'}
-          </Button>
-        </form>
+      <div className="rounded-xl border border-[#2A2E37] bg-[#111214] px-4 py-8 text-[#F5F7FA] sm:px-8 sm:py-10">
+        {/* Hero / Search Header */}
+        <section className="mx-auto mb-10 max-w-3xl text-center">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#2A2E37] bg-[#191B1F] px-3 py-1 font-mono text-xs uppercase tracking-wider text-[#9AA3B2]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#FF4F1F]" aria-hidden="true" />
+            Free Public Playlist Inspector · Zero Sign-In
+          </p>
 
-        {error && (
-          <div className="mt-6 w-full max-w-2xl bg-red-100 border-3 border-black p-4 text-red-600 font-bold shadow-neo">
-            ERROR: {error}
+          <h1 className="mb-4 font-display text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-5xl">
+            Search, Audit &amp; Export Any{' '}
+            <span className="text-[#FF4F1F]">YouTube Playlist</span>
+          </h1>
+
+          <p className="mx-auto mb-8 max-w-2xl text-base leading-relaxed text-[#9AA3B2]">
+            Load up to 250 public videos, check total watch time, spot duplicates and
+            unavailable entries, search video transcripts, and export to CSV or Markdown.
+          </p>
+
+          <form
+            onSubmit={handleSearch}
+            className="mx-auto flex w-full max-w-2xl flex-col gap-3 sm:flex-row"
+          >
+            <div className="flex-1 text-left">
+              <label htmlFor={playlistInputId} className="sr-only">
+                YouTube playlist URL or ID
+              </label>
+              <input
+                id={playlistInputId}
+                type="text"
+                value={playlistId}
+                onChange={(e) => setPlaylistId(e.target.value)}
+                placeholder="Paste YouTube Playlist URL or ID..."
+                className="min-h-[48px] w-full rounded-lg border border-[#2A2E37] bg-[#191B1F] px-4 py-3 text-base text-[#F5F7FA] placeholder:text-[#9AA3B2] transition-colors focus:border-[#FF4F1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="min-h-[48px] shrink-0 rounded-lg bg-[#FF4F1F] px-6 py-3 font-display text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-[#E64519] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111214]"
+            >
+              {isLoading && !batchProgress ? 'LOADING...' : 'SEARCH NOW'}
+            </button>
+          </form>
+
+          {error && (
+            <div
+              role="alert"
+              className="mx-auto mt-5 max-w-2xl rounded-lg border border-[#F43F5E]/40 bg-[#F43F5E]/10 px-4 py-3 text-left text-sm text-[#F5F7FA]"
+            >
+              <span className="font-mono text-xs font-semibold uppercase text-[#F43F5E]">
+                Error:{' '}
+              </span>
+              {error}
+            </div>
+          )}
+        </section>
+
+        {/* Contextual Waitlist CTA for Private / Not-Found Error */}
+        {showPrivateErrorCta && (
+          <section
+            aria-label="Private playlist early access"
+            className="mx-auto mb-8 max-w-2xl rounded-xl border border-[#2A2E37] bg-[#191B1F] p-5"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="mb-1 font-mono text-xs uppercase tracking-wider text-[#F59E0B]">
+                  Private or unlisted playlist?
+                </p>
+                <h2 className="mb-1 font-display text-lg font-semibold text-[#F5F7FA]">
+                  Connect your account with VidList Pro
+                </h2>
+                <p className="text-sm leading-relaxed text-[#9AA3B2]">
+                  Public search only reads public playlists. Join Early Access for private
+                  playlist imports, Focus Triage, AI cleanup, and verified private playlist
+                  copy.
+                </p>
+              </div>
+              <a
+                href="/#waitlist"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-[#FF4F1F] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F]"
+              >
+                Join Early Access →
+              </a>
+            </div>
+          </section>
+        )}
+
+        {/* Active Multi-Page Progress Indicator */}
+        {batchProgress && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-6 rounded-xl border border-[#2A2E37] bg-[#191B1F] p-4"
+          >
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+              <p className="font-mono text-xs uppercase tracking-wider text-[#F5F7FA]">
+                Loading playlist batch · {batchProgress.loaded} / {batchProgress.target}{' '}
+                videos
+              </p>
+              <button
+                type="button"
+                onClick={handleCancelLoading}
+                className="min-h-[36px] rounded-md border border-[#F43F5E]/50 bg-[#F43F5E]/15 px-3 py-1 text-xs font-medium text-[#F43F5E] transition-colors hover:bg-[#F43F5E]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              >
+                Cancel loading
+              </button>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[#22262E]">
+              <div
+                className="h-full rounded-full bg-[#FF4F1F] transition-transform duration-300"
+                style={{
+                  width: `${Math.min(
+                    100,
+                    Math.round((batchProgress.loaded / batchProgress.target) * 100)
+                  )}%`,
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        {videos.length > 0 && (
+          <div>
+            {/* Playlist Stats Strip */}
+            <section
+              aria-label="Playlist statistics"
+              className="mb-6 rounded-xl border border-[#2A2E37] bg-[#191B1F] p-4 sm:p-5"
+            >
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="rounded-lg border border-[#2A2E37] bg-[#111214] p-3.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                    Loaded Videos
+                  </p>
+                  <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#F5F7FA]">
+                    {stats.totalCount}
+                    {nextPageToken ? '+' : ''}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-[#2A2E37] bg-[#111214] p-3.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                    Total Duration
+                  </p>
+                  <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#F5F7FA]">
+                    {stats.formattedDuration}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-[#2A2E37] bg-[#111214] p-3.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                    Duplicates
+                  </p>
+                  <p
+                    className={`mt-1 font-mono text-2xl font-semibold tabular-nums ${
+                      stats.duplicateCount > 0 ? 'text-[#F59E0B]' : 'text-[#22C55E]'
+                    }`}
+                  >
+                    {stats.duplicateCount}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-[#2A2E37] bg-[#111214] p-3.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                    Unavailable
+                  </p>
+                  <p
+                    className={`mt-1 font-mono text-2xl font-semibold tabular-nums ${
+                      stats.unavailableCount > 0 ? 'text-[#F43F5E]' : 'text-[#22C55E]'
+                    }`}
+                  >
+                    {stats.unavailableCount}
+                  </p>
+                </div>
+              </div>
+
+              {stats.topCreators.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#2A2E37] pt-3.5">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                    Top creators:
+                  </span>
+                  {stats.topCreators.map((creator) => (
+                    <span
+                      key={creator.name}
+                      className="rounded-md border border-[#2A2E37] bg-[#22262E] px-2.5 py-1 text-xs text-[#F5F7FA]"
+                    >
+                      {creator.name} ({creator.count})
+                    </span>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* Contextual Waitlist CTA for >50 item playlists */}
+            {showLargePlaylistCta && (
+              <section
+                aria-label="Large playlist upgrade"
+                className="mb-6 rounded-xl border border-[#FF4F1F]/35 bg-[#191B1F] p-5"
+              >
+                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                  <div>
+                    <p className="mb-1 font-mono text-xs uppercase tracking-wider text-[#FF4F1F]">
+                      Large playlist detected
+                    </p>
+                    <h2 className="mb-1 font-display text-lg font-semibold text-[#F5F7FA]">
+                      Clean up 50+ video playlists in minutes without losing order
+                    </h2>
+                    <p className="text-sm leading-relaxed text-[#9AA3B2]">
+                      Get Focus Triage keyboard review, AI criteria cleanup with quoted
+                      evidence, and verified private playlist copy—without editing your
+                      original playlist.
+                    </p>
+                  </div>
+                  <a
+                    href="/#waitlist"
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-[#FF4F1F] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F]"
+                  >
+                    Join Early Access →
+                  </a>
+                </div>
+              </section>
+            )}
+
+            {/* Filter, Sort & Export Toolbar */}
+            <section
+              aria-label="Filter, sort, and export controls"
+              className="mb-6 space-y-4 rounded-xl border border-[#2A2E37] bg-[#191B1F] p-4 sm:p-5"
+            >
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+                <div className="relative flex-1">
+                  <label htmlFor={filterInputId} className="sr-only">
+                    Filter videos by title, description, or channel
+                  </label>
+                  <input
+                    id={filterInputId}
+                    type="search"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Filter videos by title, description, or channel..."
+                    className="min-h-[44px] w-full rounded-lg border border-[#2A2E37] bg-[#111214] px-4 py-2.5 text-sm text-[#F5F7FA] placeholder:text-[#9AA3B2] transition-colors focus:border-[#FF4F1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleExportCsv}
+                    disabled={displayedVideos.length === 0}
+                    className="min-h-[44px] rounded-lg border border-[#2A2E37] bg-[#22262E] px-3.5 py-2 text-xs font-medium text-[#F5F7FA] transition-colors hover:border-[#9AA3B2] hover:bg-[#2A2E37] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                  >
+                    Export CSV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExportMarkdown}
+                    disabled={displayedVideos.length === 0}
+                    className="min-h-[44px] rounded-lg border border-[#2A2E37] bg-[#22262E] px-3.5 py-2 text-xs font-medium text-[#F5F7FA] transition-colors hover:border-[#9AA3B2] hover:bg-[#2A2E37] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                  >
+                    Export Markdown
+                  </button>
+                  {exportNotice && (
+                    <span
+                      role="status"
+                      className="font-mono text-xs text-[#22C55E]"
+                    >
+                      {exportNotice}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3 border-t border-[#2A2E37] pt-4 lg:flex-row lg:items-center lg:justify-between">
+                {/* Filter Pills */}
+                <div
+                  role="group"
+                  aria-label="Filter playlist entries"
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                    Filter:
+                  </span>
+                  {FILTER_OPTIONS.map((option) => {
+                    const active = statusFilter === option.id;
+                    const count =
+                      option.id === 'all'
+                        ? stats.totalCount
+                        : option.id === 'duplicates'
+                          ? stats.duplicateCount
+                          : stats.unavailableCount;
+
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setStatusFilter(option.id)}
+                        className={`min-h-[40px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
+                          active
+                            ? 'border-[#FF4F1F] bg-[#FF4F1F] text-white'
+                            : 'border-[#2A2E37] bg-[#111214] text-[#9AA3B2] hover:border-[#9AA3B2] hover:text-[#F5F7FA]'
+                        }`}
+                      >
+                        {option.label}{' '}
+                        <span className="ml-1 font-mono opacity-85">({count})</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Sort Pills */}
+                <div
+                  role="group"
+                  aria-label="Sort playlist entries"
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                    Sort:
+                  </span>
+                  {SORT_OPTIONS.map((option) => {
+                    const active = sortBy === option.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setSortBy(option.id)}
+                        className={`min-h-[40px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
+                          active
+                            ? 'border-[#FF4F1F]/70 bg-[#22262E] text-[#F5F7FA]'
+                            : 'border-[#2A2E37] bg-[#111214] text-[#9AA3B2] hover:border-[#9AA3B2] hover:text-[#F5F7FA]'
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#2A2E37] pt-3 text-xs text-[#9AA3B2]">
+                <p className="font-mono">
+                  Showing{' '}
+                  <span className="font-semibold text-[#F5F7FA]">
+                    {displayedVideos.length}
+                  </span>{' '}
+                  of{' '}
+                  <span className="font-semibold text-[#F5F7FA]">{videos.length}</span>{' '}
+                  loaded videos
+                </p>
+                <p className="font-mono">
+                  {trimmedSearch
+                    ? `Matching "${trimmedSearch}"`
+                    : statusFilter !== 'all'
+                      ? `Filtered by ${statusFilter}`
+                      : 'Ready to filter'}
+                </p>
+              </div>
+            </section>
+
+            {/* Video Grid */}
+            {displayedVideos.length > 0 ? (
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {displayedVideos.map((video, index) => {
+                  const metadata = getPlaylistMetadata(video);
+                  const thumbnailUrl =
+                    video.snippet?.thumbnails?.medium?.url ||
+                    video.snippet?.thumbnails?.default?.url ||
+                    '';
+                  const durationSeconds = getVideoDurationSeconds(video);
+                  const durationLabel = formatVideoDuration(durationSeconds);
+                  const unavailable = isVideoUnavailable(video);
+                  const duplicate = Boolean(
+                    metadata.videoId && duplicateVideoIds.has(metadata.videoId)
+                  );
+
+                  return (
+                    <article
+                      key={`${video.id || metadata.videoId || 'item'}-${index}`}
+                      className="flex h-full flex-col overflow-hidden rounded-xl border border-[#2A2E37] bg-[#191B1F] transition-colors hover:border-[#3A404D]"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setSelectedVideo(video)}
+                        aria-label={`Open video details and transcript for ${metadata.title}`}
+                        className="group relative block aspect-video w-full overflow-hidden border-b border-[#2A2E37] bg-[#111214] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F1F]"
+                      >
+                        {thumbnailUrl ? (
+                          <img
+                            src={thumbnailUrl}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#111214] p-4 text-center">
+                            <svg
+                              className="h-8 w-8 text-[#9AA3B2]/50"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.5"
+                              aria-hidden="true"
+                            >
+                              <rect x="3" y="5" width="18" height="14" rx="2" />
+                              <path d="M10 9l5 3-5 3V9z" />
+                            </svg>
+                            <span className="font-mono text-xs uppercase tracking-wider text-[#9AA3B2]">
+                              {unavailable ? 'Unavailable video' : 'No preview'}
+                            </span>
+                          </div>
+                        )}
+
+                        <div className="pointer-events-none absolute inset-0 bg-[#111214]/0 transition-colors group-hover:bg-[#111214]/45" />
+
+                        <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
+                          <span className="rounded-lg bg-[#FF4F1F] px-3.5 py-1.5 font-display text-xs font-semibold uppercase tracking-wide text-white">
+                            Open Inspector
+                          </span>
+                        </div>
+
+                        {durationLabel && (
+                          <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-[#111214]/90 px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums text-[#F5F7FA]">
+                            {durationLabel}
+                          </span>
+                        )}
+
+                        <div className="pointer-events-none absolute left-2 top-2 flex gap-1.5">
+                          {duplicate && (
+                            <span className="rounded border border-[#F59E0B]/50 bg-[#111214]/90 px-2 py-0.5 font-mono text-[11px] font-medium uppercase text-[#F59E0B]">
+                              Duplicate
+                            </span>
+                          )}
+                          {unavailable && (
+                            <span className="rounded border border-[#F43F5E]/50 bg-[#111214]/90 px-2 py-0.5 font-mono text-[11px] font-medium uppercase text-[#F43F5E]">
+                              Unavailable
+                            </span>
+                          )}
+                        </div>
+                      </button>
+
+                      <div className="flex flex-1 flex-col justify-between p-4">
+                        <div>
+                          <h2
+                            className="mb-1.5 font-display text-base font-semibold leading-snug text-[#F5F7FA]"
+                            title={metadata.title}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setSelectedVideo(video)}
+                              className="line-clamp-2 w-full rounded text-left transition-colors hover:text-[#FF4F1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                            >
+                              {renderHighlightedText(metadata.title)}
+                            </button>
+                          </h2>
+
+                          <p className="mb-2.5 text-sm font-medium text-[#9AA3B2]">
+                            {metadata.uploader || 'Uploader unknown'}
+                          </p>
+
+                          {metadata.description && (
+                            <p className="mb-4 line-clamp-3 text-xs leading-relaxed text-[#9AA3B2]/90">
+                              {renderHighlightedText(metadata.description)}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#2A2E37] pt-3">
+                          <span className="truncate rounded border border-[#2A2E37] bg-[#111214] px-2 py-1 font-mono text-[11px] text-[#9AA3B2]">
+                            {metadata.videoId || 'Unavailable entry'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedVideo(video)}
+                            className="min-h-[36px] shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-[#FF4F1F] transition-colors hover:bg-[#22262E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                          >
+                            Transcript →
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-10 text-center">
+                <p className="font-display text-xl font-semibold text-[#F5F7FA]">
+                  No loaded videos match{' '}
+                  {trimmedSearch ? `"${trimmedSearch}"` : 'your current filter'}.
+                </p>
+                <p className="mt-2 text-sm text-[#9AA3B2]">
+                  Try clearing your search term or switching back to the All filter.
+                </p>
+                {(trimmedSearch || statusFilter !== 'all') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchTerm('');
+                      setStatusFilter('all');
+                    }}
+                    className="mt-4 min-h-[44px] rounded-lg border border-[#2A2E37] bg-[#22262E] px-4 py-2 text-sm font-medium text-[#F5F7FA] transition-colors hover:border-[#FF4F1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                  >
+                    Reset filters
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Pagination & Bounded Batch Loading Controls */}
+            <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              {!reachedBoundedCap && (
+                <button
+                  type="button"
+                  onClick={handleLoadMore}
+                  disabled={isLoading || !nextPageToken}
+                  className="min-h-[44px] w-full rounded-lg border border-[#2A2E37] bg-[#22262E] px-6 py-2.5 font-display text-sm font-semibold uppercase tracking-wide text-[#F5F7FA] transition-colors hover:border-[#9AA3B2] hover:bg-[#2A2E37] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:w-auto"
+                >
+                  {isLoading
+                    ? 'LOADING...'
+                    : nextPageToken
+                      ? 'LOAD MORE VIDEOS'
+                      : 'END OF LIST'}
+                </button>
+              )}
+
+              {nextPageToken && !reachedBoundedCap && (
+                <button
+                  type="button"
+                  onClick={handleLoadUpTo250}
+                  disabled={isLoading}
+                  className="min-h-[44px] w-full rounded-lg border border-[#FF4F1F]/50 bg-[#FF4F1F]/15 px-6 py-2.5 font-display text-sm font-semibold uppercase tracking-wide text-[#FF4F1F] transition-colors hover:bg-[#FF4F1F] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:w-auto"
+                >
+                  Load up to {MAX_BOUNDED_ITEMS}
+                </button>
+              )}
+
+              {isLoading && (
+                <button
+                  type="button"
+                  onClick={handleCancelLoading}
+                  className="min-h-[44px] w-full rounded-lg border border-[#F43F5E]/50 bg-[#F43F5E]/15 px-5 py-2.5 text-sm font-medium text-[#F43F5E] transition-colors hover:bg-[#F43F5E]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:w-auto"
+                >
+                  Cancel
+                </button>
+              )}
+
+              {reachedBoundedCap && (
+                <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:gap-4">
+                  <span className="rounded-lg border border-[#2A2E37] bg-[#191B1F] px-4 py-2.5 font-mono text-xs text-[#9AA3B2]">
+                    Free public search capped at {MAX_BOUNDED_ITEMS} videos
+                  </span>
+                  <a
+                    href="/#waitlist"
+                    className="inline-flex min-h-[44px] items-center rounded-lg bg-[#FF4F1F] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                  >
+                    Import full playlist →
+                  </a>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
-
-      {videos.length > 0 && (
-        <div className="animate-in fade-in duration-500">
-          <div className="mb-8 p-4 bg-gray-50 border-3 border-black shadow-neo">
-            <Input
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Filter videos by title, description, or channel..."
-              className="border-2 border-dashed border-gray-400 focus:border-black"
-            />
-          </div>
-
-          <div className="mb-8 flex flex-col gap-3 border-3 border-black bg-lime-100 p-4 shadow-neo md:flex-row md:items-center md:justify-between">
-            <p className="font-display text-lg font-bold uppercase tracking-tight">
-              Showing {filteredVideos.length} of {videos.length} loaded videos
-            </p>
-            <p className="text-sm font-bold uppercase text-gray-700">
-              {searchTerm ? `Matching "${searchTerm}"` : 'Ready to filter'}
-            </p>
-          </div>
-
-          {filteredVideos.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {filteredVideos.map((video, index) => {
-                // Helper for highlighting
-                const highlightText = (text, term) => {
-                  if (!term) return text;
-                  const parts = text.split(new RegExp(`(${escapeRegExp(term)})`, 'gi'));
-                  return parts.map((part, i) =>
-                    part.toLowerCase() === term.toLowerCase()
-                      ? <span key={i} className="bg-lime-400 text-black px-0.5">{part}</span>
-                      : part
-                  );
-                };
-
-                return (
-                  <Card key={`${video.id}-${index}`} className="flex flex-col h-full hover:-translate-y-1 transition-transform duration-200">
-                    <div className="block relative group overflow-hidden border-b-3 border-black -mx-4 -mt-4 mb-4 cursor-pointer" onClick={() => setSelectedVideo(video)}>
-                      <div className="absolute inset-0 bg-lime-400 mix-blend-multiply opacity-0 group-hover:opacity-100 transition-opacity z-10"></div>
-                      <img
-                        src={video.snippet.thumbnails?.medium?.url ?? ''}
-                        alt={video.snippet.title}
-                        className="w-full aspect-video object-cover"
-                      />
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
-                        <span className="bg-black text-white px-4 py-2 font-display font-bold uppercase shadow-neo-sm transform -rotate-3">
-                          Open Detail
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex-1 flex flex-col justify-between">
-                      <div>
-                        <h2
-                          className="font-display font-bold text-lg leading-tight mb-2 line-clamp-2 cursor-pointer hover:underline decoration-lime-400"
-                          title={video.snippet.title}
-                          onClick={() => setSelectedVideo(video)}
-                        >
-                          {highlightText(video.snippet.title, searchTerm)}
-                        </h2>
-                        <p className="text-sm text-gray-600 font-medium mb-2">{getPlaylistMetadata(video).uploader || 'Uploader unknown'}</p>
-                        <p className="text-xs text-gray-500 line-clamp-3 mb-3 border-l-2 border-gray-200 pl-2">
-                          {highlightText(video.snippet.description, searchTerm)}
-                        </p>
-                      </div>
-                      <div className="flex justify-between items-center mt-auto border-t-2 border-gray-100 pt-3">
-                        <span className="text-xs font-mono bg-black text-white px-2 py-1">
-                          {getPlaylistMetadata(video).videoId || 'Unavailable entry'}
-                        </span>
-                        <button
-                          onClick={() => setSelectedVideo(video)}
-                          className="text-sm font-bold uppercase underline decoration-2 decoration-lime-400 hover:bg-lime-400 transition-colors"
-                        >
-                          Transcript &rarr;
-                        </button>
-                      </div>
-                    </div>
-                  </Card>
-                )
-              })}
-            </div>
-          ) : (
-            <div className="border-3 border-dashed border-black bg-white p-8 text-center shadow-neo">
-              <p className="font-display text-2xl font-bold uppercase tracking-tight">
-                No loaded videos match {searchTerm ? `"${searchTerm}"` : 'your current filter'}.
-              </p>
-              <p className="mt-3 text-sm font-medium text-gray-600">
-                Try a broader title, description, or uploader keyword.
-              </p>
-            </div>
-          )}
-
-          <div className="mt-12 text-center">
-            <Button
-              onClick={handleLoadMore}
-              disabled={isLoading || !nextPageToken}
-              variant="secondary"
-              className="w-full md:w-auto"
-            >
-              {isLoading ? 'LOADING...' : nextPageToken ? 'LOAD MORE VIDEOS' : 'END OF LIST'}
-            </Button>
-          </div>
-        </div>
-      )}
 
       {selectedVideo && (
         <VideoModal video={selectedVideo} onClose={() => setSelectedVideo(null)} />
