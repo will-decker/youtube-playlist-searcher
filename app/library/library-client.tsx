@@ -223,7 +223,7 @@ export default function Library() {
           </a>
 
           <nav
-            className="flex items-center gap-6 text-sm font-medium h-full"
+            className="flex items-center gap-4 sm:gap-6 text-sm font-medium h-full"
             aria-label="Main navigation"
           >
             <a
@@ -238,6 +238,18 @@ export default function Library() {
               className="inline-flex items-center h-full border-b-2 border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] transition-colors duration-150"
             >
               Public search
+            </a>
+            <a
+              href="/tools"
+              className="hidden sm:inline-flex items-center h-full border-b-2 border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] transition-colors duration-150"
+            >
+              Tools
+            </a>
+            <a
+              href="/guides"
+              className="hidden sm:inline-flex items-center h-full border-b-2 border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] transition-colors duration-150"
+            >
+              Guides
             </a>
           </nav>
         </div>

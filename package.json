@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test test/*.test.js test/*.test.ts",
     "db:migrate": "tsx scripts/migrate.ts",
+    "harbor": "tsx scripts/harbor-sync.ts",
     "worker": "tsx scripts/import-worker.ts",
     "test:e2e": "playwright test"
   },

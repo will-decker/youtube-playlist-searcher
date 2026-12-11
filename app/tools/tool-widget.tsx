@@ -7,6 +7,7 @@ import type { SeoToolDefinition, SeoToolMode } from "@/lib/seo-tools";
 interface RawYouTubeItem {
   id?: string;
   duration?: string | null;
+  durationSeconds?: number | null;
   availability?: string;
   snippet?: {
     title?: string;
@@ -142,11 +143,18 @@ function normalizeItem(item: RawYouTubeItem, index: number): NormalizedVideo {
   const unavailable =
     !videoId ||
     isCanonicalDeleted ||
+    privacyStatus === "private" ||
     privacyStatus === "privacyStatusUnspecified" ||
-    item.availability === "metadata_unavailable";
+    item.availability === "metadata_unavailable" ||
+    item.availability === "unavailable";
 
   const durationIso = item.contentDetails?.duration || item.duration || null;
-  const durationSeconds = parseIsoDurationToSeconds(durationIso);
+  const durationSeconds =
+    typeof item.durationSeconds === "number" &&
+    Number.isFinite(item.durationSeconds) &&
+    item.durationSeconds > 0
+      ? Math.floor(item.durationSeconds)
+      : parseIsoDurationToSeconds(durationIso);
 
   const thumbCandidate =
     snippet.thumbnails?.medium?.url ||
@@ -174,10 +182,11 @@ function normalizeItem(item: RawYouTubeItem, index: number): NormalizedVideo {
 
 function escapeCsvCell(value: string | number | null | undefined): string {
   const str = value === null || value === undefined ? "" : String(value);
-  if (/[",\r\n]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  if (/[",\r\n]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
   }
-  return str;
+  return safe;
 }
 
 function triggerDownload(content: string, filename: string, mimeType: string) {
@@ -251,6 +260,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingStatus, setLoadingStatus] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isRateLimited, setIsRateLimited] = useState(false);
 
   const [filterMode, setFilterMode] = useState<FilterMode>(() =>
     defaultFilterForMode(tool.mode),
@@ -289,11 +299,26 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
     const response = await fetch(`/api/playlist?${params.toString()}`, { signal });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw new Error(
+      const baseMessage =
         data?.error?.message ||
-          (typeof data?.error === "string" ? data.error : null) ||
-          "Could not load this playlist. Make sure it is public or unlisted.",
-      );
+        (typeof data?.error === "string" ? data.error : null) ||
+        (response.status === 429
+          ? "Too many playlist requests. Please wait a moment and try again."
+          : "Could not load this playlist. Make sure it is public or unlisted.");
+      if (response.status === 429) {
+        const retryAfter = Number.parseInt(
+          response.headers.get("Retry-After") || "",
+          10,
+        );
+        const rateLimitError = new Error(
+          Number.isFinite(retryAfter) && retryAfter > 0
+            ? `${baseMessage} Try again in ${retryAfter}s.`
+            : baseMessage,
+        );
+        rateLimitError.name = "RateLimitError";
+        throw rateLimitError;
+      }
+      throw new Error(baseMessage);
     }
     return data as {
       items?: RawYouTubeItem[];
@@ -306,12 +331,14 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
     event.preventDefault();
     const parsed = parsePlaylistInput(playlistInput);
     if (parsed.error || !parsed.playlistId) {
+      setIsRateLimited(false);
       setError(parsed.error || "Paste a valid YouTube playlist URL or ID.");
       return;
     }
 
     const { version, controller } = beginRequest();
     setError(null);
+    setIsRateLimited(false);
     setVideos([]);
     setNextPageToken("");
     setTotalResults(null);
@@ -352,6 +379,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
       setSortMode(defaultSortForMode(tool.mode));
     } catch (err) {
       if (controller.signal.aborted || version !== requestRef.current.version) return;
+      setIsRateLimited(err instanceof Error && err.name === "RateLimitError");
       setError(err instanceof Error ? err.message : "Failed to load playlist.");
     } finally {
       if (version === requestRef.current.version) {
@@ -367,6 +395,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
 
     const { version, controller } = beginRequest();
     setError(null);
+    setIsRateLimited(false);
     setIsLoading(true);
 
     let token = nextPageToken;
@@ -392,6 +421,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
       }
     } catch (err) {
       if (controller.signal.aborted || version !== requestRef.current.version) return;
+      setIsRateLimited(err instanceof Error && err.name === "RateLimitError");
       setError(err instanceof Error ? err.message : "Failed to load additional videos.");
     } finally {
       if (version === requestRef.current.version) {
@@ -670,22 +700,45 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
         >
           <p className="font-medium text-[#F59E0B]">{error}</p>
           <p className="mt-1.5 text-xs leading-relaxed text-[#9AA3B2]">
-            Trying to inspect a private playlist? Private playlists require a signed-in
-            read-only OAuth session.{" "}
-            <Link
-              href="/#waitlist"
-              className="font-medium text-[#F5F7FA] underline decoration-[#FF4F1F] underline-offset-4 hover:text-[#FF4F1F]"
-            >
-              Join Early Access
-            </Link>{" "}
-            or open{" "}
-            <Link
-              href="/library"
-              className="font-medium text-[#F5F7FA] underline decoration-[#2A2E37] underline-offset-4 hover:text-[#FF4F1F]"
-            >
-              VidList Pro Library
-            </Link>
-            .
+            {isRateLimited ? (
+              <>
+                Public playlist lookups are rate-limited to protect shared YouTube API
+                quota. Wait a moment before retrying, or{" "}
+                <Link
+                  href="/#waitlist"
+                  className="font-medium text-[#F5F7FA] underline decoration-[#FF4F1F] underline-offset-4 hover:text-[#FF4F1F]"
+                >
+                  Join Early Access
+                </Link>{" "}
+                for full saved snapshots in{" "}
+                <Link
+                  href="/library"
+                  className="font-medium text-[#F5F7FA] underline decoration-[#2A2E37] underline-offset-4 hover:text-[#FF4F1F]"
+                >
+                  VidList Pro Library
+                </Link>
+                .
+              </>
+            ) : (
+              <>
+                Trying to inspect a private playlist? Private playlists require a
+                signed-in read-only OAuth session.{" "}
+                <Link
+                  href="/#waitlist"
+                  className="font-medium text-[#F5F7FA] underline decoration-[#FF4F1F] underline-offset-4 hover:text-[#FF4F1F]"
+                >
+                  Join Early Access
+                </Link>{" "}
+                or open{" "}
+                <Link
+                  href="/library"
+                  className="font-medium text-[#F5F7FA] underline decoration-[#2A2E37] underline-offset-4 hover:text-[#FF4F1F]"
+                >
+                  VidList Pro Library
+                </Link>
+                .
+              </>
+            )}
           </p>
         </div>
       ) : null}

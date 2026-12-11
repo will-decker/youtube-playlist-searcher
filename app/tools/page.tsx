@@ -28,7 +28,7 @@ export default function ToolsDirectoryPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center gap-2.5 text-base font-semibold tracking-tight text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+            className="inline-flex min-h-[44px] items-center gap-2.5 font-display text-lg font-bold tracking-[-0.02em] text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
           >
             <span
               aria-hidden="true"
@@ -58,6 +58,12 @@ export default function ToolsDirectoryPage() {
               Guides
             </Link>
             <Link
+              href="/library"
+              className="hidden min-h-[44px] items-center rounded-md px-3 text-sm text-[#9AA3B2] hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] md:inline-flex"
+            >
+              Library
+            </Link>
+            <Link
               href="/#waitlist"
               className="ml-1 hidden min-h-[44px] items-center rounded-md border border-[#2A2E37] bg-[#191B1F] px-3.5 text-sm font-medium text-[#F5F7FA] hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:inline-flex"
             >
@@ -72,7 +78,7 @@ export default function ToolsDirectoryPage() {
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#9AA3B2]">
             FREE PLAYLIST UTILITIES · VIDLIST PRO
           </p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-5xl">
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-5xl">
             Free YouTube Playlist Tools
           </h1>
           <p className="mt-4 text-base leading-relaxed text-[#9AA3B2] sm:text-lg">
@@ -160,6 +166,9 @@ export default function ToolsDirectoryPage() {
             </Link>
             <Link href="/guides" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Guides
+            </Link>
+            <Link href="/library" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
+              Library
             </Link>
             <Link href="/#waitlist" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Early Access

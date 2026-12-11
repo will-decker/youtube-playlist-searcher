@@ -124,7 +124,7 @@ export default async function GuideDetailPage({
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center gap-2.5 text-base font-semibold tracking-tight text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+            className="inline-flex min-h-[44px] items-center gap-2.5 font-display text-lg font-bold tracking-[-0.02em] text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
           >
             <span aria-hidden="true" className="h-5 w-1 rounded-sm bg-[#FF4F1F]" />
             <span>VidList Pro</span>
@@ -148,6 +148,12 @@ export default async function GuideDetailPage({
               className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
             >
               Guides
+            </Link>
+            <Link
+              href="/library"
+              className="hidden min-h-[44px] items-center rounded-md px-3 text-sm text-[#9AA3B2] hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] md:inline-flex"
+            >
+              Library
             </Link>
             <Link
               href="/#waitlist"
@@ -185,7 +191,7 @@ export default async function GuideDetailPage({
               <span>· {readMinutes} min read</span>
               {guide.wordCount > 0 ? <span>· {guide.wordCount} words</span> : null}
             </div>
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-4xl">
+            <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-4xl">
               {guide.title}
             </h1>
             {guide.metaDescription ? (
@@ -271,11 +277,17 @@ export default async function GuideDetailPage({
             <Link href="/" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Home
             </Link>
+            <Link href="/search" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
+              Free Search
+            </Link>
             <Link href="/tools" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Tools
             </Link>
             <Link href="/guides" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Guides
+            </Link>
+            <Link href="/library" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
+              Library
             </Link>
             <Link href="/#waitlist" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Early Access

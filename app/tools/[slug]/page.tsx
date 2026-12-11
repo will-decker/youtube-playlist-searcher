@@ -115,7 +115,7 @@ export default async function ToolLandingPage({
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center gap-2.5 text-base font-semibold tracking-tight text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+            className="inline-flex min-h-[44px] items-center gap-2.5 font-display text-lg font-bold tracking-[-0.02em] text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
           >
             <span aria-hidden="true" className="h-5 w-1 rounded-sm bg-[#FF4F1F]" />
             <span>VidList Pro</span>
@@ -141,6 +141,12 @@ export default async function ToolLandingPage({
               Guides
             </Link>
             <Link
+              href="/library"
+              className="hidden min-h-[44px] items-center rounded-md px-3 text-sm text-[#9AA3B2] hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] md:inline-flex"
+            >
+              Library
+            </Link>
+            <Link
               href="/#waitlist"
               className="ml-1 hidden min-h-[44px] items-center rounded-md border border-[#2A2E37] bg-[#191B1F] px-3.5 text-sm font-medium text-[#F5F7FA] hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:inline-flex"
             >
@@ -164,7 +170,7 @@ export default async function ToolLandingPage({
         </nav>
 
         <header className="max-w-3xl">
-          <h1 className="text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-4xl">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-4xl">
             {tool.h1}
           </h1>
           <p className="mt-3 text-base leading-relaxed text-[#9AA3B2]">
@@ -351,11 +357,17 @@ export default async function ToolLandingPage({
             <Link href="/" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Home
             </Link>
+            <Link href="/search" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
+              Free Search
+            </Link>
             <Link href="/tools" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               All Tools
             </Link>
             <Link href="/guides" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Guides
+            </Link>
+            <Link href="/library" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
+              Library
             </Link>
             <Link href="/#waitlist" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Join Waitlist
