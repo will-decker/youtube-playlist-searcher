@@ -1,185 +1,466 @@
-import { useState, useEffect } from 'react';
-import Button from './Button';
-import Input from './Input';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import escapeRegExp from '../lib/escapeRegExp';
 import { getPlaylistMetadata } from '../lib/playlistMetadata';
+import { formatVideoDuration, getVideoDurationSeconds } from '../lib/playlistStats';
+
+function getFocusableElements(container) {
+  if (!container) return [];
+  return Array.from(
+    container.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'
+    )
+  ).filter((el) => !el.hasAttribute('aria-hidden'));
+}
 
 export default function VideoModal({ video, onClose }) {
-    const metadata = getPlaylistMetadata(video);
-    const [transcript, setTranscript] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
-    const [transcriptStatus, setTranscriptStatus] = useState(null);
-    const [search, setSearch] = useState('');
+  const metadata = getPlaylistMetadata(video);
+  const durationSeconds = getVideoDurationSeconds(video);
+  const formattedDuration = formatVideoDuration(durationSeconds);
+  const titleId = useId();
+  const searchInputId = useId();
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
-    useEffect(() => {
-        if (video) {
-            fetchTranscript();
+  const [transcript, setTranscript] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [transcriptStatus, setTranscriptStatus] = useState(null);
+  const [search, setSearch] = useState('');
+  const [seekSeconds, setSeekSeconds] = useState(null);
+  const [seekCount, setSeekCount] = useState(0);
+
+  // Body scroll lock, Escape to close, focus trap, and focus restoration.
+  useEffect(() => {
+    if (!video) return undefined;
+
+    const previouslyFocused =
+      typeof document !== 'undefined' ? document.activeElement : null;
+    const previousOverflow =
+      typeof document !== 'undefined' ? document.body.style.overflow : '';
+
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = 'hidden';
+    }
+
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseRef.current?.();
+        return;
+      }
+
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusable = getFocusableElements(dialogRef.current);
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
         }
-    }, [video]);
-
-    const fetchTranscript = async () => {
-        setLoading(true);
-        setError(null);
-        setTranscript([]);
-        setTranscriptStatus(null);
-        if (!metadata.videoId) {
-            setLoading(false);
-            setTranscriptStatus({ status: 'unavailable', message: 'No video ID is available for this entry.' });
-            return;
-        }
-        try {
-            const res = await fetch(`/api/transcript?videoId=${encodeURIComponent(metadata.videoId)}`);
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.message || data.error || 'Transcript lookup failed');
-
-            if (Array.isArray(data)) {
-                setTranscript(data);
-                setTranscriptStatus({
-                    status: data.length > 0 ? 'ready' : 'unavailable',
-                    source: 'youtube-transcript',
-                    message: data.length > 0 ? 'Public captions loaded.' : 'No transcript lines were returned.',
-                });
-                return;
-            }
-
-            setTranscript(data.transcript || []);
-            setTranscriptStatus({
-                status: data.status,
-                source: data.source,
-                message: data.message,
-            });
-        } catch (e) {
-            setError(e.message);
-        } finally {
-            setLoading(false);
-        }
+      }
     };
 
-    const filteredTranscript = transcript.filter(line =>
-        line.text.toLowerCase().includes(search.toLowerCase())
-    );
+    document.addEventListener('keydown', handleKeyDown);
 
-    const highlightText = (text, term) => {
-        if (!term) return text;
-        const parts = text.split(new RegExp(`(${escapeRegExp(term)})`, 'gi'));
-        return parts.map((part, i) =>
-            part.toLowerCase() === term.toLowerCase()
-                ? <span key={i} className="bg-lime-400 text-black px-0.5 font-bold">{part}</span>
-                : part
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      if (typeof document !== 'undefined') {
+        document.body.style.overflow = previousOverflow;
+      }
+      if (
+        previouslyFocused &&
+        typeof previouslyFocused.focus === 'function' &&
+        previouslyFocused.isConnected !== false
+      ) {
+        previouslyFocused.focus();
+      }
+    };
+  }, [video]);
+
+  // Fetch transcript with AbortController cancellation on video change or unmount.
+  useEffect(() => {
+    if (!video) return undefined;
+
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+    setTranscript([]);
+    setTranscriptStatus(null);
+    setSearch('');
+    setSeekSeconds(null);
+    setSeekCount(0);
+
+    if (!metadata.videoId) {
+      setLoading(false);
+      setTranscriptStatus({
+        status: 'unavailable',
+        message: 'No video ID is available for this entry.',
+      });
+      return () => controller.abort();
+    }
+
+    (async () => {
+      try {
+        const res = await fetch(
+          `/api/transcript?videoId=${encodeURIComponent(metadata.videoId)}`,
+          { signal: controller.signal }
         );
-    };
+        const data = await res.json().catch(() => ({}));
+        if (controller.signal.aborted) return;
 
-    if (!video) return null;
+        if (!res.ok) {
+          throw new Error(data.message || data.error || 'Transcript lookup failed');
+        }
 
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-300">
-            <div className="bg-white border-3 border-black shadow-neo w-full max-w-4xl h-[90vh] flex flex-col overflow-hidden relative">
-                <button
-                    onClick={onClose}
-                    className="absolute top-4 right-4 bg-red-500 text-white font-bold w-8 h-8 flex items-center justify-center border-2 border-black shadow-neo-sm hover:translate-y-px hover:shadow-none transition-all z-10"
-                >
-                    X
-                </button>
+        if (Array.isArray(data)) {
+          setTranscript(data);
+          setTranscriptStatus({
+            status: data.length > 0 ? 'ready' : 'unavailable',
+            source: 'youtube-transcript',
+            message:
+              data.length > 0
+                ? 'Public captions loaded. Click any line to seek.'
+                : 'No transcript lines were returned.',
+          });
+          return;
+        }
 
-                <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-                    {/* Left: Video Player & Info */}
-                    <div className="h-[42%] w-full shrink-0 md:h-auto md:w-1/2 md:shrink md:min-h-0 p-6 border-b-3 md:border-b-0 md:border-r-3 border-black bg-gray-50 overflow-y-auto">
-                        <div className="aspect-video bg-black border-3 border-black mb-4 shadow-neo-sm">
-                            {metadata.videoId ? <iframe
-                                width="100%"
-                                height="100%"
-                                src={`https://www.youtube.com/embed/${encodeURIComponent(metadata.videoId)}`}
-                                title="YouTube video player"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowFullScreen
-                                className="w-full h-full"
-                            ></iframe> : <p className="p-4 text-white">Video unavailable</p>}
-                        </div>
-                        <h2 className="font-display font-bold text-2xl uppercase leading-tight mb-2">
-                            {video.snippet.title}
-                        </h2>
-                        <p className="text-sm font-mono text-gray-500 mb-4">
-                            Published: {metadata.publishedAt ? new Date(metadata.publishedAt).toLocaleDateString() : 'Unknown'}
-                            <br />
-                            Added to playlist: {metadata.addedAt ? new Date(metadata.addedAt).toLocaleDateString() : 'Unknown'}
-                        </p>
-                        <p className="text-gray-700 whitespace-pre-wrap text-sm border-l-4 border-lime-400 pl-4">
-                            {video.snippet.description}
-                        </p>
-                    </div>
+        setTranscript(data.transcript || []);
+        setTranscriptStatus({
+          status: data.status,
+          source: data.source,
+          message:
+            data.status === 'ready'
+              ? `${data.message || 'Public captions loaded.'} Click any line to seek.`
+              : data.message,
+        });
+      } catch (fetchError) {
+        if (controller.signal.aborted) return;
+        setError(fetchError.message);
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    })();
 
-                    {/* Right: Transcript Search */}
-                    <div className="w-full md:w-1/2 flex min-h-0 flex-1 flex-col">
-                        <div className="shrink-0 p-6 border-b-3 border-black bg-white">
-                            <h3 className="font-display font-bold text-xl uppercase mb-4 flex items-center gap-2">
-                                Full Transcript Search
-                                <span className="text-xs bg-lime-400 text-black px-1 border border-black">
-                                    {transcriptStatus?.source === 'openai' ? 'AI FALLBACK' : 'BETA'}
-                                </span>
-                            </h3>
-                            {!loading && transcriptStatus?.message && (
-                                <p className="mb-3 text-xs font-bold uppercase text-gray-500">
-                                    {transcriptStatus.message}
-                                </p>
-                            )}
-                            <Input
-                                placeholder="Search inside video..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                className="text-sm"
-                            />
-                        </div>
+    return () => controller.abort();
+  }, [video, metadata.videoId]);
 
-                        <div className="min-h-0 flex-1 overflow-y-auto p-6 bg-white space-y-2">
-                            {loading && <div className="text-center font-bold animate-pulse">FETCHING TRANSCRIPT...</div>}
-                            {error && (
-                                <div className="text-center text-gray-400 p-8">
-                                    <p className="font-bold mb-2">TRANSCRIPT UNAVAILABLE</p>
-                                    <p className="text-xs">
-                                        {error}
-                                    </p>
-                                </div>
-                            )}
+  const trimmedSearch = search.trim();
+  const normalizedSearch = trimmedSearch.toLowerCase();
 
-                            {!loading && !error && transcript.length === 0 && transcriptStatus && (
-                                <div className="text-center text-gray-500 p-8 border-2 border-dashed border-gray-300">
-                                    <p className="font-bold mb-2 uppercase">
-                                        {transcriptStatus.status === 'fallback_unconfigured'
-                                            ? 'Fallback Not Configured'
-                                            : 'Transcript Unavailable'}
-                                    </p>
-                                    <p className="text-xs">
-                                        {transcriptStatus.message ||
-                                            'No searchable transcript could be loaded for this video.'}
-                                    </p>
-                                </div>
-                            )}
+  const highlightRegex = useMemo(() => {
+    if (!trimmedSearch) return null;
+    return new RegExp(`(${escapeRegExp(trimmedSearch)})`, 'gi');
+  }, [trimmedSearch]);
 
-                            {!loading && !error && transcript.length > 0 && (
-                                filteredTranscript.length > 0 ? (
-                                    filteredTranscript.map((line, i) => (
-                                        <div key={i} className="group hover:bg-lime-50 p-2 border-l-2 border-transparent hover:border-lime-400 transition-colors cursor-pointer"
-                                            onClick={() => {
-                                                // Optional: Seek video logic could go here
-                                            }}
-                                        >
-                                            <span className="text-xs font-mono text-gray-400 mr-2 select-none">
-                                                {Math.floor(line.offset / 60)}:{(line.offset % 60).toString().padStart(2, '0')}
-                                            </span>
-                                            <span className="text-sm font-medium">
-                                                {highlightText(line.text, search)}
-                                            </span>
-                                        </div>
-                                    ))
-                                ) : (
-                                    <div className="text-center text-gray-500 italic">No matches found.</div>
-                                )
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  const filteredTranscript = useMemo(() => {
+    if (!normalizedSearch) return transcript;
+    return transcript.filter((line) =>
+      line.text.toLowerCase().includes(normalizedSearch)
     );
+  }, [transcript, normalizedSearch]);
+
+  const renderHighlightedText = (text) => {
+    if (!highlightRegex || !text) return text;
+    return text.split(highlightRegex).map((part, index) =>
+      part.toLowerCase() === normalizedSearch ? (
+        <mark
+          key={index}
+          className="rounded bg-[#FF4F1F]/25 px-0.5 font-medium text-[#F5F7FA]"
+        >
+          {part}
+        </mark>
+      ) : (
+        part
+      )
+    );
+  };
+
+  if (!video) return null;
+
+  const iframeSrc = metadata.videoId
+    ? seekSeconds !== null
+      ? `https://www.youtube.com/embed/${encodeURIComponent(metadata.videoId)}?rel=0&start=${seekSeconds}&autoplay=1`
+      : `https://www.youtube.com/embed/${encodeURIComponent(metadata.videoId)}?rel=0`
+    : null;
+
+  const handleSeek = (offset) => {
+    const seconds = Math.max(0, Math.floor(Number(offset) || 0));
+    setSeekSeconds(seconds);
+    setSeekCount((prev) => prev + 1);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111214]/85 p-3 sm:p-6 backdrop-blur-sm"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose?.();
+        }
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative flex h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[#2A2E37] bg-[#191B1F] text-[#F5F7FA] shadow-2xl"
+      >
+        {/* Top bar */}
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[#2A2E37] bg-[#191B1F] px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#FF4F1F]" aria-hidden="true" />
+            <span className="truncate font-mono text-xs uppercase tracking-wider text-[#9AA3B2]">
+              Video Inspector {metadata.videoId ? `· ${metadata.videoId}` : '· Unavailable'}
+            </span>
+            {formattedDuration && (
+              <span className="rounded border border-[#2A2E37] bg-[#22262E] px-2 py-0.5 font-mono text-xs text-[#F5F7FA]">
+                {formattedDuration}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {metadata.videoId && (
+              <a
+                href={`https://www.youtube.com/watch?v=${encodeURIComponent(metadata.videoId)}${seekSeconds !== null ? `&t=${seekSeconds}s` : ''}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center rounded-lg border border-[#2A2E37] bg-[#22262E] px-3 text-xs font-medium text-[#F5F7FA] transition-colors hover:border-[#9AA3B2] hover:bg-[#2A2E37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              >
+                YouTube ↗
+              </a>
+            )}
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Close video modal"
+              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#2A2E37] bg-[#22262E] text-[#F5F7FA] transition-colors hover:border-[#FF4F1F] hover:bg-[#FF4F1F] hover:text-[#111214] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F]"
+            >
+              <svg
+                className="h-5 w-5"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" d="M5 5l10 10M15 5L5 15" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+          {/* Left: Video Player & Metadata */}
+          <div className="h-[44%] w-full shrink-0 overflow-y-auto border-b border-[#2A2E37] bg-[#111214] p-4 sm:p-6 md:h-auto md:w-1/2 md:min-h-0 md:shrink md:border-b-0 md:border-r">
+            <div className="mb-4 aspect-video overflow-hidden rounded-lg border border-[#2A2E37] bg-[#191B1F]">
+              {iframeSrc ? (
+                <iframe
+                  key={`${metadata.videoId}-${seekCount}`}
+                  width="100%"
+                  height="100%"
+                  src={iframeSrc}
+                  title={metadata.title || 'YouTube video player'}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="h-full w-full"
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center">
+                  <span className="rounded-full border border-[#F43F5E]/40 bg-[#F43F5E]/15 px-3 py-1 font-mono text-xs uppercase text-[#F43F5E]">
+                    Unavailable
+                  </span>
+                  <p className="text-sm text-[#9AA3B2]">
+                    This video is private or has been removed from YouTube.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <h2
+              id={titleId}
+              className="mb-2 font-display text-xl font-bold leading-snug tracking-tight text-[#F5F7FA] sm:text-2xl"
+            >
+              {metadata.title}
+            </h2>
+
+            {metadata.uploader && (
+              <p className="mb-3 text-sm font-medium text-[#F5F7FA]/90">
+                {metadata.uploader}
+              </p>
+            )}
+
+            <div className="mb-4 flex flex-wrap gap-2 font-mono text-xs text-[#9AA3B2]">
+              <span className="rounded-md border border-[#2A2E37] bg-[#191B1F] px-2.5 py-1">
+                Published:{' '}
+                {metadata.publishedAt
+                  ? new Date(metadata.publishedAt).toLocaleDateString()
+                  : 'Unknown'}
+              </span>
+              <span className="rounded-md border border-[#2A2E37] bg-[#191B1F] px-2.5 py-1">
+                Added:{' '}
+                {metadata.addedAt
+                  ? new Date(metadata.addedAt).toLocaleDateString()
+                  : 'Unknown'}
+              </span>
+              {seekSeconds !== null && (
+                <span className="rounded-md border border-[#FF4F1F]/50 bg-[#FF4F1F]/15 px-2.5 py-1 text-[#FF4F1F]">
+                  Playing from {formatVideoDuration(seekSeconds) || '0:00'}
+                </span>
+              )}
+            </div>
+
+            {metadata.description ? (
+              <div className="rounded-lg border border-[#2A2E37] bg-[#191B1F] p-4">
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#9AA3B2]">
+                  {metadata.description}
+                </p>
+              </div>
+            ) : (
+              <p className="text-sm italic text-[#9AA3B2]">No description available.</p>
+            )}
+          </div>
+
+          {/* Right: Transcript Search & Click-to-Seek */}
+          <div className="flex min-h-0 flex-1 flex-col bg-[#191B1F] md:w-1/2">
+            <div className="shrink-0 border-b border-[#2A2E37] p-4 sm:p-6">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h3 className="font-display text-lg font-semibold tracking-tight text-[#F5F7FA]">
+                  Transcript Search
+                </h3>
+                <span
+                  className={`rounded-md border px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide ${
+                    transcriptStatus?.source === 'openai'
+                      ? 'border-[#F59E0B]/40 bg-[#F59E0B]/15 text-[#F59E0B]'
+                      : transcriptStatus?.status === 'ready'
+                        ? 'border-[#22C55E]/40 bg-[#22C55E]/15 text-[#22C55E]'
+                        : 'border-[#2A2E37] bg-[#22262E] text-[#9AA3B2]'
+                  }`}
+                >
+                  {transcriptStatus?.source === 'openai'
+                    ? 'AI Fallback'
+                    : transcriptStatus?.status === 'ready'
+                      ? `${transcript.length} lines`
+                      : 'Captions'}
+                </span>
+              </div>
+
+              {!loading && transcriptStatus?.message && (
+                <p className="mb-3 text-xs text-[#9AA3B2]">
+                  {transcriptStatus.message}
+                </p>
+              )}
+
+              <div>
+                <label htmlFor={searchInputId} className="sr-only">
+                  Search inside video transcript
+                </label>
+                <input
+                  id={searchInputId}
+                  type="search"
+                  placeholder="Search inside video transcript..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="min-h-[44px] w-full rounded-lg border border-[#2A2E37] bg-[#111214] px-3.5 py-2.5 text-sm text-[#F5F7FA] placeholder:text-[#9AA3B2] transition-colors focus:border-[#FF4F1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                />
+              </div>
+            </div>
+
+            <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-4 sm:p-6">
+              {loading && (
+                <div
+                  role="status"
+                  className="flex items-center justify-center gap-2 py-10 font-mono text-xs uppercase tracking-wider text-[#9AA3B2]"
+                >
+                  <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[#FF4F1F]" />
+                  Fetching transcript...
+                </div>
+              )}
+
+              {error && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-[#F43F5E]/40 bg-[#F43F5E]/10 p-5 text-center"
+                >
+                  <p className="mb-1 text-sm font-semibold text-[#F43F5E]">
+                    Transcript Unavailable
+                  </p>
+                  <p className="text-xs text-[#9AA3B2]">{error}</p>
+                </div>
+              )}
+
+              {!loading && !error && transcript.length === 0 && transcriptStatus && (
+                <div className="rounded-lg border border-[#2A2E37] bg-[#111214] p-6 text-center">
+                  <p className="mb-1.5 text-sm font-semibold text-[#F5F7FA]">
+                    {transcriptStatus.status === 'fallback_unconfigured'
+                      ? 'No Public Captions Available'
+                      : 'Transcript Unavailable'}
+                  </p>
+                  <p className="text-xs leading-relaxed text-[#9AA3B2]">
+                    {transcriptStatus.message ||
+                      'No searchable transcript could be loaded for this video.'}
+                  </p>
+                </div>
+              )}
+
+              {!loading &&
+                !error &&
+                transcript.length > 0 &&
+                (filteredTranscript.length > 0 ? (
+                  filteredTranscript.map((line, index) => {
+                    const timestamp = formatVideoDuration(line.offset) || '0:00';
+                    const isActive = seekSeconds !== null && seekSeconds === line.offset;
+
+                    return (
+                      <button
+                        key={`${line.offset}-${index}`}
+                        type="button"
+                        onClick={() => handleSeek(line.offset)}
+                        aria-label={`Seek to ${timestamp}: ${line.text}`}
+                        className={`group flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
+                          isActive
+                            ? 'border-[#FF4F1F]/60 bg-[#22262E]'
+                            : 'border-transparent hover:border-[#2A2E37] hover:bg-[#22262E]'
+                        }`}
+                      >
+                        <span
+                          className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-xs tabular-nums transition-colors ${
+                            isActive
+                              ? 'bg-[#FF4F1F] font-semibold text-[#111214]'
+                              : 'bg-[#111214] text-[#9AA3B2] group-hover:text-[#FF4F1F]'
+                          }`}
+                        >
+                          {timestamp}
+                        </span>
+                        <span className="text-sm leading-relaxed text-[#F5F7FA]/95">
+                          {renderHighlightedText(line.text)}
+                        </span>
+                      </button>
+                    );
+                  })
+                ) : (
+                  <div className="rounded-lg border border-[#2A2E37] bg-[#111214] p-6 text-center text-sm text-[#9AA3B2]">
+                    No transcript lines match &ldquo;{trimmedSearch}&rdquo;.
+                  </div>
+                ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }

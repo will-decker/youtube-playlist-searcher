@@ -1,11 +1,10 @@
-export default function Card({ children, className = '' }) {
-    return (
-        <div className={`
-      bg-white border-3 border-black shadow-neo
-      p-4
-      ${className}
-    `}>
-            {children}
-        </div>
-    );
+export default function Card({ children, className = '', ...props }) {
+  return (
+    <div
+      className={`bg-[#191B1F] border border-[#2A2E37] rounded-lg p-5 text-[#F5F7FA] ${className}`.trim()}
+      {...props}
+    >
+      {children}
+    </div>
+  );
 }

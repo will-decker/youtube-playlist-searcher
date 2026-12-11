@@ -1,17 +1,8 @@
 export default function Input({ className = '', ...props }) {
-    return (
-        <input
-            className={`
-        w-full
-        bg-white border-3 border-black
-        px-4 py-3
-        font-sans font-medium text-black
-        placeholder:text-gray-500
-        focus:outline-none focus:ring-0 focus:shadow-neo
-        transition-shadow
-        ${className}
-      `}
-            {...props}
-        />
-    );
+  return (
+    <input
+      className={`w-full min-h-[44px] bg-[#16181D] border border-[#2A2E37] rounded-lg px-4 py-2.5 font-sans text-sm sm:text-base text-[#F5F7FA] placeholder:text-[#7E889B] transition-colors duration-150 hover:border-[#3A404D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:border-[#FF4F1F] disabled:opacity-50 disabled:cursor-not-allowed ${className}`.trim()}
+      {...props}
+    />
+  );
 }

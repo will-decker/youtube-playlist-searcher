@@ -37,6 +37,46 @@ test('keeps second-based transcript offsets unchanged', () => {
   ]);
 });
 
+test('keeps long second-based segments (600s offset, 101s duration) in seconds', () => {
+  const lines = normalizeTranscriptLines([
+    { text: 'Intro', offset: 12, duration: 8, lang: 'en' },
+    { text: 'Long chapter segment', offset: 600, duration: 101, lang: 'en' },
+  ]);
+
+  assert.deepEqual(lines, [
+    { text: 'Intro', offset: 12, duration: 8, lang: 'en' },
+    { text: 'Long chapter segment', offset: 600, duration: 101, lang: 'en' },
+  ]);
+
+  const singleLine = normalizeTranscriptLines([
+    { text: 'Standalone long segment', offset: 600, duration: 101, lang: 'en' },
+  ]);
+
+  assert.deepEqual(singleLine, [
+    { text: 'Standalone long segment', offset: 600, duration: 101, lang: 'en' },
+  ]);
+});
+
+test('normalizes short-duration millisecond cues (61000ms offset, 80ms duration) to seconds', () => {
+  const singleLine = normalizeTranscriptLines([
+    { text: 'Quick cue', offset: 61000, duration: 80, lang: 'en' },
+  ]);
+
+  assert.deepEqual(singleLine, [
+    { text: 'Quick cue', offset: 61, duration: 0, lang: 'en' },
+  ]);
+
+  const multiLine = normalizeTranscriptLines([
+    { text: 'Regular ms cue', offset: 58000, duration: 2400, lang: 'en' },
+    { text: 'Short ms cue', offset: 61000, duration: 80, lang: 'en' },
+  ]);
+
+  assert.deepEqual(multiLine, [
+    { text: 'Regular ms cue', offset: 58, duration: 2, lang: 'en' },
+    { text: 'Short ms cue', offset: 61, duration: 0, lang: 'en' },
+  ]);
+});
+
 test('returns the public caption fast path when youtube-transcript has lines', async () => {
   const result = await resolveTranscript('abc123def45', {
     fetchPublicTranscript: async () => [
