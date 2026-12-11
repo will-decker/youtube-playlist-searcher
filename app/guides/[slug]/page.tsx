@@ -164,11 +164,11 @@ export default async function GuideDetailPage({
           aria-label="Breadcrumb"
           className="mb-6 flex items-center gap-2 text-xs text-[#9AA3B2]"
         >
-          <Link href="/" className="hover:text-[#F5F7FA]">
+          <Link href="/" className="inline-flex min-h-[44px] items-center hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
             Home
           </Link>
           <span aria-hidden="true">/</span>
-          <Link href="/guides" className="hover:text-[#F5F7FA]">
+          <Link href="/guides" className="inline-flex min-h-[44px] items-center hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
             Guides
           </Link>
           <span aria-hidden="true">/</span>
@@ -215,7 +215,7 @@ export default async function GuideDetailPage({
             </h2>
             <Link
               href="/tools"
-              className="text-xs font-medium text-[#F5F7FA] hover:text-[#FF4F1F]"
+              className="inline-flex min-h-[44px] items-center px-2 text-xs font-medium text-[#F5F7FA] hover:text-[#FF4F1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
             >
               All tools →
             </Link>
@@ -256,7 +256,7 @@ export default async function GuideDetailPage({
             </div>
             <Link
               href="/#waitlist"
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md bg-[#FF4F1F] px-5 py-2.5 text-sm font-semibold text-[#F5F7FA] hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md bg-[#FF4F1F] px-5 py-2.5 text-sm font-semibold text-[#111214] hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
             >
               Join Early Access
             </Link>
@@ -267,17 +267,17 @@ export default async function GuideDetailPage({
       <footer className="mt-12 border-t border-[#2A2E37] bg-[#16181D]">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-[#9AA3B2] sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>VidList Pro · Playlist management &amp; curation</p>
-          <div className="flex flex-wrap gap-4">
-            <Link href="/" className="hover:text-[#F5F7FA]">
+          <div className="flex flex-wrap gap-2">
+            <Link href="/" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Home
             </Link>
-            <Link href="/tools" className="hover:text-[#F5F7FA]">
+            <Link href="/tools" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Tools
             </Link>
-            <Link href="/guides" className="hover:text-[#F5F7FA]">
+            <Link href="/guides" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Guides
             </Link>
-            <Link href="/#waitlist" className="hover:text-[#F5F7FA]">
+            <Link href="/#waitlist" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Early Access
             </Link>
           </div>

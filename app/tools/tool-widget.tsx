@@ -627,6 +627,8 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
             placeholder="https://www.youtube.com/playlist?list=PL..."
             autoComplete="off"
             spellCheck={false}
+            aria-describedby={error ? "tool-playlist-error" : undefined}
+            aria-invalid={error ? true : undefined}
             className="min-h-[44px] w-full rounded-md border border-[#2A2E37] bg-[#16181D] px-3.5 py-2.5 text-sm text-[#F5F7FA] placeholder:text-[#9AA3B2]/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F]"
           />
         </div>
@@ -634,7 +636,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
           <button
             type="submit"
             disabled={isLoading}
-            className="min-h-[44px] w-full cursor-pointer rounded-md bg-[#FF4F1F] px-5 py-2.5 text-sm font-semibold text-[#F5F7FA] transition-colors hover:bg-[#E64519] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F] sm:w-auto"
+            className="min-h-[44px] w-full cursor-pointer rounded-md bg-[#FF4F1F] px-5 py-2.5 text-sm font-semibold text-[#111214] transition-colors hover:bg-[#E64519] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F] sm:w-auto"
           >
             {isLoading ? "Loading..." : primaryButtonLabel(tool.mode)}
           </button>
@@ -662,6 +664,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
 
       {error ? (
         <div
+          id="tool-playlist-error"
           role="alert"
           className="mt-4 rounded-md border border-[#F59E0B]/40 bg-[#2B200E]/40 p-4 text-sm text-[#F5F7FA]"
         >
@@ -873,7 +876,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="min-h-[44px] cursor-pointer rounded-md bg-[#FF4F1F] px-4 py-2 text-sm font-semibold text-[#F5F7FA] hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                  className="min-h-[44px] cursor-pointer rounded-md bg-[#FF4F1F] px-4 py-2 text-sm font-semibold text-[#111214] hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
                 >
                   Download CSV
                 </button>
@@ -1117,7 +1120,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
         <div className="flex shrink-0 flex-wrap gap-2">
           <Link
             href="/#waitlist"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-[#FF4F1F] px-4 py-2 text-xs font-semibold text-[#F5F7FA] hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-[#FF4F1F] px-4 py-2 text-xs font-semibold text-[#111214] hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
           >
             Join Early Access
           </Link>

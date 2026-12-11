@@ -152,11 +152,11 @@ export default async function ToolLandingPage({
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
         <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-xs text-[#9AA3B2]">
-          <Link href="/" className="hover:text-[#F5F7FA]">
+          <Link href="/" className="inline-flex min-h-[44px] items-center hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
             Home
           </Link>
           <span aria-hidden="true">/</span>
-          <Link href="/tools" className="hover:text-[#F5F7FA]">
+          <Link href="/tools" className="inline-flex min-h-[44px] items-center hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
             Tools
           </Link>
           <span aria-hidden="true">/</span>
@@ -317,7 +317,7 @@ export default async function ToolLandingPage({
             </h2>
             <Link
               href="/tools"
-              className="text-xs font-medium text-[#F5F7FA] hover:text-[#FF4F1F]"
+              className="inline-flex min-h-[44px] items-center px-2 text-xs font-medium text-[#F5F7FA] hover:text-[#FF4F1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
             >
               All 7 tools →
             </Link>
@@ -347,17 +347,17 @@ export default async function ToolLandingPage({
       <footer className="mt-12 border-t border-[#2A2E37] bg-[#16181D]">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-[#9AA3B2] sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>VidList Pro · Free YouTube playlist utilities &amp; Focus Triage</p>
-          <div className="flex flex-wrap gap-4">
-            <Link href="/" className="hover:text-[#F5F7FA]">
+          <div className="flex flex-wrap gap-2">
+            <Link href="/" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Home
             </Link>
-            <Link href="/tools" className="hover:text-[#F5F7FA]">
+            <Link href="/tools" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               All Tools
             </Link>
-            <Link href="/guides" className="hover:text-[#F5F7FA]">
+            <Link href="/guides" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Guides
             </Link>
-            <Link href="/#waitlist" className="hover:text-[#F5F7FA]">
+            <Link href="/#waitlist" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
               Join Waitlist
             </Link>
           </div>
