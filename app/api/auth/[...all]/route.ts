@@ -1,6 +1,7 @@
 import {
   getAuth,
   requireOrigin,
+  requireUser,
   YOUTUBE_READ_SCOPE,
   YOUTUBE_WRITE_SCOPE,
 } from "@/server/auth";
@@ -79,6 +80,7 @@ async function handler(request: Request) {
           { status: 400 },
         );
       }
+      await requireUser(request);
     }
     return await getAuth().handler(request);
   } catch (error) {

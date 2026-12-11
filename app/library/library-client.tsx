@@ -29,6 +29,8 @@ type Job = {
 };
 type State = {
   configured: boolean;
+  earlyAccessOnly?: boolean;
+  invited?: boolean;
   user: { name: string; email: string } | null;
   hasWriteScope?: boolean;
   playlists: Playlist[];
@@ -213,7 +215,7 @@ export default function Library() {
       <SiteHeader
         activePath="/library"
         maxWidth="wide"
-        showWaitlistCta={!state?.user}
+        showWaitlistCta={!state?.user || state?.invited === false}
       />
 
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-5 sm:py-6">
@@ -407,22 +409,118 @@ export default function Library() {
             </a>
           </section>
         ) : !state.user ? (
-          <section className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-6 sm:p-8 max-w-2xl">
-            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#F5F7FA]">
-              Connect your YouTube library
-            </h2>
-            <p className="mt-3 text-sm text-[#9AA3B2] leading-relaxed">
-              Choose the Google account that owns your playlists. This
-              connection can read your playlists; it cannot edit or delete them.
-            </p>
-            <button
-              type="button"
-              className={`${buttonPrimary} mt-6`}
-              onClick={connect}
-              disabled={busy}
-            >
-              {busy ? "Connecting…" : "Connect with Google"}
-            </button>
+          state.earlyAccessOnly ? (
+            <section className="rounded-xl border border-[#2A2E37] bg-[#191B1F] overflow-hidden max-w-2xl">
+              <div className="p-6 sm:p-8 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F5F7FA]">
+                    Private Library is in Early Access.
+                  </h1>
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-[#2A2E37] bg-[#16181D] px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#FF784F]">
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-[#FF4F1F]"
+                      aria-hidden="true"
+                    />
+                    Invite-Only Beta
+                  </span>
+                </div>
+                <p className="text-sm sm:text-base text-[#9AA3B2] leading-relaxed">
+                  Private playlist snapshots, Focus Triage, AI criteria review,
+                  and verified private playlist copying are currently open to
+                  invited testers while Google OAuth verification and YouTube
+                  API quota expand.
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <a href="/#waitlist" className={buttonPrimary}>
+                    Join Early Access
+                  </a>
+                  <a href="/search" className={buttonBase}>
+                    Try Free Public Search
+                  </a>
+                </div>
+              </div>
+
+              <div className="px-6 sm:px-8 py-4 border-t border-[#22262E] bg-[#16181D] flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-[#9AA3B2]">
+                  Already received a beta invite?
+                </p>
+                <button
+                  type="button"
+                  onClick={connect}
+                  disabled={busy}
+                  className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg border border-[#2A2E37] bg-[#191B1F] hover:bg-[#232730] text-xs font-semibold text-[#F5F7FA] transition-colors duration-150 disabled:opacity-40"
+                >
+                  {busy ? "Connecting…" : "Sign in with Google"}
+                </button>
+              </div>
+            </section>
+          ) : (
+            <section className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-6 sm:p-8 max-w-2xl">
+              <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#F5F7FA]">
+                Connect your YouTube library
+              </h2>
+              <p className="mt-3 text-sm text-[#9AA3B2] leading-relaxed">
+                Choose the Google account that owns your playlists. This
+                connection can read your playlists; it cannot edit or delete them.
+              </p>
+              <button
+                type="button"
+                className={`${buttonPrimary} mt-6`}
+                onClick={connect}
+                disabled={busy}
+              >
+                {busy ? "Connecting…" : "Connect with Google"}
+              </button>
+            </section>
+          )
+        ) : state.invited === false ? (
+          <section className="rounded-xl border border-[#2A2E37] bg-[#191B1F] overflow-hidden max-w-2xl">
+            <div className="p-6 sm:p-8 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F5F7FA]">
+                  Your account isn&apos;t on the active beta list yet.
+                </h1>
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-[#F59E0B]/40 bg-[#2B200E] px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#FCD34D]">
+                  Invite Required
+                </span>
+              </div>
+              <p className="text-sm sm:text-base text-[#9AA3B2] leading-relaxed">
+                Signed in as{" "}
+                <span className="font-mono text-[#F5F7FA]">
+                  {state.user.email}
+                </span>
+                . Join Early Access with this email to get notified as new
+                private library spots open—or use our free public playlist
+                search and tools right now.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <a href="/#waitlist" className={buttonPrimary}>
+                  Join Early Access
+                </a>
+                <a href="/search" className={buttonBase}>
+                  Try Free Public Search
+                </a>
+              </div>
+            </div>
+            <div className="px-6 sm:px-8 py-4 border-t border-[#22262E] bg-[#16181D] flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-[#9AA3B2]">
+                Remove your Google session and account record from this app:
+              </p>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  perform(async () => {
+                    await action({ action: "disconnect" });
+                    await refresh();
+                    setNotice("Signed out and removed your account connection.");
+                  })
+                }
+                className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg border border-[#F43F5E]/50 bg-[#2E131A] hover:bg-[#3F1923] text-xs font-semibold text-[#FDA4AF] transition-colors duration-150 disabled:opacity-40"
+              >
+                Disconnect &amp; delete account
+              </button>
+            </div>
           </section>
         ) : (
           <>

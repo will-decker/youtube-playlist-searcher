@@ -2,11 +2,15 @@ import Link from "next/link";
 
 export type NavRoute = "/" | "/search" | "/tools" | "/guides" | "/library";
 
-const NAV_ITEMS: Array<{ href: Exclude<NavRoute, "/">; label: string }> = [
+const NAV_ITEMS: Array<{
+  href: Exclude<NavRoute, "/">;
+  label: string;
+  badge?: string;
+}> = [
   { href: "/search", label: "Free Search" },
   { href: "/tools", label: "Tools" },
   { href: "/guides", label: "Guides" },
-  { href: "/library", label: "Library" },
+  { href: "/library", label: "Library", badge: "Beta" },
 ];
 
 export function BrandMark({ size = "md" }: { size?: "sm" | "md" }) {
@@ -83,6 +87,11 @@ export default function SiteHeader({
                   />
                 )}
                 <span>{item.label}</span>
+                {item.badge && (
+                  <span className="hidden sm:inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] bg-[#1D2027] border border-[#2A2E37] text-[#9AA3B2]">
+                    {item.badge}
+                  </span>
+                )}
               </Link>
             );
           })}

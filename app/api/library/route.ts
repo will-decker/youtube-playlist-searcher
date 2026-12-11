@@ -1,4 +1,9 @@
-import { getAuth, missingConfiguration } from "@/server/auth";
+import {
+  getAuth,
+  isEarlyAccessGated,
+  isEmailAllowedForLibrary,
+  missingConfiguration,
+} from "@/server/auth";
 import { database } from "@/server/db";
 import { errorResponse } from "@/server/errors";
 import { libraryState } from "@/server/library";
@@ -9,9 +14,12 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
+    const earlyAccessOnly = isEarlyAccessGated();
     if (missingConfiguration().length)
       return Response.json({
         configured: false,
+        earlyAccessOnly,
+        invited: true,
         user: null,
         hasWriteScope: false,
         playlists: [],
@@ -23,11 +31,28 @@ export async function GET(request: Request) {
     if (!session)
       return Response.json({
         configured: true,
+        earlyAccessOnly,
+        invited: true,
         user: null,
         hasWriteScope: false,
         playlists: [],
         jobs: [],
       });
+    const invited = isEmailAllowedForLibrary(session.user.email);
+    if (!invited) {
+      return Response.json(
+        {
+          configured: true,
+          earlyAccessOnly: true,
+          invited: false,
+          user: { name: session.user.name, email: session.user.email },
+          hasWriteScope: false,
+          playlists: [],
+          jobs: [],
+        },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
     const db = database();
     const [state, hasWriteScope] = await Promise.all([
       libraryState(db, session.user.id),
@@ -36,6 +61,8 @@ export async function GET(request: Request) {
     return Response.json(
       {
         configured: true,
+        earlyAccessOnly,
+        invited: true,
         user: { name: session.user.name, email: session.user.email },
         hasWriteScope,
         ...state,

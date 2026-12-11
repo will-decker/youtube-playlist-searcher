@@ -18,6 +18,35 @@ export function missingConfiguration() {
   return required.filter((name) => !process.env[name]);
 }
 
+export function getAllowedLibraryEmails(
+  env: Record<string, string | undefined> = process.env,
+): string[] {
+  const raw = env.LIBRARY_ALLOWED_EMAILS || "";
+  return raw
+    .split(/[\s,;]+/)
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isEarlyAccessGated(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  if ((env.LIBRARY_EARLY_ACCESS_ONLY || "").trim().toLowerCase() === "true") {
+    return true;
+  }
+  return getAllowedLibraryEmails(env).length > 0;
+}
+
+export function isEmailAllowedForLibrary(
+  email: string | null | undefined,
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  const allowed = getAllowedLibraryEmails(env);
+  if (allowed.length === 0) return true;
+  if (!email) return false;
+  return allowed.includes(email.trim().toLowerCase());
+}
+
 function createAuth() {
   if (missingConfiguration().length)
     throw new AppError(
@@ -76,7 +105,10 @@ export function getAuth() {
   return (instance ??= createAuth());
 }
 
-export async function requireUser(request: Request) {
+export async function requireUser(
+  request: Request,
+  options: { allowUninvited?: boolean } = {},
+) {
   const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session)
     throw new AppError(
@@ -84,6 +116,16 @@ export async function requireUser(request: Request) {
       "Connect your Google account to use your library.",
       401,
     );
+  if (
+    !options.allowUninvited &&
+    !isEmailAllowedForLibrary(session.user.email)
+  ) {
+    throw new AppError(
+      "early_access_required",
+      "Private Library is currently invite-only. Join Early Access to request an invite.",
+      403,
+    );
+  }
   return session.user;
 }
 

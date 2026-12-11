@@ -6,7 +6,10 @@ import { Pool, type PoolConfig } from "pg";
 import { getMigrations } from "better-auth/db/migration";
 import { readFile } from "node:fs/promises";
 import {
+  getAllowedLibraryEmails,
   getAuth,
+  isEarlyAccessGated,
+  isEmailAllowedForLibrary,
   requireUser,
   YOUTUBE_READ_SCOPE,
   YOUTUBE_WRITE_SCOPE,
@@ -318,6 +321,51 @@ test("OAuth uses the production auth adapter, private database schema, state and
           status,
         );
       }
+    },
+  );
+  await t.test(
+    "early-access beta gate and email allowlist enforce invite-only access cleanly",
+    () => {
+      // Unrestricted when neither env var is set (local dev)
+      assert.equal(isEarlyAccessGated({}), false);
+      assert.deepEqual(getAllowedLibraryEmails({}), []);
+      assert.equal(isEmailAllowedForLibrary("anyone@example.com", {}), true);
+
+      // Flag-only enables Early Access UI without blocking local/test emails
+      assert.equal(
+        isEarlyAccessGated({ LIBRARY_EARLY_ACCESS_ONLY: "true" }),
+        true,
+      );
+      assert.equal(
+        isEmailAllowedForLibrary("anyone@example.com", {
+          LIBRARY_EARLY_ACCESS_ONLY: "true",
+        }),
+        true,
+      );
+
+      // Allowlist enables gating AND restricts access case-insensitively
+      const prodEnv = {
+        LIBRARY_EARLY_ACCESS_ONLY: "true",
+        LIBRARY_ALLOWED_EMAILS: " Owner@VidListPro.com, tester@example.com ",
+      };
+      assert.equal(isEarlyAccessGated(prodEnv), true);
+      assert.deepEqual(getAllowedLibraryEmails(prodEnv), [
+        "owner@vidlistpro.com",
+        "tester@example.com",
+      ]);
+      assert.equal(
+        isEmailAllowedForLibrary("owner@vidlistpro.com", prodEnv),
+        true,
+      );
+      assert.equal(
+        isEmailAllowedForLibrary("TESTER@EXAMPLE.COM", prodEnv),
+        true,
+      );
+      assert.equal(
+        isEmailAllowedForLibrary("stranger@example.com", prodEnv),
+        false,
+      );
+      assert.equal(isEmailAllowedForLibrary(null, prodEnv), false);
     },
   );
 });

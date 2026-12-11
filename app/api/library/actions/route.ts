@@ -15,7 +15,6 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   try {
     requireOrigin(request);
-    const user = await requireUser(request);
     const text = await request.text();
     if (text.length > 4096)
       throw new AppError("invalid", "Request is too large.", 413);
@@ -27,6 +26,9 @@ export async function POST(request: Request) {
     }
     if (!body || typeof body !== "object")
       throw new AppError("invalid", "Invalid request.");
+    const user = await requireUser(request, {
+      allowUninvited: body.action === "disconnect",
+    });
     const db = database();
     if (body.action === "disconnect") {
       let revoked = false;
