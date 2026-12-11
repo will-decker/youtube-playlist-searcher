@@ -117,35 +117,35 @@ export default function Landing() {
 
           <nav
             aria-label="Footer navigation"
-            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#9AA3B2]"
+            className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#9AA3B2]"
           >
             <Link
               href="/search"
-              className="hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded px-1"
+              className="inline-flex items-center min-h-[44px] px-2 hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded"
             >
               Free Search
             </Link>
             <Link
               href="/tools"
-              className="hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded px-1"
+              className="inline-flex items-center min-h-[44px] px-2 hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded"
             >
               Free Tools
             </Link>
             <Link
               href="/guides"
-              className="hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded px-1"
+              className="inline-flex items-center min-h-[44px] px-2 hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded"
             >
               Guides
             </Link>
             <Link
               href="/library"
-              className="hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded px-1"
+              className="inline-flex items-center min-h-[44px] px-2 hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded"
             >
               Library
             </Link>
             <a
               href="#waitlist"
-              className="text-[#FF784F] hover:text-[#FF4F1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded px-1"
+              className="inline-flex items-center min-h-[44px] px-2 text-[#FF784F] hover:text-[#FF4F1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded"
             >
               Early Access
             </a>

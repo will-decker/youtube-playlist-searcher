@@ -1,6 +1,6 @@
 const VARIANTS = {
   primary:
-    'bg-[#FF4F1F] hover:bg-[#E64519] text-white border border-[#FF6B42]/40',
+    'bg-[#FF4F1F] hover:bg-[#E64519] text-[#111214] border border-[#FF6B42]/40',
   secondary:
     'bg-[#191B1F] hover:bg-[#22262E] text-[#F5F7FA] border border-[#2A2E37] hover:border-[#3A404D]',
   danger:

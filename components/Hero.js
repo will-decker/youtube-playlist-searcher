@@ -84,7 +84,7 @@ export default function Hero() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto">
               <Link
                 href="/search"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-lg bg-[#FF4F1F] hover:bg-[#E64519] text-white font-sans font-semibold text-sm sm:text-base border border-[#FF6B42]/40 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111214]"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-lg bg-[#FF4F1F] hover:bg-[#E64519] text-[#111214] font-sans font-semibold text-sm sm:text-base border border-[#FF6B42]/40 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111214]"
               >
                 <span>Try Free Playlist Search</span>
                 <svg

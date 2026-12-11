@@ -83,7 +83,7 @@ export default function FeatureGrid() {
             <div className="pt-4 border-t border-[#22262E]">
               <Link
                 href="/search"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FF784F] hover:text-[#FF4F1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded px-1 -ml-1"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#FF784F] hover:text-[#FF4F1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded px-1 -ml-1"
               >
                 <span>Open Free Playlist Search</span>
                 <span aria-hidden="true">&rarr;</span>

@@ -159,16 +159,30 @@ export default function PricingCard() {
                       : 'You are on the early access list.'}
                   </h3>
                   <p className="text-sm text-[#D1D7E2] leading-relaxed">
-                    We have{' '}
-                    <span className="font-mono text-[#F5F7FA]">
-                      {confirmation.email}
-                    </span>{' '}
-                    saved. {confirmation.message}
+                    {confirmation.alreadyRegistered ? (
+                      <>
+                        We already have{' '}
+                        <span className="font-mono text-[#F5F7FA]">
+                          {confirmation.email}
+                        </span>{' '}
+                        on file and will email you as private library invites
+                        open.
+                      </>
+                    ) : (
+                      <>
+                        We have{' '}
+                        <span className="font-mono text-[#F5F7FA]">
+                          {confirmation.email}
+                        </span>{' '}
+                        saved and will email you as private library invites
+                        open.
+                      </>
+                    )}
                   </p>
                   <div className="pt-2 flex flex-wrap gap-3">
                     <Link
                       href="/search"
-                      className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-[#FF4F1F] hover:bg-[#E64519] text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                      className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-[#FF4F1F] hover:bg-[#E64519] text-[#111214] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
                     >
                       Try Free Playlist Search
                     </Link>
@@ -204,6 +218,9 @@ export default function PricingCard() {
                       onChange={(e) => setEmail(e.target.value)}
                       disabled={isSubmitting}
                       aria-invalid={errorMessage ? 'true' : 'false'}
+                      aria-describedby={
+                        errorMessage ? 'waitlist-error' : undefined
+                      }
                     />
                   </div>
 
@@ -263,6 +280,7 @@ export default function PricingCard() {
 
                   {errorMessage && (
                     <div
+                      id="waitlist-error"
                       role="alert"
                       className="rounded-lg bg-[#2E131A] border border-[#F43F5E]/45 px-3.5 py-2.5 text-sm text-[#FDA4AF]"
                     >
