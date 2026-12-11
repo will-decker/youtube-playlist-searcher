@@ -1,45 +1,157 @@
 import Head from 'next/head';
-import Layout from '../components/Layout';
+import Link from 'next/link';
 import Hero from '../components/Hero';
 import FeatureGrid from '../components/FeatureGrid';
 import TestimonialCard from '../components/TestimonialCard';
 import PricingCard from '../components/PricingCard';
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://vidlistpro.com';
+const PAGE_TITLE =
+  'VidList Pro — Search, Triage & Clean Up Large YouTube Playlists';
+const PAGE_DESCRIPTION =
+  'Search any public YouTube playlist for free, visually triage hundreds of saved videos with AI evidence, and copy your clean list to a new private playlist.';
+
 export default function Landing() {
-    return (
-        <div className="min-h-screen bg-white font-sans text-black selection:bg-lime-400 selection:text-black">
-            <Head>
-                <title>VidList Pro | Unlock Youtube Playlists</title>
-                <meta name="description" content="Search transcripts, find videos, and manage your YouTube knowledge base." />
-            </Head>
+  const canonicalUrl = `${SITE_URL.replace(/\/$/, '')}/`;
 
-            <nav className="fixed top-0 w-full bg-white/90 backdrop-blur-sm border-b-3 border-black z-50 px-4 py-3 flex justify-between items-center">
-                <div className="font-display font-bold text-xl uppercase tracking-tighter">
-                    VidList<span className="text-lime-600">Pro</span>
-                </div>
-                <div>
-                    <a href="/search" className="font-bold hover:underline decoration-2 decoration-lime-400 underline-offset-4">
-                        Search App
-                    </a>
-                </div>
-            </nav>
+  return (
+    <div className="min-h-screen bg-[#111214] font-sans text-[#F5F7FA] selection:bg-[#FF4F1F]/30 selection:text-[#F5F7FA]">
+      <Head>
+        <title>{PAGE_TITLE}</title>
+        <meta name="description" content={PAGE_DESCRIPTION} />
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:site_name" content="VidList Pro" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:title" content={PAGE_TITLE} />
+        <meta property="og:description" content={PAGE_DESCRIPTION} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={PAGE_TITLE} />
+        <meta name="twitter:description" content={PAGE_DESCRIPTION} />
+      </Head>
 
-            <main className="pt-16">
-                <Hero />
-                <FeatureGrid />
-                <TestimonialCard />
-                <PricingCard />
-            </main>
+      <header className="sticky top-0 z-50 bg-[#111214]/95 backdrop-blur border-b border-[#2A2E37]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[68px] py-2 flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 min-h-[44px] rounded-md px-1 text-[#F5F7FA] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+          >
+            <span
+              aria-hidden="true"
+              className="w-1 h-5 rounded-full bg-[#FF4F1F]"
+            />
+            <span className="font-display font-bold text-lg tracking-[-0.02em]">
+              VidList Pro
+            </span>
+          </Link>
 
-            <footer className="bg-black text-white py-12 px-4 text-center border-t-3 border-lime-400">
-                <div className="font-display font-bold text-2xl mb-4">VIDLIST PRO</div>
-                <p className="text-gray-400 mb-8">© 2024. Built for builders.</p>
-                <div className="flex justify-center gap-6 font-bold text-sm uppercase tracking-widest text-lime-400">
-                    <a href="#" className="hover:text-white transition-colors">Twitter</a>
-                    <a href="#" className="hover:text-white transition-colors">GitHub</a>
-                    <a href="#" className="hover:text-white transition-colors">Terms</a>
-                </div>
-            </footer>
+          <nav
+            aria-label="Main navigation"
+            className="order-3 md:order-2 w-full md:w-auto flex flex-wrap items-center gap-1 sm:gap-2 border-t border-[#22262E] md:border-t-0 pt-2 md:pt-0"
+          >
+            <Link
+              href="/search"
+              className="inline-flex items-center min-h-[44px] px-3 rounded-md text-sm font-medium text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+            >
+              Free Search
+            </Link>
+            <Link
+              href="/tools"
+              className="inline-flex items-center min-h-[44px] px-3 rounded-md text-sm font-medium text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+            >
+              Tools
+            </Link>
+            <a
+              href="#how-it-works"
+              className="hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-md text-sm font-medium text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+            >
+              How It Works
+            </a>
+            <Link
+              href="/guides"
+              className="inline-flex items-center min-h-[44px] px-3 rounded-md text-sm font-medium text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+            >
+              Guides
+            </Link>
+            <Link
+              href="/library"
+              className="inline-flex items-center min-h-[44px] px-3 rounded-md text-sm font-medium text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+            >
+              Library
+            </Link>
+          </nav>
+
+          <a
+            href="#waitlist"
+            className="order-2 md:order-3 inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-[#191B1F] hover:bg-[#22262E] border border-[#2A2E37] hover:border-[#3A404D] text-sm font-semibold text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+          >
+            Join Waitlist
+          </a>
         </div>
-    );
+      </header>
+
+      <main>
+        <Hero />
+        <TestimonialCard />
+        <FeatureGrid />
+        <PricingCard />
+      </main>
+
+      <footer className="border-t border-[#2A2E37] bg-[#111214]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="w-1 h-4 rounded-full bg-[#FF4F1F]"
+              />
+              <span className="font-display font-bold text-base text-[#F5F7FA]">
+                VidList Pro
+              </span>
+            </div>
+            <p className="text-xs text-[#9AA3B2]">
+              &copy; 2026 VidList Pro (vidlistpro.com). Read-only by default;
+              your source playlists are never edited.
+            </p>
+          </div>
+
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#9AA3B2]"
+          >
+            <Link
+              href="/search"
+              className="hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded px-1"
+            >
+              Free Search
+            </Link>
+            <Link
+              href="/tools"
+              className="hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded px-1"
+            >
+              Free Tools
+            </Link>
+            <Link
+              href="/guides"
+              className="hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded px-1"
+            >
+              Guides
+            </Link>
+            <Link
+              href="/library"
+              className="hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded px-1"
+            >
+              Library
+            </Link>
+            <a
+              href="#waitlist"
+              className="text-[#FF784F] hover:text-[#FF4F1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded px-1"
+            >
+              Early Access
+            </a>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  );
 }
