@@ -14,6 +14,7 @@ import {
 import AiBatchGrid from "./ai-batch-grid";
 import AiCriteriaDrawer from "./ai-criteria-drawer";
 import BrowseWorkspace from "./browse-workspace";
+import CopyPlanPanel from "./copy-plan-panel";
 import FocusTriageDeck from "./focus-triage-deck";
 import {
   decisionStyles,
@@ -24,18 +25,28 @@ import {
 } from "./library-utils";
 import VideoPreviewModal from "./video-preview-modal";
 
-type Mode = "triage" | "browse" | "ai-grid";
+type Mode = "triage" | "browse" | "ai-grid" | "copy";
 
 export default function ReviewWorkspace({
   playlist,
+  playlistTitle,
   snapshot,
+  hasWriteScope = false,
   onLibraryRefresh,
 }: {
   playlist: string;
+  playlistTitle?: string;
   snapshot: string;
+  hasWriteScope?: boolean;
   onLibraryRefresh?: () => Promise<void> | void;
 }) {
-  const [mode, setMode] = useState<Mode>("triage");
+  const [mode, setMode] = useState<Mode>(() => {
+    if (typeof window !== "undefined") {
+      const requested = new URLSearchParams(window.location.search).get("tab");
+      if (requested === "copy" || requested === "browse") return requested;
+    }
+    return "triage";
+  });
   const [summary, setSummary] = useState<ReviewResults["summary"] | null>(null);
   const [revision, setRevision] = useState<number | undefined>(undefined);
   const [version, setVersion] = useState(0);
@@ -367,6 +378,31 @@ export default function ReviewWorkspace({
             )}
           </button>
         )}
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "copy"}
+          onClick={() => setMode("copy")}
+          className={`border-2 border-black px-4 py-2 text-sm font-display font-bold uppercase tracking-tight flex items-center gap-2 sm:ml-auto ${
+            mode === "copy"
+              ? "bg-black text-lime-300 shadow-neo-sm"
+              : "bg-white hover:bg-lime-50 text-black"
+          }`}
+        >
+          <span>Apply / Copy</span>
+          {(summary?.keep ?? 0) > 0 && (
+            <span
+              className={`px-1.5 py-0.5 text-xs tabular-nums ${
+                mode === "copy"
+                  ? "bg-lime-400 text-black"
+                  : "bg-lime-200 text-black border border-black"
+              }`}
+            >
+              {summary?.keep}
+            </span>
+          )}
+        </button>
       </div>
 
       {/* Active Mode Panel */}
@@ -415,6 +451,17 @@ export default function ReviewWorkspace({
           revision={revision}
           onDecisionsChanged={handleDecisionsChanged}
           onPreview={(item) => setPreviewItem(item)}
+        />
+      )}
+
+      {mode === "copy" && (
+        <CopyPlanPanel
+          playlist={playlist}
+          playlistTitle={playlistTitle || aiState?.criteria.title || "Playlist"}
+          snapshot={snapshot}
+          summary={summary}
+          selectedIds={selectedBrowseIds}
+          initialHasWriteScope={hasWriteScope}
         />
       )}
 

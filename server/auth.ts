@@ -4,6 +4,8 @@ import { AppError } from "./errors";
 
 export const YOUTUBE_READ_SCOPE =
   "https://www.googleapis.com/auth/youtube.readonly";
+export const YOUTUBE_WRITE_SCOPE =
+  "https://www.googleapis.com/auth/youtube";
 const required = [
   "DATABASE_URL",
   "GOOGLE_CLIENT_ID",
@@ -49,7 +51,11 @@ function createAuth() {
     account: {
       encryptOAuthTokens: true,
       storeStateStrategy: "database",
-      accountLinking: { enabled: false },
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ["google"],
+        allowDifferentEmails: false,
+      },
     },
     session: { expiresIn: 60 * 60 * 24 * 7, cookieCache: { enabled: false } },
     rateLimit: { enabled: true, storage: "database", window: 60, max: 60 },

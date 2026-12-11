@@ -28,6 +28,7 @@ type Job = {
 type State = {
   configured: boolean;
   user: { name: string; email: string } | null;
+  hasWriteScope?: boolean;
   playlists: Playlist[];
   jobs: Job[];
 };
@@ -609,7 +610,9 @@ export default function Library() {
                         <ReviewWorkspace
                           key={`${selected}:${snapshot}`}
                           playlist={selected}
+                          playlistTitle={playlist.title}
                           snapshot={snapshot}
+                          hasWriteScope={!!state.hasWriteScope}
                           onLibraryRefresh={async () => {
                             await refresh();
                           }}

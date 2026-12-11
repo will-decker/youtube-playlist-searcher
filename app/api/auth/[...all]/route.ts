@@ -1,4 +1,9 @@
-import { getAuth, YOUTUBE_READ_SCOPE } from "@/server/auth";
+import {
+  getAuth,
+  requireOrigin,
+  YOUTUBE_READ_SCOPE,
+  YOUTUBE_WRITE_SCOPE,
+} from "@/server/auth";
 import { errorResponse } from "@/server/errors";
 
 export const runtime = "nodejs";
@@ -13,6 +18,7 @@ async function handler(request: Request) {
     if (
       ![
         "/sign-in/social",
+        "/link-social",
         "/callback/google",
         "/get-session",
         "/sign-out",
@@ -40,6 +46,36 @@ async function handler(request: Request) {
       ) {
         return Response.json(
           { error: "Only the read-only Google connection is supported." },
+          { status: 400 },
+        );
+      }
+    }
+    if (path === "/link-social") {
+      if (request.method !== "POST") {
+        return Response.json(
+          { error: "Method not allowed." },
+          { status: 405 },
+        );
+      }
+      requireOrigin(request);
+      const body = await request
+        .clone()
+        .json()
+        .catch(() => null);
+      if (
+        !body ||
+        body.provider !== "google" ||
+        body.idToken ||
+        body.additionalParams ||
+        !Array.isArray(body.scopes) ||
+        body.scopes.length !== 1 ||
+        body.scopes[0] !== YOUTUBE_WRITE_SCOPE
+      ) {
+        return Response.json(
+          {
+            error:
+              "Only upgrading your connected Google account for YouTube playlist edits is supported.",
+          },
           { status: 400 },
         );
       }

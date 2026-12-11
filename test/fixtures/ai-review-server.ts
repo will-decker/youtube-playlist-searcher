@@ -20,6 +20,15 @@ import {
   saveReviewPurpose,
   scanReviewCriteria,
 } from "../../server/review-criteria";
+import {
+  approveChangePlan,
+  changePlanAction,
+  changePlanState,
+  createCopyDraft,
+  runChangePlanStep,
+} from "../../server/change-plans";
+import { YOUTUBE_READ_SCOPE, YOUTUBE_WRITE_SCOPE } from "../../server/auth";
+import type { Resource, YouTubeClient } from "../../server/youtube";
 
 async function main() {
   const pg = new PGlite();
@@ -35,13 +44,14 @@ async function main() {
       ),
   };
   await pg.exec(
-    `CREATE SCHEMA playlist_app; SET search_path=playlist_app,public; CREATE TABLE "user"(id text PRIMARY KEY); CREATE TABLE account(id text PRIMARY KEY); INSERT INTO "user" VALUES('qa'); INSERT INTO account VALUES('qa');`,
+    `CREATE SCHEMA playlist_app; SET search_path=playlist_app,public; CREATE TABLE "user"(id text PRIMARY KEY); CREATE TABLE account(id text PRIMARY KEY,"userId" text NOT NULL,"providerId" text NOT NULL,scope text,"createdAt" timestamptz NOT NULL DEFAULT now()); INSERT INTO "user" VALUES('qa'); INSERT INTO account(id,"userId","providerId",scope) VALUES('qa','qa','google','${YOUTUBE_READ_SCOPE} ${YOUTUBE_WRITE_SCOPE}');`,
   );
   for (const name of [
     "001-library",
     "002-review",
     "003-ai-review",
     "004-review-criteria",
+    "005-change-plans",
   ])
     await pg.exec(await readFile(`db/${name}.sql`, "utf8"));
   const playlist = "PL_ai_browser_fixture",
@@ -154,6 +164,39 @@ async function main() {
     "INSERT INTO import_item(import_id,playlist_item_id,position,etag,title,uploader,availability) VALUES($1,'cook-1',0,'fixture','Bake a loaf of bread','Kitchen','available'),($1,'cook-2',1,'fixture','Simple pasta sauce','Kitchen','available'),($1,'cook-3',2,'fixture','Knife skills','Kitchen','available')",
     [cookingSnapshot],
   );
+  const syntheticDestPlaylists = new Map<
+    string,
+    Array<{ id: string; videoId: string }>
+  >();
+  let destSeq = 0;
+  const syntheticYouTube: YouTubeClient = {
+    async get(_resource, params) {
+      const items = syntheticDestPlaylists.get(params.playlistId) || [];
+      return {
+        items: items.map((i) => ({
+          id: i.id,
+          snippet: { resourceId: { videoId: i.videoId } },
+          contentDetails: { videoId: i.videoId },
+        })),
+      };
+    },
+    async post(resource, _params, body) {
+      if (resource === "playlists") {
+        const id = `PL_qa_copy_${++destSeq}`;
+        syntheticDestPlaylists.set(id, []);
+        return { id, etag: `etag-${destSeq}` } as Resource;
+      }
+      const snippet = body.snippet as {
+        playlistId: string;
+        resourceId: { videoId: string };
+      };
+      const list = syntheticDestPlaylists.get(snippet.playlistId) || [];
+      const id = `qa-dest-item-${list.length + 1}`;
+      list.push({ id, videoId: snippet.resourceId.videoId });
+      syntheticDestPlaylists.set(snippet.playlistId, list);
+      return { id } as Resource;
+    },
+  };
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url || "/", "http://localhost:3001");
@@ -169,6 +212,7 @@ async function main() {
         return json({
           configured: true,
           user: { name: "Synthetic QA", email: "qa@example.invalid" },
+          hasWriteScope: true,
           playlists: [
             {
               youtube_id: playlist,
@@ -214,9 +258,21 @@ async function main() {
           })),
           configured: true,
         });
+      if (url.pathname === "/api/library/change-plans" && req.method === "GET")
+        return json(
+          await changePlanState(db, "qa", selectedPlaylist, {
+            plan: url.searchParams.get("plan") || undefined,
+            status: url.searchParams.get("status") || undefined,
+            page: Number(url.searchParams.get("page") || 1),
+          }),
+        );
       if (
         req.method === "POST" &&
-        ["/api/library/ai-review", "/api/library/review"].includes(url.pathname)
+        [
+          "/api/library/ai-review",
+          "/api/library/review",
+          "/api/library/change-plans",
+        ].includes(url.pathname)
       ) {
         let raw = "";
         for await (const chunk of req) {
@@ -226,6 +282,21 @@ async function main() {
         const body = JSON.parse(raw);
         if (url.pathname === "/api/library/review")
           return json(await saveDecisions(db, "qa", body));
+        if (url.pathname === "/api/library/change-plans") {
+          if (body.action === "draft")
+            return json(await createCopyDraft(db, "qa", body), 201);
+          if (body.action === "approve")
+            return json(await approveChangePlan(db, "qa", body.plan));
+          if (body.action === "step") {
+            await runChangePlanStep(db, "qa", body.plan, () => syntheticYouTube);
+            return json({ ok: true });
+          }
+          if (body.action === "resume" || body.action === "cancel") {
+            await changePlanAction(db, "qa", body.plan, body.action);
+            return json({ ok: true });
+          }
+          throw Error("Unsupported QA change-plan action");
+        }
         if (body.action === "save_purpose")
           return json(await saveReviewPurpose(db, "qa", body));
         if (body.action === "scan_criteria")

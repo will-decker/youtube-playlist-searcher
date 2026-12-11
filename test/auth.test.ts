@@ -5,13 +5,22 @@ import { createPgConfig } from "@electric-sql/pglite/node-postgres";
 import { Pool, type PoolConfig } from "pg";
 import { getMigrations } from "better-auth/db/migration";
 import { readFile } from "node:fs/promises";
-import { getAuth, requireUser, YOUTUBE_READ_SCOPE } from "../server/auth";
+import {
+  getAuth,
+  requireUser,
+  YOUTUBE_READ_SCOPE,
+  YOUTUBE_WRITE_SCOPE,
+} from "../server/auth";
 import { GET, POST } from "../app/api/auth/[...all]/route";
 import { POST as reviewPost } from "../app/api/library/review/route";
 import {
   POST as aiReviewPost,
   GET as aiReviewGet,
 } from "../app/api/library/ai-review/route";
+import {
+  POST as changePlansPost,
+  GET as changePlansGet,
+} from "../app/api/library/change-plans/route";
 
 test("OAuth uses the production auth adapter, private database schema, state and PKCE", async (t) => {
   const pg = new PGlite();
@@ -211,6 +220,104 @@ test("OAuth uses the production auth adapter, private database schema, state and
         "SELECT count(*)::int AS count FROM session",
       );
       assert.equal(sessions.rows[0].count, 0);
+    },
+  );
+  await t.test(
+    "incremental write-scope linking enforces origin, authentication, and exact scope",
+    async () => {
+      // Foreign origin rejected before auth
+      assert.equal(
+        (
+          await POST(
+            new Request("http://localhost:3000/api/auth/link-social", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Origin: "https://foreign.example",
+              },
+              body: JSON.stringify({
+                provider: "google",
+                scopes: [YOUTUBE_WRITE_SCOPE],
+              }),
+            }),
+          )
+        ).status,
+        403,
+      );
+      // Arbitrary or extra scopes rejected
+      for (const badBody of [
+        { provider: "google", scopes: [YOUTUBE_READ_SCOPE] },
+        { provider: "google", scopes: [YOUTUBE_WRITE_SCOPE, "https://www.googleapis.com/auth/drive"] },
+        { provider: "google", scopes: [YOUTUBE_WRITE_SCOPE], idToken: { token: "bad" } },
+      ]) {
+        assert.equal(
+          (
+            await POST(
+              new Request("http://localhost:3000/api/auth/link-social", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Origin: "http://localhost:3000",
+                },
+                body: JSON.stringify(badBody),
+              }),
+            )
+          ).status,
+          400,
+        );
+      }
+      // Unauthenticated caller with exact valid scope still rejected (401)
+      assert.equal(
+        (
+          await POST(
+            new Request("http://localhost:3000/api/auth/link-social", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Origin: "http://localhost:3000",
+              },
+              body: JSON.stringify({
+                provider: "google",
+                scopes: [YOUTUBE_WRITE_SCOPE],
+                callbackURL: "/library",
+              }),
+            }),
+          )
+        ).status,
+        401,
+      );
+    },
+  );
+  await t.test(
+    "change-plans routes enforce origin and authentication",
+    async () => {
+      assert.equal(
+        (
+          await changePlansGet(
+            new Request(
+              "http://localhost:3000/api/library/change-plans?playlist=PL_fixture",
+            ),
+          )
+        ).status,
+        401,
+      );
+      for (const [origin, status] of [
+        ["https://foreign.example", 403],
+        ["http://localhost:3000", 401],
+      ] as const) {
+        assert.equal(
+          (
+            await changePlansPost(
+              new Request("http://localhost:3000/api/library/change-plans", {
+                method: "POST",
+                headers: { Origin: origin, "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "draft" }),
+              }),
+            )
+          ).status,
+          status,
+        );
+      }
     },
   );
 });

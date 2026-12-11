@@ -19,6 +19,7 @@ async function main() {
   await pool.query(await readFile("db/002-review.sql", "utf8"));
   await pool.query(await readFile("db/003-ai-review.sql", "utf8"));
   await pool.query(await readFile("db/004-review-criteria.sql", "utf8"));
+  await pool.query(await readFile("db/005-change-plans.sql", "utf8"));
   console.log("Authentication and library schema are ready.");
   await pool.end();
 }

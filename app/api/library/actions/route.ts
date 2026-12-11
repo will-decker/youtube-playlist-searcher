@@ -54,7 +54,7 @@ export async function POST(request: Request) {
         await tx.query('DELETE FROM session WHERE "userId"=$1', [user.id]);
         await tx.query('DELETE FROM account WHERE "userId"=$1', [user.id]);
         await tx.query("DELETE FROM api_budget WHERE bucket=ANY($1::text[])", [
-          [`user:${user.id}`, `ai:user:${user.id}`],
+          [`user:${user.id}`, `ai:user:${user.id}`, `yt_write:user:${user.id}`],
         ]);
         await tx.query('DELETE FROM "user" WHERE id=$1', [user.id]);
       });

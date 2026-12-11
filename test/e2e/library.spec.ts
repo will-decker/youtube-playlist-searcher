@@ -90,6 +90,28 @@ async function fixture(page: Page, state: MockState) {
       },
     }),
   );
+  await page.route("**/api/library/change-plans?**", (route) =>
+    route.fulfill({
+      json: {
+        hasWriteScope: true,
+        quota: { limit: 8000, projectUsed: 0, userUsed: 0, remaining: 8000 },
+        plan: null,
+        plans: [],
+        operations: [],
+        totalOperations: 0,
+        page: 1,
+        pageSize: 25,
+        counts: {
+          all: 0,
+          pending: 0,
+          uncertain: 0,
+          succeeded: 0,
+          failed: 0,
+          skipped: 0,
+        },
+      },
+    }),
+  );
   await page.route("**/api/library/items?**", async (route) => {
     const params = new URL(route.request().url()).searchParams;
     const id = params.get("playlist")!;
@@ -343,4 +365,149 @@ test("public search keeps Load More attached to the loaded playlist after input 
   await expect(page.getByText("Video uploader", { exact: true })).toHaveCount(
     2,
   );
+});
+
+test("Apply / Copy tab previews a private playlist copy and runs verified copy flow", async ({
+  page,
+}) => {
+  const state = connected();
+  const errors = await fixture(page, state);
+  let planState: "none" | "draft" | "queued" | "complete" = "none";
+
+  await page.route("**/api/library/items?**", async (route) => {
+    const items = rows(first).map((r, i) => ({
+      ...r,
+      decision: i < 2 ? "keep" : "unreviewed",
+    }));
+    await route.fulfill({
+      json: {
+        items,
+        total: items.length,
+        page: 1,
+        pageSize: 50,
+        snapshot: "snapshot-a",
+        revision: 2,
+        summary: {
+          total: items.length,
+          unreviewed: items.length - 2,
+          keep: 2,
+          later: 0,
+          remove: 0,
+          unavailable: 1,
+          duplicates: 2,
+        },
+      },
+    });
+  });
+
+  await page.route("**/api/library/change-plans**", async (route) => {
+    if (route.request().method() === "POST") {
+      const body = route.request().postDataJSON();
+      if (body.action === "draft") {
+        planState = "draft";
+        return route.fulfill({
+          status: 201,
+          json: { id: "plan-1", totalItems: 2, skippedItems: 0, estimatedQuota: 151 },
+        });
+      }
+      if (body.action === "approve") {
+        planState = "queued";
+        return route.fulfill({ json: { id: "plan-1", state: "queued" } });
+      }
+      if (body.action === "step") {
+        planState = "complete";
+        return route.fulfill({ json: { ok: true } });
+      }
+      return route.fulfill({ json: { ok: true } });
+    }
+    const basePlan =
+      planState === "none"
+        ? null
+        : {
+            id: "plan-1",
+            source_playlist_id: first,
+            snapshot_id: "snapshot-a",
+            kind: "copy_new_playlist",
+            state: planState,
+            destination_title: "Frontend learning — Cleaned",
+            destination_description: "Curated copy created with VidList Pro.",
+            destination_privacy: "private",
+            destination_playlist_id:
+              planState === "complete" ? "PL_new_private_copy" : null,
+            estimated_quota: 151,
+            quota_used: planState === "complete" ? 151 : 0,
+            total_items: 2,
+            completed_items: planState === "complete" ? 2 : 0,
+            failed_items: 0,
+            skipped_items: 0,
+            verified_items: planState === "complete" ? 2 : 0,
+            error_code: null,
+            error_message: null,
+            approved_at: planState === "draft" ? null : "2026-12-09T00:00:00Z",
+            created_at: "2026-12-09T00:00:00Z",
+            updated_at: "2026-12-09T00:00:00Z",
+            completed_at: planState === "complete" ? "2026-12-09T00:01:00Z" : null,
+          };
+    const ops =
+      planState === "none"
+        ? []
+        : [0, 1].map((seq) => ({
+            seq,
+            source_playlist_item_id: `${first}-${seq}`,
+            video_id: "shared-video",
+            title: `Learning video ${seq + 1}`,
+            position: seq,
+            source_decision: "keep",
+            status: planState === "complete" ? "succeeded" : "pending",
+            destination_playlist_item_id:
+              planState === "complete" ? `dest-${seq}` : null,
+            verified: planState === "complete",
+            attempts: planState === "complete" ? 1 : 0,
+            error_code: null,
+            error_message: null,
+            uploader: "Independent creator",
+            duration_seconds: 600,
+          }));
+    await route.fulfill({
+      json: {
+        hasWriteScope: true,
+        quota: { limit: 8000, projectUsed: 0, userUsed: 0, remaining: 8000 },
+        plan: basePlan,
+        plans: basePlan ? [basePlan] : [],
+        operations: ops,
+        totalOperations: ops.length,
+        page: 1,
+        pageSize: 25,
+        counts: {
+          all: ops.length,
+          pending: planState === "complete" ? 0 : ops.length,
+          uncertain: 0,
+          succeeded: planState === "complete" ? ops.length : 0,
+          failed: 0,
+          skipped: 0,
+        },
+      },
+    });
+  });
+
+  await page.goto("/library");
+  await page.getByRole("button", { name: /Frontend learning/ }).click();
+  await page.getByRole("tab", { name: /Apply \/ Copy/ }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: /1\. Choose videos to copy into a new playlist/,
+    }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /Preview copy plan/ }).click();
+  await expect(page.getByText("Preview draft · no writes yet")).toBeVisible();
+  await page.getByRole("button", { name: /Approve & create private playlist/ }).click();
+  await page.getByRole("button", { name: /Yes, create & copy now/ }).click();
+  await expect(page.getByText("Complete & verified")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Open new playlist on YouTube/ }),
+  ).toHaveAttribute(
+    "href",
+    "https://www.youtube.com/playlist?list=PL_new_private_copy",
+  );
+  expect(errors).toEqual([]);
 });

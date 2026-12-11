@@ -7,6 +7,7 @@ import {
 } from "../server/imports";
 import { youtubeClient } from "../server/youtube";
 import { runAiReviewStep } from "../server/ai-review";
+import { runChangePlanStep } from "../server/change-plans";
 
 async function main() {
   loadEnvConfig(process.cwd());
@@ -41,7 +42,16 @@ async function main() {
       )
     ).rows[0];
     if (aiJob) await runAiReviewStep(db, aiJob.user_id, aiJob.id);
-    if (!job && !aiJob)
+    const planJob = (
+      await db.query<{ id: string; user_id: string }>(
+        "SELECT id,user_id FROM change_plan WHERE state IN ('queued','running','verifying') AND (lease_until IS NULL OR lease_until<now()) ORDER BY updated_at LIMIT 1",
+      )
+    ).rows[0];
+    if (planJob)
+      await runChangePlanStep(db, planJob.user_id, planJob.id, (current) =>
+        youtubeClient(db, current.user_id, current.account_id),
+      );
+    if (!job && !aiJob && !planJob)
       await new Promise((resolve) => setTimeout(resolve, 2000));
   }
   await getPool().end();
