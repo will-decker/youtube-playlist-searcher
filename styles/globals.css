@@ -61,7 +61,33 @@
   body {
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
+    caret-color: var(--accent-primary);
     @apply font-sans antialiased selection:bg-[#FF4F1F]/30 selection:text-[#F5F7FA];
+  }
+
+  /* Broadcast dark scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) var(--bg-canvas);
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--border-default);
+    border: 2px solid var(--bg-canvas);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--border-strong);
   }
 
   h1,

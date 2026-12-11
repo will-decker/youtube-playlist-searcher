@@ -11,8 +11,29 @@ const PAGE_TITLE =
 const PAGE_DESCRIPTION =
   'Search any public YouTube playlist for free, visually triage hundreds of saved videos with AI evidence, and copy your clean list to a new private playlist.';
 
+function BrandMark({ size = 'md' }) {
+  const boxClass = size === 'sm' ? 'w-5 h-5' : 'w-6 h-6';
+  const iconClass = size === 'sm' ? 'w-2.5 h-2.5' : 'w-3 h-3';
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-flex items-center justify-center ${boxClass} rounded bg-[#FF4F1F]/15 border border-[#FF4F1F]/40 shrink-0`}
+    >
+      <svg
+        viewBox="0 0 12 12"
+        className={`${iconClass} fill-[#FF4F1F] ml-0.5`}
+        focusable="false"
+      >
+        <polygon points="2,1.5 10.5,6 2,10.5" />
+      </svg>
+    </span>
+  );
+}
+
 export default function Landing() {
-  const canonicalUrl = `${SITE_URL.replace(/\/$/, '')}/`;
+  const origin = SITE_URL.replace(/\/$/, '');
+  const canonicalUrl = `${origin}/`;
+  const ogImageUrl = `${origin}/images/hero/design-systems.jpg`;
 
   return (
     <div className="min-h-screen bg-[#111214] font-sans text-[#F5F7FA] selection:bg-[#FF4F1F]/30 selection:text-[#F5F7FA]">
@@ -25,57 +46,56 @@ export default function Landing() {
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:title" content={PAGE_TITLE} />
         <meta property="og:description" content={PAGE_DESCRIPTION} />
+        <meta property="og:image" content={ogImageUrl} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={PAGE_TITLE} />
         <meta name="twitter:description" content={PAGE_DESCRIPTION} />
+        <meta name="twitter:image" content={ogImageUrl} />
       </Head>
 
-      <header className="sticky top-0 z-50 bg-[#111214]/95 backdrop-blur border-b border-[#2A2E37]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[68px] py-2 flex flex-wrap items-center justify-between gap-3">
+      <header className="sticky top-0 z-50 bg-[#111214]/92 backdrop-blur-md border-b border-[#2A2E37]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[68px] py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 min-h-[44px] rounded-md px-1 text-[#F5F7FA] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+            className="inline-flex items-center gap-2.5 min-h-[44px] rounded-md px-1 shrink-0 whitespace-nowrap text-[#F5F7FA] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
           >
-            <span
-              aria-hidden="true"
-              className="w-1 h-5 rounded-full bg-[#FF4F1F]"
-            />
-            <span className="font-display font-bold text-lg tracking-[-0.02em]">
+            <BrandMark />
+            <span className="font-display font-bold text-base sm:text-lg tracking-[-0.02em]">
               VidList Pro
             </span>
           </Link>
 
           <nav
             aria-label="Main navigation"
-            className="order-3 md:order-2 w-full md:w-auto flex flex-wrap items-center gap-1 sm:gap-2 border-t border-[#22262E] md:border-t-0 pt-2 md:pt-0"
+            className="order-3 md:order-2 w-full md:w-auto flex flex-wrap items-center gap-0.5 sm:gap-1.5 border-t border-[#22262E] md:border-t-0 pt-2 md:pt-0"
           >
             <Link
               href="/search"
-              className="inline-flex items-center min-h-[44px] px-3 rounded-md text-sm font-medium text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              className="inline-flex items-center min-h-[44px] px-2.5 sm:px-3 rounded-md text-sm font-medium whitespace-nowrap text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
             >
               Free Search
             </Link>
             <Link
               href="/tools"
-              className="inline-flex items-center min-h-[44px] px-3 rounded-md text-sm font-medium text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              className="inline-flex items-center min-h-[44px] px-2.5 sm:px-3 rounded-md text-sm font-medium whitespace-nowrap text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
             >
               Tools
             </Link>
             <a
               href="#how-it-works"
-              className="hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-md text-sm font-medium text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              className="hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-md text-sm font-medium whitespace-nowrap text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
             >
               How It Works
             </a>
             <Link
               href="/guides"
-              className="inline-flex items-center min-h-[44px] px-3 rounded-md text-sm font-medium text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              className="inline-flex items-center min-h-[44px] px-2.5 sm:px-3 rounded-md text-sm font-medium whitespace-nowrap text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
             >
               Guides
             </Link>
             <Link
               href="/library"
-              className="inline-flex items-center min-h-[44px] px-3 rounded-md text-sm font-medium text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              className="inline-flex items-center min-h-[44px] px-2.5 sm:px-3 rounded-md text-sm font-medium whitespace-nowrap text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
             >
               Library
             </Link>
@@ -83,7 +103,7 @@ export default function Landing() {
 
           <a
             href="#waitlist"
-            className="order-2 md:order-3 inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-[#191B1F] hover:bg-[#22262E] border border-[#2A2E37] hover:border-[#3A404D] text-sm font-semibold text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+            className="order-2 md:order-3 inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-[#191B1F] hover:bg-[#232730] border border-[#2A2E37] hover:border-[#3A404D] text-sm font-semibold whitespace-nowrap text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
           >
             Join Waitlist
           </a>
@@ -101,10 +121,7 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="w-1 h-4 rounded-full bg-[#FF4F1F]"
-              />
+              <BrandMark size="sm" />
               <span className="font-display font-bold text-base text-[#F5F7FA]">
                 VidList Pro
               </span>
