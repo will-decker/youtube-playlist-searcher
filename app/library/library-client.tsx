@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import SiteHeader from "@/components/SiteHeader";
 import { buttonBase, buttonPrimary } from "./library-utils";
 import ReviewWorkspace from "./review-workspace";
 
@@ -209,51 +210,11 @@ export default function Library() {
   return (
     <div className="min-h-screen bg-[#111214] text-[#F5F7FA] flex flex-col">
       {/* Top Broadcast Suite Header */}
-      <header className="border-b border-[#22262E] bg-[#16181D]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <a
-            href="/"
-            className="inline-flex items-center gap-2.5 font-display font-bold text-lg tracking-[-0.02em] text-[#F5F7FA] hover:text-white transition-colors duration-150"
-          >
-            <span
-              className="w-1 h-5 rounded-full bg-[#FF4F1F] shrink-0"
-              aria-hidden="true"
-            />
-            <span>VidList Pro</span>
-          </a>
-
-          <nav
-            className="flex items-center gap-4 sm:gap-6 text-sm font-medium h-full"
-            aria-label="Main navigation"
-          >
-            <a
-              href="/library"
-              aria-current="page"
-              className="inline-flex items-center h-full border-b-2 border-[#FF4F1F] text-[#F5F7FA] font-semibold"
-            >
-              Library
-            </a>
-            <a
-              href="/search"
-              className="inline-flex items-center h-full border-b-2 border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] transition-colors duration-150"
-            >
-              Public search
-            </a>
-            <a
-              href="/tools"
-              className="hidden sm:inline-flex items-center h-full border-b-2 border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] transition-colors duration-150"
-            >
-              Tools
-            </a>
-            <a
-              href="/guides"
-              className="hidden sm:inline-flex items-center h-full border-b-2 border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] transition-colors duration-150"
-            >
-              Guides
-            </a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader
+        activePath="/library"
+        maxWidth="wide"
+        showWaitlistCta={!state?.user}
+      />
 
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-5 sm:py-6">
         {selected && state?.user ? (

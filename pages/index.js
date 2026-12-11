@@ -1,5 +1,6 @@
 import Head from 'next/head';
 import Link from 'next/link';
+import SiteHeader, { BrandMark } from '../components/SiteHeader';
 import Hero from '../components/Hero';
 import FeatureGrid from '../components/FeatureGrid';
 import TestimonialCard from '../components/TestimonialCard';
@@ -10,25 +11,6 @@ const PAGE_TITLE =
   'VidList Pro — Search, Triage & Clean Up Large YouTube Playlists';
 const PAGE_DESCRIPTION =
   'Search any public YouTube playlist for free, visually triage hundreds of saved videos with AI evidence, and copy your clean list to a new private playlist.';
-
-function BrandMark({ size = 'md' }) {
-  const boxClass = size === 'sm' ? 'w-5 h-5' : 'w-6 h-6';
-  const iconClass = size === 'sm' ? 'w-2.5 h-2.5' : 'w-3 h-3';
-  return (
-    <span
-      aria-hidden="true"
-      className={`inline-flex items-center justify-center ${boxClass} rounded bg-[#FF4F1F]/15 border border-[#FF4F1F]/40 shrink-0`}
-    >
-      <svg
-        viewBox="0 0 12 12"
-        className={`${iconClass} fill-[#FF4F1F] ml-0.5`}
-        focusable="false"
-      >
-        <polygon points="2,1.5 10.5,6 2,10.5" />
-      </svg>
-    </span>
-  );
-}
 
 export default function Landing() {
   const origin = SITE_URL.replace(/\/$/, '');
@@ -53,62 +35,7 @@ export default function Landing() {
         <meta name="twitter:image" content={ogImageUrl} />
       </Head>
 
-      <header className="sticky top-0 z-50 bg-[#111214]/92 backdrop-blur-md border-b border-[#2A2E37]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[68px] py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2.5 min-h-[44px] rounded-md px-1 shrink-0 whitespace-nowrap text-[#F5F7FA] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
-          >
-            <BrandMark />
-            <span className="font-display font-bold text-base sm:text-lg tracking-[-0.02em]">
-              VidList Pro
-            </span>
-          </Link>
-
-          <nav
-            aria-label="Main navigation"
-            className="order-3 md:order-2 w-full md:w-auto flex flex-wrap items-center gap-0.5 sm:gap-1.5 border-t border-[#22262E] md:border-t-0 pt-2 md:pt-0"
-          >
-            <Link
-              href="/search"
-              className="inline-flex items-center min-h-[44px] px-2.5 sm:px-3 rounded-md text-sm font-medium whitespace-nowrap text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
-            >
-              Free Search
-            </Link>
-            <Link
-              href="/tools"
-              className="inline-flex items-center min-h-[44px] px-2.5 sm:px-3 rounded-md text-sm font-medium whitespace-nowrap text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
-            >
-              Tools
-            </Link>
-            <a
-              href="#how-it-works"
-              className="hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-md text-sm font-medium whitespace-nowrap text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
-            >
-              How It Works
-            </a>
-            <Link
-              href="/guides"
-              className="inline-flex items-center min-h-[44px] px-2.5 sm:px-3 rounded-md text-sm font-medium whitespace-nowrap text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
-            >
-              Guides
-            </Link>
-            <Link
-              href="/library"
-              className="inline-flex items-center min-h-[44px] px-2.5 sm:px-3 rounded-md text-sm font-medium whitespace-nowrap text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#191B1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
-            >
-              Library
-            </Link>
-          </nav>
-
-          <a
-            href="#waitlist"
-            className="order-2 md:order-3 inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-[#191B1F] hover:bg-[#232730] border border-[#2A2E37] hover:border-[#3A404D] text-sm font-semibold whitespace-nowrap text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
-          >
-            Join Waitlist
-          </a>
-        </div>
-      </header>
+      <SiteHeader activePath="/" />
 
       <main>
         <Hero />
