@@ -636,6 +636,8 @@ export interface HarborWebhookDeps {
  * Factory for the Harbor webhook POST handler. Kept in server/harbor.ts so
  * app/api/webhooks/harbor/route.ts only exports valid Next.js Route Handler symbols.
  */
+const MAX_WEBHOOK_BODY_BYTES = 2 * 1024 * 1024;
+
 export function createHarborWebhookHandler(deps: HarborWebhookDeps = {}) {
   const getApiKey = deps.getApiKey ?? (() => process.env.HARBOR_API_KEY);
   const getDb = deps.getDb ?? (() => database());
@@ -649,7 +651,22 @@ export function createHarborWebhookHandler(deps: HarborWebhookDeps = {}) {
       );
     }
 
+    const declaredLength = Number(request.headers.get("content-length") || "0");
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_WEBHOOK_BODY_BYTES) {
+      return Response.json(
+        { error: "Webhook payload exceeds size limit." },
+        { status: 413 },
+      );
+    }
+
     const rawBody = await request.text();
+    if (Buffer.byteLength(rawBody, "utf8") > MAX_WEBHOOK_BODY_BYTES) {
+      return Response.json(
+        { error: "Webhook payload exceeds size limit." },
+        { status: 413 },
+      );
+    }
+
     const signature = request.headers.get("x-harbor-signature");
 
     if (!verifyHarborSignature(rawBody, signature, apiKey)) {

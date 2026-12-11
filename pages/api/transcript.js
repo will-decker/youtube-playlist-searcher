@@ -29,18 +29,19 @@ export default async function handler(req, res) {
   }
 
   const { videoId } = req.query || {};
+  const trimmedVideoId = typeof videoId === 'string' ? videoId.trim() : '';
 
-  if (!videoId || typeof videoId !== 'string') {
+  if (!/^[A-Za-z0-9_-]{11}$/.test(trimmedVideoId)) {
     return res.status(400).json({
       status: 'error',
       source: 'request',
       transcript: [],
-      message: 'A videoId query parameter is required.',
+      message: 'A valid 11-character YouTube videoId query parameter is required.',
     });
   }
 
   try {
-    const result = await resolveTranscript(videoId);
+    const result = await resolveTranscript(trimmedVideoId);
     const statusCode = result.status === 'error' ? 502 : 200;
 
     return res.status(statusCode).json(result);

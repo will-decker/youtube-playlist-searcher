@@ -59,6 +59,15 @@ function createAuth() {
     },
     session: { expiresIn: 60 * 60 * 24 * 7, cookieCache: { enabled: false } },
     rateLimit: { enabled: true, storage: "database", window: 60, max: 60 },
+    advanced: {
+      ipAddress: {
+        ipAddressHeaders: [
+          "x-vercel-forwarded-for",
+          "x-real-ip",
+          "x-forwarded-for",
+        ],
+      },
+    },
   });
 }
 
