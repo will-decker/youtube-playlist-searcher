@@ -11,11 +11,39 @@ export interface Database {
 
 const globalDB = globalThis as typeof globalThis & { libraryPool?: Pool };
 
-export function getPool() {
-  if (!process.env.DATABASE_URL)
+function resolveDatabaseConfig(): {
+  connectionString: string;
+  ssl?: { ca: string; rejectUnauthorized: boolean };
+} {
+  const rawUrl = process.env.DATABASE_URL;
+  if (!rawUrl) {
     throw new AppError("setup", "Database connection is not configured.", 503);
+  }
+
+  const rawCa = process.env.DATABASE_SSL_CA?.trim();
+  if (!rawCa) {
+    return { connectionString: rawUrl };
+  }
+
+  const ca = rawCa.includes("-----BEGIN")
+    ? rawCa.replace(/\\n/g, "\n")
+    : Buffer.from(rawCa, "base64").toString("utf8");
+
+  const parsed = new URL(rawUrl);
+  parsed.searchParams.delete("sslrootcert");
+  parsed.searchParams.delete("sslmode");
+
+  return {
+    connectionString: parsed.toString(),
+    ssl: { ca, rejectUnauthorized: true },
+  };
+}
+
+export function getPool() {
+  const config = resolveDatabaseConfig();
   return (globalDB.libraryPool ??= new Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: config.connectionString,
+    ...(config.ssl ? { ssl: config.ssl } : {}),
     max: 5,
     connectionTimeoutMillis: 8_000,
     idleTimeoutMillis: 30_000,
