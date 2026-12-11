@@ -11,6 +11,7 @@ import {
 import type { ReviewResults } from "@/lib/library-review";
 import {
   buttonBase,
+  buttonPrimary,
   controlBase,
   decisionStyles,
   formatDuration,
@@ -31,35 +32,35 @@ function postPlan<T = Record<string, unknown>>(body: Record<string, unknown>) {
 const stateBadge: Record<string, { label: string; style: string }> = {
   draft: {
     label: "Preview draft · no writes yet",
-    style: "bg-gray-100 text-gray-900 border-black",
+    style: "bg-[#1D2027] text-[#F5F7FA] border-[#3A404D]",
   },
   queued: {
     label: "Queued",
-    style: "bg-lime-100 text-lime-950 border-lime-700",
+    style: "bg-[#0F291E] text-[#4ADE80] border-[#22C55E]/40",
   },
   running: {
     label: "Copying to YouTube…",
-    style: "bg-lime-300 text-black border-black",
+    style: "bg-[#2B1611] text-[#FF7A56] border-[#FF4F1F]/50",
   },
   verifying: {
     label: "Verifying destination on YouTube…",
-    style: "bg-sky-200 text-sky-950 border-sky-700",
+    style: "bg-[#0E2433] text-[#7DD3FC] border-[#38BDF8]/40",
   },
   paused: {
     label: "Paused · resumable",
-    style: "bg-amber-200 text-amber-950 border-amber-700",
+    style: "bg-[#2B200E] text-[#FBBF24] border-[#F59E0B]/45",
   },
   complete: {
     label: "Complete & verified",
-    style: "bg-lime-300 text-black border-black",
+    style: "bg-[#0F291E] text-[#4ADE80] border-[#22C55E]/50",
   },
   partial: {
     label: "Finished with some failed items",
-    style: "bg-amber-100 text-amber-950 border-amber-700",
+    style: "bg-[#2B200E] text-[#FBBF24] border-[#F59E0B]/45",
   },
   cancelled: {
     label: "Cancelled",
-    style: "bg-gray-200 text-gray-800 border-gray-500",
+    style: "bg-[#1D2027] text-[#9AA3B2] border-[#2A2E37]",
   },
 };
 
@@ -274,19 +275,19 @@ export default function CopyPlanPanel({
   return (
     <div className="space-y-4">
       {/* Safety & Quota Header */}
-      <div className="border-2 border-black bg-gray-50 p-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-4 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wide px-2 py-0.5 bg-lime-300 border border-black">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-[#0F291E] text-[#4ADE80] border border-[#22C55E]/40">
               Safe Copy
             </span>
-            <span className="text-sm font-bold">
+            <span className="text-sm font-semibold text-[#F5F7FA]">
               Creates a new YouTube playlist — source stays 100% untouched
             </span>
           </div>
-          <p className="text-xs text-gray-600">
+          <p className="text-xs text-[#9AA3B2]">
             Today’s write quota remaining:{" "}
-            <strong className="text-black tabular-nums">
+            <strong className="text-[#F5F7FA] font-mono tabular-nums">
               {remainingToday.toLocaleString()} / {dailyLimit.toLocaleString()}{" "}
               units
             </strong>{" "}
@@ -297,7 +298,7 @@ export default function CopyPlanPanel({
 
         <div className="flex flex-wrap items-center gap-2">
           {hasWriteScope ? (
-            <span className="text-xs font-bold px-2.5 py-1 bg-lime-100 text-lime-950 border border-lime-700">
+            <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-[#0F291E] text-[#4ADE80] border border-[#22C55E]/40">
               YouTube write access granted
             </span>
           ) : (
@@ -305,7 +306,7 @@ export default function CopyPlanPanel({
               type="button"
               disabled={busy}
               onClick={authorizeWriteAccess}
-              className={`${buttonBase} bg-amber-200 text-xs py-1.5`}
+              className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[34px] rounded-lg border border-[#F59E0B]/50 bg-[#2B200E] hover:bg-[#3A2B12] px-3 py-1.5 text-xs font-semibold text-[#FBBF24] transition-colors duration-150 disabled:opacity-40"
             >
               Grant YouTube write access
             </button>
@@ -324,15 +325,17 @@ export default function CopyPlanPanel({
       </div>
 
       {!hasWriteScope && (
-        <div className="border-2 border-amber-600 bg-amber-50 p-3.5 text-xs sm:text-sm space-y-1">
-          <p className="font-bold text-amber-950">
+        <div className="rounded-xl border border-[#F59E0B]/45 bg-[#2B200E] p-3.5 text-xs sm:text-sm space-y-1">
+          <p className="font-semibold text-[#FBBF24]">
             Your Google connection is currently read-only.
           </p>
-          <p className="text-amber-900">
+          <p className="text-[#F5F7FA]/85">
             You can build and inspect an exact copy preview below right now.
             When you’re ready to create the playlist on YouTube, click{" "}
-            <strong>Grant YouTube write access</strong> to authorize playlist
-            creation for this Google account.
+            <strong className="text-[#F5F7FA]">
+              Grant YouTube write access
+            </strong>{" "}
+            to authorize playlist creation for this Google account.
           </p>
         </div>
       )}
@@ -340,7 +343,7 @@ export default function CopyPlanPanel({
       {error && (
         <div
           role="alert"
-          className="border-2 border-red-700 bg-red-50 p-3 text-sm text-red-900"
+          className="rounded-xl border border-[#F43F5E]/45 bg-[#2E131A] p-3.5 text-sm text-[#FDA4AF]"
         >
           {error}
         </div>
@@ -348,7 +351,7 @@ export default function CopyPlanPanel({
       {notice && (
         <p
           role="status"
-          className="border-2 border-lime-700 bg-lime-50 p-3 text-sm"
+          className="rounded-xl border border-[#22C55E]/40 bg-[#0F291E] p-3.5 text-sm text-[#4ADE80]"
         >
           {notice}
         </p>
@@ -357,10 +360,10 @@ export default function CopyPlanPanel({
       {/* Plan History Selector if past plans exist */}
       {state && state.plans.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <label className="flex items-center gap-2 font-bold">
+          <label className="flex items-center gap-2 font-medium text-[#9AA3B2]">
             <span>Copy plan history</span>
             <select
-              className={`${controlBase} w-auto py-1 text-xs font-normal`}
+              className={`${controlBase} w-auto py-1 text-xs min-h-[44px] sm:min-h-[34px]`}
               value={creatingNew ? "__new__" : plan?.id || ""}
               onChange={(e) => {
                 if (e.target.value === "__new__") {
@@ -385,7 +388,7 @@ export default function CopyPlanPanel({
           {creatingNew && plan && (
             <button
               type="button"
-              className="underline font-bold"
+              className="underline underline-offset-4 font-medium text-[#9AA3B2] hover:text-[#F5F7FA]"
               onClick={() => setCreatingNew(false)}
             >
               Back to latest plan
@@ -397,14 +400,14 @@ export default function CopyPlanPanel({
       {/* STEP 1: Copy Plan Builder */}
       {showBuilder ? (
         <section
-          className="border-3 border-black bg-white p-5 shadow-neo space-y-5"
+          className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-5 sm:p-6 space-y-5"
           aria-label="Build copy plan"
         >
           <div>
-            <h3 className="font-display font-bold text-xl uppercase">
+            <h3 className="font-display font-bold text-xl tracking-[-0.02em] text-[#F5F7FA]">
               1. Choose videos to copy into a new playlist
             </h3>
-            <p className="text-xs text-gray-600 mt-1">
+            <p className="text-xs text-[#9AA3B2] mt-1">
               Preview builds a frozen plan in your library first — nothing is
               created on YouTube until you review and approve it.
             </p>
@@ -443,19 +446,23 @@ export default function CopyPlanPanel({
                   role="radio"
                   aria-checked={picked}
                   onClick={() => setSource(opt.key)}
-                  className={`text-left border-2 border-black p-3.5 transition-shadow ${
+                  className={`text-left rounded-xl border p-4 transition-colors duration-150 ${
                     picked
-                      ? "bg-lime-100 shadow-neo-sm ring-1 ring-black"
-                      : "bg-white hover:bg-gray-50"
+                      ? "border-[#FF4F1F] bg-[#2B1611]/55"
+                      : "border-[#2A2E37] bg-[#16181D] hover:border-[#3A404D] hover:bg-[#1D2027]"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-sm">{opt.title}</span>
-                    <span className="font-display font-bold text-lg tabular-nums">
+                    <span className="font-semibold text-sm text-[#F5F7FA]">
+                      {opt.title}
+                    </span>
+                    <span className="font-mono font-semibold text-base tabular-nums text-[#F5F7FA]">
                       {opt.count}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-600 mt-1">{opt.desc}</p>
+                  <p className="text-xs text-[#9AA3B2] mt-1.5 leading-relaxed">
+                    {opt.desc}
+                  </p>
                 </button>
               );
             })}
@@ -463,33 +470,33 @@ export default function CopyPlanPanel({
 
           <div className="grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-4">
             <div className="space-y-3">
-              <label className="block text-xs font-bold uppercase tracking-wide">
+              <label className="block text-xs font-medium text-[#9AA3B2]">
                 New YouTube playlist title
                 <input
                   type="text"
                   maxLength={150}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className={`${controlBase} mt-1 font-normal normal-case`}
+                  className={`${controlBase} mt-1.5`}
                   placeholder="My Cleaned Playlist"
                 />
               </label>
 
-              <label className="block text-xs font-bold uppercase tracking-wide">
+              <label className="block text-xs font-medium text-[#9AA3B2]">
                 Description (optional)
                 <textarea
                   rows={2}
                   maxLength={5000}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className={`${controlBase} mt-1 font-normal normal-case`}
+                  className={`${controlBase} mt-1.5`}
                 />
               </label>
             </div>
 
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <span className="block text-xs font-bold uppercase tracking-wide">
+                <span className="block text-xs font-medium text-[#9AA3B2]">
                   Destination visibility
                 </span>
                 <div className="grid grid-cols-2 gap-2">
@@ -499,10 +506,10 @@ export default function CopyPlanPanel({
                       type="button"
                       aria-pressed={privacy === p}
                       onClick={() => setPrivacy(p)}
-                      className={`border-2 border-black px-3 py-2 text-xs font-bold capitalize ${
+                      className={`min-h-[44px] sm:min-h-[38px] rounded-lg border px-3 py-2 text-xs font-medium transition-colors duration-150 ${
                         privacy === p
-                          ? "bg-black text-white"
-                          : "bg-white hover:bg-lime-50"
+                          ? "border-[#FF4F1F] bg-[#2B1611]/60 text-[#F5F7FA]"
+                          : "border-[#2A2E37] bg-[#16181D] text-[#9AA3B2] hover:text-[#F5F7FA] hover:border-[#3A404D]"
                       }`}
                     >
                       {p === "private" ? "Private (safe)" : "Unlisted"}
@@ -511,13 +518,17 @@ export default function CopyPlanPanel({
                 </div>
               </div>
 
-              <div className="border-2 border-black bg-gray-50 p-3 text-xs space-y-1">
-                <p className="font-bold">Estimated YouTube quota</p>
-                <p className="tabular-nums text-sm font-display font-bold">
-                  {estQuota.toLocaleString()} units
-                  {estimatedCount > 0 ? ` · ~${estDays} ${estDays === 1 ? "day" : "days"}` : ""}
+              <div className="rounded-lg border border-[#22262E] bg-[#16181D] p-3.5 text-xs space-y-1">
+                <p className="font-medium text-[#9AA3B2]">
+                  Estimated YouTube quota
                 </p>
-                <p className="text-gray-600">
+                <p className="tabular-nums text-sm font-mono font-semibold text-[#F5F7FA]">
+                  {estQuota.toLocaleString()} units
+                  {estimatedCount > 0
+                    ? ` · ~${estDays} ${estDays === 1 ? "day" : "days"}`
+                    : ""}
+                </p>
+                <p className="text-[#9AA3B2] leading-relaxed">
                   50 units to create playlist + 50 units per video + 1 unit per
                   50 entries to verify.
                 </p>
@@ -525,8 +536,8 @@ export default function CopyPlanPanel({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-gray-200">
-            <span className="text-xs text-gray-600">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#22262E]">
+            <span className="text-xs text-[#9AA3B2]">
               {estimatedCount === 0
                 ? "Choose a set with at least 1 entry to preview."
                 : `Ready to preview ${estimatedCount} ${estimatedCount === 1 ? "entry" : "entries"} (unavailable IDs auto-skipped).`}
@@ -535,43 +546,43 @@ export default function CopyPlanPanel({
               type="button"
               disabled={busy || estimatedCount === 0 || !title.trim().length}
               onClick={createDraft}
-              className={`${buttonBase} bg-lime-400 shadow-neo-sm px-5 py-2.5`}
+              className={`${buttonPrimary} px-5 py-2.5`}
             >
               {busy ? "Building preview…" : "Preview copy plan (no writes)"}
             </button>
           </div>
         </section>
       ) : loading && !plan ? (
-        <p role="status" className="text-sm text-gray-600 py-6">
+        <p role="status" className="text-sm text-[#9AA3B2] py-6">
           Loading change plan…
         </p>
       ) : (
         /* STEP 2 (Draft Preview) & STEP 3 (Live Execution / Verification) */
         <section
-          className="border-3 border-black bg-white shadow-neo overflow-hidden"
+          className="rounded-xl border border-[#2A2E37] bg-[#191B1F] overflow-hidden"
           aria-label="Change plan details"
         >
-          <div className="p-5 border-b-2 border-black bg-gray-50 space-y-4">
+          <div className="p-5 border-b border-[#22262E] bg-[#16181D] space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1 min-w-0">
+              <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`text-xs font-bold px-2 py-0.5 border ${
+                    className={`text-xs font-medium px-2 py-0.5 rounded-md border ${
                       stateBadge[plan.state]?.style ||
-                      "bg-gray-100 border-black"
+                      "bg-[#1D2027] text-[#F5F7FA] border-[#2A2E37]"
                     }`}
                   >
                     {stateBadge[plan.state]?.label || plan.state}
                   </span>
-                  <span className="text-xs font-bold uppercase px-2 py-0.5 bg-white border border-black">
+                  <span className="text-xs font-mono uppercase px-2 py-0.5 rounded-md bg-[#1D2027] text-[#9AA3B2] border border-[#2A2E37]">
                     {plan.destination_privacy}
                   </span>
                 </div>
-                <h3 className="font-display font-bold text-2xl break-words">
+                <h3 className="font-display font-bold text-2xl tracking-[-0.02em] text-[#F5F7FA] break-words">
                   {plan.destination_title}
                 </h3>
                 {plan.destination_description && (
-                  <p className="text-xs text-gray-600 break-words">
+                  <p className="text-xs text-[#9AA3B2] break-words">
                     {plan.destination_description}
                   </p>
                 )}
@@ -582,36 +593,38 @@ export default function CopyPlanPanel({
                   href={`https://www.youtube.com/playlist?list=${encodeURIComponent(plan.destination_playlist_id)}`}
                   target="_blank"
                   rel="noreferrer"
-                  className={`${buttonBase} bg-lime-400 shadow-neo-sm text-xs shrink-0`}
+                  className={`${buttonPrimary} text-xs shrink-0`}
                 >
                   Open new playlist on YouTube ↗
                 </a>
               )}
             </div>
 
-            {/* Summary metrics */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-              <div className="border-2 border-black bg-white p-2.5">
-                <span className="text-gray-500 block">Copied</span>
-                <strong className="font-display text-lg tabular-nums">
+            {/* Summary metrics — single divided strip (no nested card walls) */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#22262E] rounded-lg border border-[#2A2E37] bg-[#191B1F] text-xs">
+              <div className="p-3">
+                <span className="text-[#9AA3B2] block">Copied</span>
+                <strong className="font-mono text-base font-semibold text-[#F5F7FA] tabular-nums mt-0.5 block">
                   {plan.completed_items} / {plan.total_items}
                 </strong>
               </div>
-              <div className="border-2 border-black bg-white p-2.5">
-                <span className="text-gray-500 block">Verified on YouTube</span>
-                <strong className="font-display text-lg tabular-nums">
+              <div className="p-3">
+                <span className="text-[#9AA3B2] block">
+                  Verified on YouTube
+                </span>
+                <strong className="font-mono text-base font-semibold text-[#4ADE80] tabular-nums mt-0.5 block">
                   {plan.verified_items}
                 </strong>
               </div>
-              <div className="border-2 border-black bg-white p-2.5">
-                <span className="text-gray-500 block">Failed / Skipped</span>
-                <strong className="font-display text-lg tabular-nums">
+              <div className="p-3">
+                <span className="text-[#9AA3B2] block">Failed / Skipped</span>
+                <strong className="font-mono text-base font-semibold text-[#F5F7FA] tabular-nums mt-0.5 block">
                   {plan.failed_items} / {plan.skipped_items}
                 </strong>
               </div>
-              <div className="border-2 border-black bg-white p-2.5">
-                <span className="text-gray-500 block">Quota used / est.</span>
-                <strong className="font-display text-lg tabular-nums">
+              <div className="p-3">
+                <span className="text-[#9AA3B2] block">Quota used / est.</span>
+                <strong className="font-mono text-base font-semibold text-[#F5F7FA] tabular-nums mt-0.5 block">
                   {plan.quota_used.toLocaleString()} /{" "}
                   {plan.estimated_quota.toLocaleString()}
                 </strong>
@@ -620,15 +633,15 @@ export default function CopyPlanPanel({
 
             {/* Progress bar when active or partially done */}
             {plan.state !== "draft" && (
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <progress
-                  className="w-full h-3 accent-lime-600"
+                  className="w-full h-2"
                   max={Math.max(plan.total_items, 1)}
                   value={plan.completed_items + plan.failed_items}
                   aria-label="Copy plan progress"
                 />
                 {active && (
-                  <p className="text-xs text-gray-600">
+                  <p className="text-xs text-[#9AA3B2]">
                     {plan.state === "verifying"
                       ? "Checking the destination playlist on YouTube to verify every copied entry…"
                       : "Keep this page open (or run npm run worker) while entries copy sequentially."}
@@ -640,7 +653,7 @@ export default function CopyPlanPanel({
             {plan.error_message && (
               <div
                 role="alert"
-                className="border-2 border-amber-700 bg-amber-50 p-3 text-sm text-amber-950"
+                className="rounded-lg border border-[#F59E0B]/45 bg-[#2B200E] p-3 text-sm text-[#FBBF24]"
               >
                 {plan.error_message}
               </div>
@@ -655,7 +668,7 @@ export default function CopyPlanPanel({
                       type="button"
                       disabled={busy}
                       onClick={authorizeWriteAccess}
-                      className={`${buttonBase} bg-amber-200 shadow-neo-sm`}
+                      className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#F59E0B]/50 bg-[#2B200E] hover:bg-[#3A2B12] px-4 py-2 text-sm font-semibold text-[#FBBF24] transition-colors duration-150"
                     >
                       Grant YouTube write access to apply
                     </button>
@@ -678,14 +691,15 @@ export default function CopyPlanPanel({
                   <div
                     role="alertdialog"
                     aria-label="Confirm YouTube playlist creation"
-                    className="border-2 border-black bg-lime-50 p-4 flex flex-wrap items-center justify-between gap-3"
+                    className="rounded-lg border border-[#FF4F1F]/50 bg-[#191B1F] p-4 flex flex-wrap items-center justify-between gap-3"
                   >
                     <div className="text-sm space-y-0.5">
-                      <p className="font-bold">
-                        Create “{plan.destination_title}” ({plan.destination_privacy})
-                        and copy {plan.total_items} videos?
+                      <p className="font-semibold text-[#F5F7FA]">
+                        Create “{plan.destination_title}” (
+                        {plan.destination_privacy}) and copy {plan.total_items}{" "}
+                        videos?
                       </p>
-                      <p className="text-xs text-gray-700">
+                      <p className="text-xs text-[#9AA3B2]">
                         Uses up to {plan.estimated_quota.toLocaleString()} quota
                         units. Your original playlist will NOT be changed.
                       </p>
@@ -696,7 +710,10 @@ export default function CopyPlanPanel({
                         disabled={busy}
                         onClick={() =>
                           runAction(async () => {
-                            await postPlan({ action: "approve", plan: plan.id });
+                            await postPlan({
+                              action: "approve",
+                              plan: plan.id,
+                            });
                             setConfirmApprove(false);
                             setAutoPaused(false);
                             setNotice(
@@ -705,7 +722,7 @@ export default function CopyPlanPanel({
                             await load();
                           })
                         }
-                        className={`${buttonBase} bg-lime-400 shadow-neo-sm`}
+                        className={buttonPrimary}
                       >
                         Yes, create &amp; copy now
                       </button>
@@ -725,7 +742,7 @@ export default function CopyPlanPanel({
                       type="button"
                       disabled={busy}
                       onClick={() => setConfirmApprove(true)}
-                      className={`${buttonBase} bg-lime-400 shadow-neo-sm`}
+                      className={buttonPrimary}
                     >
                       Approve &amp; create {plan.destination_privacy} playlist (
                       {plan.total_items} videos)
@@ -756,7 +773,7 @@ export default function CopyPlanPanel({
                     type="button"
                     disabled={busy}
                     onClick={authorizeWriteAccess}
-                    className={`${buttonBase} bg-amber-200 shadow-neo-sm`}
+                    className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#F59E0B]/50 bg-[#2B200E] hover:bg-[#3A2B12] px-4 py-2 text-sm font-semibold text-[#FBBF24] transition-colors duration-150"
                   >
                     Grant YouTube write access
                   </button>
@@ -771,7 +788,7 @@ export default function CopyPlanPanel({
                       await load();
                     })
                   }
-                  className={`${buttonBase} bg-lime-400 shadow-neo-sm`}
+                  className={buttonPrimary}
                 >
                   Resume copy
                 </button>
@@ -813,7 +830,7 @@ export default function CopyPlanPanel({
           {/* Per-item operation outcomes */}
           <div className="p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="font-bold text-sm">
+              <h4 className="font-semibold text-sm text-[#F5F7FA]">
                 {plan.state === "draft"
                   ? `Exact videos in this plan (${plan.total_items})`
                   : "Per-video copy & verification status"}
@@ -839,10 +856,10 @@ export default function CopyPlanPanel({
                         setStatusFilter(key);
                         setPage(1);
                       }}
-                      className={`border border-black px-2 py-0.5 font-bold ${
+                      className={`rounded-md border px-2.5 py-1 font-medium transition-colors duration-150 ${
                         statusFilter === key
-                          ? "bg-black text-white"
-                          : "bg-white hover:bg-lime-100"
+                          ? "border-[#3A404D] bg-[#232730] text-[#F5F7FA]"
+                          : "border-[#22262E] bg-[#16181D] text-[#9AA3B2] hover:text-[#F5F7FA]"
                       }`}
                     >
                       {label} ({count})
@@ -852,7 +869,7 @@ export default function CopyPlanPanel({
               )}
             </div>
 
-            <div className="divide-y divide-gray-200 border-2 border-black">
+            <div className="divide-y divide-[#22262E] rounded-lg border border-[#22262E] overflow-hidden">
               {(state?.operations || []).map((op) => {
                 const dur = formatDuration(op.duration_seconds);
                 const decisionBadge =
@@ -863,10 +880,10 @@ export default function CopyPlanPanel({
                 return (
                   <div
                     key={op.seq}
-                    className="p-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 bg-white"
+                    className="p-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 bg-[#16181D]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="font-mono text-xs text-gray-400 w-7 shrink-0">
+                      <span className="font-mono text-xs text-[#9AA3B2] w-7 shrink-0">
                         {op.seq + 1}.
                       </span>
                       {op.thumbnail && (
@@ -874,7 +891,7 @@ export default function CopyPlanPanel({
                           src={op.thumbnail}
                           alt=""
                           loading="lazy"
-                          className="w-16 aspect-video object-cover border border-black shrink-0 hidden sm:block"
+                          className="w-16 aspect-video object-cover rounded border border-[#2A2E37] shrink-0 hidden sm:block"
                         />
                       )}
                       <div className="min-w-0">
@@ -882,17 +899,17 @@ export default function CopyPlanPanel({
                           href={youtubeWatchUrl(op.video_id)}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-bold text-sm hover:underline line-clamp-1 break-words"
+                          className="font-medium text-sm text-[#F5F7FA] hover:text-[#FF7A56] line-clamp-1 break-words transition-colors duration-150"
                         >
                           {op.title}
                         </a>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-[#9AA3B2]">
                           Original #{op.position + 1}
                           {op.uploader ? ` · ${op.uploader}` : ""}
                           {dur ? ` · ${dur}` : ""}
                         </p>
                         {op.error_message && (
-                          <p className="text-xs text-red-700 font-medium mt-0.5">
+                          <p className="text-xs text-[#FDA4AF] font-medium mt-0.5">
                             {op.error_message}
                           </p>
                         )}
@@ -900,20 +917,22 @@ export default function CopyPlanPanel({
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0 text-xs">
-                      <span className={`px-2 py-0.5 font-bold ${decisionBadge.badge}`}>
+                      <span
+                        className={`px-2 py-0.5 rounded-md font-medium ${decisionBadge.badge}`}
+                      >
                         {decisionBadge.short}
                       </span>
                       <span
-                        className={`px-2 py-0.5 font-bold border ${
+                        className={`px-2 py-0.5 rounded-md font-medium border ${
                           op.status === "succeeded"
                             ? op.verified
-                              ? "bg-lime-300 border-black text-black"
-                              : "bg-lime-100 border-lime-700 text-lime-950"
+                              ? "bg-[#0F291E] border-[#22C55E]/50 text-[#4ADE80]"
+                              : "bg-[#0F291E] border-[#22C55E]/35 text-[#4ADE80]"
                             : op.status === "failed"
-                              ? "bg-rose-100 border-rose-700 text-rose-950"
+                              ? "bg-[#2E131A] border-[#F43F5E]/45 text-[#FDA4AF]"
                               : op.status === "uncertain"
-                                ? "bg-amber-100 border-amber-700 text-amber-950"
-                                : "bg-gray-100 border-gray-400 text-gray-700"
+                                ? "bg-[#2B200E] border-[#F59E0B]/45 text-[#FBBF24]"
+                                : "bg-[#1D2027] border-[#2A2E37] text-[#9AA3B2]"
                         }`}
                       >
                         {op.status === "succeeded"
@@ -931,7 +950,7 @@ export default function CopyPlanPanel({
                 );
               })}
               {state && state.operations.length === 0 && (
-                <p className="p-6 text-center text-xs text-gray-500">
+                <p className="p-6 text-center text-xs text-[#9AA3B2] bg-[#16181D]">
                   No operations match this filter.
                 </p>
               )}
@@ -947,9 +966,12 @@ export default function CopyPlanPanel({
                 >
                   Previous
                 </button>
-                <span className="font-bold tabular-nums">
+                <span className="font-mono text-[#9AA3B2] tabular-nums">
                   Page {page} of{" "}
-                  {Math.max(1, Math.ceil(state.totalOperations / state.pageSize))}
+                  {Math.max(
+                    1,
+                    Math.ceil(state.totalOperations / state.pageSize),
+                  )}
                 </span>
                 <button
                   type="button"

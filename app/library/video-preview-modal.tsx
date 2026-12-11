@@ -58,7 +58,7 @@ export default function VideoPreviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -67,31 +67,31 @@ export default function VideoPreviewModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="preview-modal-title"
-        className="w-full max-w-4xl max-h-[92vh] bg-white border-3 border-black shadow-neo flex flex-col overflow-hidden"
+        className="w-full max-w-4xl max-h-[92vh] rounded-xl bg-[#191B1F] border border-[#3A404D] flex flex-col overflow-hidden"
       >
-        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b-2 border-black bg-gray-50">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[#22262E] bg-[#16181D]">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-xs font-mono font-bold px-2 py-0.5 bg-black text-white shrink-0">
+            <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-md bg-[#111214] text-[#F5F7FA] border border-[#2A2E37] shrink-0">
               #{item.position + 1}
             </span>
             <span
-              className={`text-xs font-bold px-2 py-0.5 shrink-0 ${decisionStyles[item.decision].badge}`}
+              className={`text-xs font-medium px-2 py-0.5 rounded-md shrink-0 ${decisionStyles[item.decision].badge}`}
             >
               {decisionStyles[item.decision].label}
             </span>
             {item.availability !== "available" && (
-              <span className="text-xs font-bold px-2 py-0.5 bg-amber-100 text-amber-950 border border-amber-700 shrink-0">
+              <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#2B200E] text-[#FBBF24] border border-[#F59E0B]/45 shrink-0">
                 Metadata unavailable
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             {item.video_id && (
               <a
                 href={youtubeWatchUrl(item.video_id)}
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs font-bold underline hover:text-lime-700"
+                className="text-xs font-medium text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 transition-colors duration-150"
               >
                 Open on YouTube ↗
               </a>
@@ -101,7 +101,7 @@ export default function VideoPreviewModal({
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className="border-2 border-black bg-white hover:bg-rose-100 px-2.5 py-1 text-xs font-bold"
+              className={`${buttonBase} text-xs px-3 py-1`}
             >
               Close (Esc)
             </button>
@@ -109,8 +109,8 @@ export default function VideoPreviewModal({
         </div>
 
         <div className="overflow-y-auto flex-1 grid md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-          <div className="bg-black flex flex-col justify-center">
-            <div className="aspect-video w-full bg-black relative">
+          <div className="bg-[#0B0C0E] flex flex-col justify-center">
+            <div className="aspect-video w-full bg-[#0B0C0E] relative">
               {item.video_id ? (
                 <iframe
                   src={youtubeEmbedUrl(item.video_id, true)}
@@ -120,9 +120,11 @@ export default function VideoPreviewModal({
                   allowFullScreen
                 />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-gray-300 p-6 text-center">
-                  <p className="font-bold">Video player unavailable</p>
-                  <p className="text-xs mt-1 text-gray-400">
+                <div className="w-full h-full flex flex-col items-center justify-center text-[#9AA3B2] p-6 text-center">
+                  <p className="font-semibold text-[#F5F7FA]">
+                    Video player unavailable
+                  </p>
+                  <p className="text-xs mt-1 text-[#9AA3B2]">
                     No playable video ID was returned when this playlist was
                     imported.
                   </p>
@@ -131,53 +133,60 @@ export default function VideoPreviewModal({
             </div>
           </div>
 
-          <div className="p-4 sm:p-5 space-y-4 overflow-y-auto border-t-2 md:border-t-0 md:border-l-2 border-black">
+          <div className="p-4 sm:p-5 space-y-4 overflow-y-auto border-t md:border-t-0 md:border-l border-[#22262E]">
             <div>
               <h2
                 id="preview-modal-title"
-                className="font-display font-bold text-xl leading-snug break-words"
+                className="font-display font-bold text-xl tracking-[-0.02em] text-[#F5F7FA] leading-snug break-words"
               >
                 {item.title}
               </h2>
-              <p className="text-sm font-medium text-gray-700 mt-1">
+              <p className="text-sm text-[#D4DAE4] mt-1">
                 {item.uploader || "Creator unknown"}
                 {durationLabel ? ` · ${durationLabel}` : ""}
               </p>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs font-mono text-[#9AA3B2] mt-1.5">
                 Published {formatDate(item.published_at)} · Added{" "}
                 {formatDate(item.added_at)}
               </p>
               {(item.duplicate_count || 0) > 1 && (
-                <p className="text-xs font-bold text-amber-900 bg-amber-50 border border-amber-400 px-2 py-1 mt-2 inline-block">
+                <p className="text-xs font-medium text-[#FBBF24] bg-[#2B200E] border border-[#F59E0B]/45 rounded-md px-2 py-1 mt-2 inline-block">
                   {item.duplicate_count} occurrences in this playlist
                 </p>
               )}
             </div>
 
             {item.assessment && (
-              <div className="border-2 border-violet-700 bg-violet-50 p-3 space-y-2">
+              <div className="rounded-lg border border-[#2A2E37] bg-[#16181D] p-3.5 space-y-2">
                 <div className="flex flex-wrap gap-1.5 text-xs">
-                  <span className="font-bold px-2 py-0.5 bg-violet-200 text-violet-950">
+                  <span
+                    className={`font-medium px-2 py-0.5 rounded-md border ${
+                      item.assessment.flag === "relevant"
+                        ? "bg-[#0F291E] text-[#4ADE80] border-[#22C55E]/40"
+                        : "bg-[#2B200E] text-[#FBBF24] border-[#F59E0B]/45"
+                    }`}
+                  >
                     {aiFlags[item.assessment.flag]}
                   </span>
-                  <span className="px-2 py-0.5 bg-white border border-violet-300">
-                    Suggests: {decisionLabels[item.assessment.suggestedDecision]}
+                  <span className="px-2 py-0.5 rounded-md bg-[#1D2027] text-[#F5F7FA] border border-[#2A2E37]">
+                    Suggests:{" "}
+                    {decisionLabels[item.assessment.suggestedDecision]}
                   </span>
-                  <span className="px-2 py-0.5 bg-white border border-violet-300">
+                  <span className="px-2 py-0.5 rounded-md bg-[#191B1F] text-[#9AA3B2] font-mono text-[11px]">
                     {item.assessment.confidence} confidence
                   </span>
                 </div>
-                <p className="text-sm text-gray-900 leading-relaxed">
+                <p className="text-sm text-[#D4DAE4] leading-relaxed">
                   {item.assessment.explanation}
                 </p>
                 {item.assessment.evidence.length > 0 && (
-                  <div className="space-y-1 pt-1">
+                  <div className="space-y-1.5 pt-1">
                     {item.assessment.evidence.map((ev, idx) => (
                       <blockquote
                         key={idx}
-                        className="text-xs text-gray-700 border-l-2 border-violet-500 pl-2 break-words"
+                        className="text-xs text-[#D4DAE4] border-l border-[#3A404D] pl-2.5 break-words"
                       >
-                        <span className="font-bold capitalize">
+                        <span className="font-semibold capitalize text-[#F5F7FA]">
                           {ev.field}:
                         </span>{" "}
                         “{ev.quote}”
@@ -189,16 +198,16 @@ export default function VideoPreviewModal({
             )}
 
             {item.description ? (
-              <div className="space-y-1">
-                <p className="text-xs font-bold uppercase tracking-wide text-gray-500">
+              <div className="space-y-1.5">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
                   Description
                 </p>
-                <p className="text-xs text-gray-700 whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto border-l-2 border-gray-300 pl-3">
+                <p className="text-xs text-[#D4DAE4] whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto border-l border-[#2A2E37] pl-3">
                   {item.description}
                 </p>
               </div>
             ) : (
-              <p className="text-xs text-gray-500 italic">
+              <p className="text-xs text-[#9AA3B2] italic">
                 No video description stored.
               </p>
             )}
@@ -206,18 +215,18 @@ export default function VideoPreviewModal({
         </div>
 
         {onDecide && (
-          <div className="px-4 py-3 border-t-2 border-black bg-gray-50 flex flex-wrap items-center justify-between gap-3">
+          <div className="px-4 py-3 border-t border-[#22262E] bg-[#16181D] flex flex-wrap items-center justify-between gap-3">
             {isProtected ? (
               confirmUnprotect ? (
                 <div className="flex flex-wrap items-center gap-2 w-full justify-between">
-                  <span className="text-xs font-bold text-amber-950">
+                  <span className="text-xs font-medium text-[#FBBF24]">
                     Remove Keep / protect from this entry?
                   </span>
                   <div className="flex gap-2">
                     <button
                       type="button"
                       disabled={busy}
-                      className={`${buttonBase} bg-amber-100`}
+                      className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[34px] rounded-lg border border-[#F59E0B]/50 bg-[#2B200E] hover:bg-[#3A2B12] px-3 py-1.5 text-xs font-semibold text-[#FBBF24] transition-colors duration-150"
                       onClick={async () => {
                         await onDecide(item, "unreviewed");
                         setConfirmUnprotect(false);
@@ -236,13 +245,13 @@ export default function VideoPreviewModal({
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-2 w-full">
-                  <span className="text-xs font-bold text-lime-950">
+                  <span className="text-xs font-medium text-[#4ADE80]">
                     Protected (Keep). Clear protection explicitly to change.
                   </span>
                   <button
                     type="button"
                     disabled={busy}
-                    className="text-xs font-bold underline"
+                    className="text-xs font-medium text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 transition-colors duration-150"
                     onClick={() => setConfirmUnprotect(true)}
                   >
                     Unprotect entry
@@ -251,7 +260,7 @@ export default function VideoPreviewModal({
               )
             ) : (
               <>
-                <span className="text-xs text-gray-600">
+                <span className="text-xs text-[#9AA3B2]">
                   Save to library (does not edit YouTube):
                 </span>
                 <div className="flex flex-wrap gap-2">

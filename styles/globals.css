@@ -2,11 +2,109 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-white text-black font-sans antialiased;
+:root {
+  color-scheme: dark;
+
+  /* Direction A — Broadcast Editing Suite */
+  --bg-canvas: #111214;
+  --bg-canvas-oklch: oklch(0.18 0.005 264);
+  --bg-sidebar: #16181D;
+  --bg-sidebar-oklch: oklch(0.207 0.01 264);
+  --bg-surface: #191B1F;
+  --bg-surface-oklch: oklch(0.222 0.008 264);
+  --bg-elevated: #1D2027;
+  --bg-elevated-oklch: oklch(0.244 0.012 264);
+  --bg-raised: #232730;
+  --bg-raised-oklch: oklch(0.273 0.014 264);
+
+  /* 1px Hairline Borders */
+  --border-subtle: #22262E;
+  --border-default: #2A2E37;
+  --border-strong: #3A404D;
+
+  /* Ink */
+  --ink-primary: #F5F7FA;
+  --ink-secondary: #9AA3B2;
+  --ink-muted: #7A8496;
+
+  /* Primary Signal Accent */
+  --accent-primary: #FF4F1F;
+  --accent-primary-oklch: oklch(0.654 0.214 34.5);
+  --accent-hover: #E64519;
+  --accent-tint: #2B1611;
+
+  /* Semantic Triage Tokens */
+  --triage-keep: #22C55E;
+  --triage-keep-tint: #0F291E;
+  --triage-later: #38BDF8;
+  --triage-later-tint: #0E2433;
+  --triage-remove: #F43F5E;
+  --triage-remove-tint: #2E131A;
+  --status-warning: #F59E0B;
+  --status-warning-tint: #2B200E;
+
+  /* Semantic Z-Index Scale */
+  --z-dropdown: 20;
+  --z-sticky: 30;
+  --z-modal-backdrop: 40;
+  --z-modal: 50;
+  --z-toast: 60;
 }
 
-/* Neo-Brutalist Hover Effects */
-button {
-  @apply transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none;
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    @apply font-sans antialiased selection:bg-[#FF4F1F]/30 selection:text-[#F5F7FA];
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  progress {
+    appearance: none;
+    background-color: var(--border-subtle);
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+
+  progress::-webkit-progress-bar {
+    background-color: var(--border-subtle);
+    border-radius: 9999px;
+  }
+
+  progress::-webkit-progress-value {
+    background-color: var(--accent-primary);
+    border-radius: 9999px;
+  }
+
+  progress::-moz-progress-bar {
+    background-color: var(--accent-primary);
+    border-radius: 9999px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -165,7 +165,15 @@ export default function ReviewWorkspace({
       disposed = true;
       clearTimeout(timer);
     };
-  }, [activeRun, run?.id, run?.state, run?.pending, run?.calls, loadAi, autoPaused]);
+  }, [
+    activeRun,
+    run?.id,
+    run?.state,
+    run?.pending,
+    run?.calls,
+    loadAi,
+    autoPaused,
+  ]);
 
   const handleDecisionsChanged = useCallback(async () => {
     setVersion((v) => v + 1);
@@ -216,17 +224,17 @@ export default function ReviewWorkspace({
   const reviewedPct = total > 0 ? Math.round((reviewedCount / total) * 100) : 0;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {/* Compact Visual Progress Overview */}
       {summary && (
         <div
-          className="border-2 border-black bg-white px-3.5 py-2.5 space-y-2"
+          className="rounded-xl border border-[#2A2E37] bg-[#191B1F] px-4 py-3 space-y-2.5"
           aria-label="Review progress"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-display font-bold text-xs sm:text-sm uppercase tracking-tight">
-                {reviewedCount}/{total} triaged ({reviewedPct}%)
+              <span className="font-mono text-xs sm:text-sm font-medium text-[#F5F7FA] tabular-nums">
+                {reviewedCount} / {total} triaged ({reviewedPct}%)
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {(Object.entries(decisionLabels) as [Decision, string][]).map(
@@ -238,10 +246,10 @@ export default function ReviewWorkspace({
                         setBrowseDecisionFilter(key);
                         setMode("browse");
                       }}
-                      className={`inline-flex items-center gap-1.5 border border-black px-2 py-0.5 text-xs font-bold hover:opacity-90 ${decisionStyles[key].badge}`}
+                      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium hover:brightness-110 transition-colors duration-150 ${decisionStyles[key].badge}`}
                     >
                       <span>{label}</span>
-                      <span className="tabular-nums font-display">
+                      <span className="tabular-nums font-mono font-semibold">
                         {summary[key]}
                       </span>
                     </button>
@@ -249,13 +257,13 @@ export default function ReviewWorkspace({
                 )}
               </div>
             </div>
-            <span className="text-[11px] text-gray-500 hidden xl:inline">
+            <span className="text-xs text-[#9AA3B2] hidden xl:inline">
               Saved locally · YouTube unchanged
             </span>
           </div>
 
-          {/* Stacked visual progress bar */}
-          <div className="h-2 w-full border border-black bg-gray-100 flex overflow-hidden">
+          {/* Segmented progress bar */}
+          <div className="h-1.5 w-full rounded-full bg-[#22262E] flex overflow-hidden">
             {total > 0 &&
               (["keep", "later", "remove"] as const).map((key) => {
                 const count = summary[key];
@@ -264,7 +272,7 @@ export default function ReviewWorkspace({
                   <div
                     key={key}
                     style={{ width: `${(count / total) * 100}%` }}
-                    className={`${decisionStyles[key].bar} h-full border-r border-black/30 last:border-r-0 transition-all`}
+                    className={`${decisionStyles[key].bar} h-full border-r border-[#111214]/60 last:border-r-0 transition-[width] duration-200`}
                     title={`${decisionLabels[key]}: ${count}`}
                   />
                 );
@@ -324,9 +332,9 @@ export default function ReviewWorkspace({
         }}
       />
 
-      {/* Clean Mode Tabs */}
+      {/* Clean Underline Mode Tabs */}
       <div
-        className="flex flex-wrap items-center gap-2 border-b-2 border-black pb-3"
+        className="flex flex-wrap items-center gap-1 sm:gap-2 border-b border-[#2A2E37]"
         role="tablist"
         aria-label="Review workspace views"
       >
@@ -335,10 +343,10 @@ export default function ReviewWorkspace({
           role="tab"
           aria-selected={mode === "triage"}
           onClick={() => setMode("triage")}
-          className={`border-2 border-black px-4 py-2 text-sm font-display font-bold uppercase tracking-tight ${
+          className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm border-b-2 -mb-px transition-colors duration-150 ${
             mode === "triage"
-              ? "bg-lime-400 text-black shadow-neo-sm"
-              : "bg-white hover:bg-lime-50 text-gray-800"
+              ? "border-[#FF4F1F] text-[#F5F7FA] font-semibold"
+              : "border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] hover:border-[#3A404D] font-medium"
           }`}
         >
           Focus Triage
@@ -349,10 +357,10 @@ export default function ReviewWorkspace({
           role="tab"
           aria-selected={mode === "browse"}
           onClick={() => setMode("browse")}
-          className={`border-2 border-black px-4 py-2 text-sm font-display font-bold uppercase tracking-tight ${
+          className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm border-b-2 -mb-px transition-colors duration-150 ${
             mode === "browse"
-              ? "bg-lime-400 text-black shadow-neo-sm"
-              : "bg-white hover:bg-lime-50 text-gray-800"
+              ? "border-[#FF4F1F] text-[#F5F7FA] font-semibold"
+              : "border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] hover:border-[#3A404D] font-medium"
           }`}
         >
           Visual Browse
@@ -364,15 +372,15 @@ export default function ReviewWorkspace({
             role="tab"
             aria-selected={mode === "ai-grid"}
             onClick={() => setMode("ai-grid")}
-            className={`border-2 border-black px-4 py-2 text-sm font-display font-bold uppercase tracking-tight flex items-center gap-2 ${
+            className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm border-b-2 -mb-px flex items-center gap-2 transition-colors duration-150 ${
               mode === "ai-grid"
-                ? "bg-violet-300 text-black shadow-neo-sm"
-                : "bg-white hover:bg-violet-50 text-gray-800"
+                ? "border-[#FF4F1F] text-[#F5F7FA] font-semibold"
+                : "border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] hover:border-[#3A404D] font-medium"
             }`}
           >
             <span>AI Batch Grid</span>
             {run.ready > 0 && (
-              <span className="px-1.5 py-0.5 text-xs bg-black text-white tabular-nums">
+              <span className="px-1.5 py-0.5 rounded-md font-mono text-xs bg-[#232730] text-[#F5F7FA] border border-[#3A404D] tabular-nums">
                 {run.ready}
               </span>
             )}
@@ -384,21 +392,15 @@ export default function ReviewWorkspace({
           role="tab"
           aria-selected={mode === "copy"}
           onClick={() => setMode("copy")}
-          className={`border-2 border-black px-4 py-2 text-sm font-display font-bold uppercase tracking-tight flex items-center gap-2 sm:ml-auto ${
+          className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm border-b-2 -mb-px flex items-center gap-2 sm:ml-auto transition-colors duration-150 ${
             mode === "copy"
-              ? "bg-black text-lime-300 shadow-neo-sm"
-              : "bg-white hover:bg-lime-50 text-black"
+              ? "border-[#FF4F1F] text-[#F5F7FA] font-semibold"
+              : "border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] hover:border-[#3A404D] font-medium"
           }`}
         >
           <span>Apply / Copy</span>
           {(summary?.keep ?? 0) > 0 && (
-            <span
-              className={`px-1.5 py-0.5 text-xs tabular-nums ${
-                mode === "copy"
-                  ? "bg-lime-400 text-black"
-                  : "bg-lime-200 text-black border border-black"
-              }`}
-            >
+            <span className="px-1.5 py-0.5 rounded-md font-mono text-xs tabular-nums bg-[#0F291E] text-[#4ADE80] border border-[#22C55E]/40">
               {summary?.keep}
             </span>
           )}

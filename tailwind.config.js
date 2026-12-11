@@ -8,15 +8,41 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        display: ['Space Grotesk', 'sans-serif'],
+        sans: ['"Public Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', '"Public Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
-      boxShadow: {
-        'neo': '5px 5px 0px 0px rgba(0,0,0,1)',
-        'neo-sm': '3px 3px 0px 0px rgba(0,0,0,1)',
-      },
-      borderWidth: {
-        '3': '3px',
+      colors: {
+        suite: {
+          canvas: '#111214',
+          sidebar: '#16181D',
+          surface: '#191B1F',
+          elevated: '#1D2027',
+          raised: '#232730',
+          subtle: '#22262E',
+          hairline: '#2A2E37',
+          strong: '#3A404D',
+        },
+        ink: {
+          primary: '#F5F7FA',
+          secondary: '#9AA3B2',
+          muted: '#7A8496',
+        },
+        signal: {
+          DEFAULT: '#FF4F1F',
+          hover: '#E64519',
+          tint: '#2B1611',
+        },
+        triage: {
+          keep: '#22C55E',
+          'keep-tint': '#0F291E',
+          later: '#38BDF8',
+          'later-tint': '#0E2433',
+          remove: '#F43F5E',
+          'remove-tint': '#2E131A',
+          warn: '#F59E0B',
+          'warn-tint': '#2B200E',
+        },
       },
     },
   },

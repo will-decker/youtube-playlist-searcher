@@ -141,7 +141,16 @@ export default function BrowseWorkspace({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [playlist, snapshot, query, page, filters, version, localTick, onResultsLoaded]);
+  }, [
+    playlist,
+    snapshot,
+    query,
+    page,
+    filters,
+    version,
+    localTick,
+    onResultsLoaded,
+  ]);
 
   const items = results?.items || [];
   const pageSelected = items.filter((item) =>
@@ -318,8 +327,8 @@ export default function BrowseWorkspace({
   return (
     <div className="space-y-4">
       {/* Search, Sort & View toggle bar */}
-      <div className="grid sm:grid-cols-[minmax(0,1fr)_200px_auto] gap-3 items-end">
-        <label className="block text-xs font-bold uppercase tracking-wide">
+      <div className="grid sm:grid-cols-[minmax(0,1fr)_210px_auto] gap-3 items-end">
+        <label className="block text-xs font-medium text-[#9AA3B2]">
           Search all saved entries
           <input
             type="search"
@@ -335,14 +344,14 @@ export default function BrowseWorkspace({
               clearSelection();
             }}
             placeholder="Title, description, or creator…"
-            className={`${controlBase} mt-1 font-normal normal-case`}
+            className={`${controlBase} mt-1.5`}
           />
         </label>
 
-        <label className="block text-xs font-bold uppercase tracking-wide">
+        <label className="block text-xs font-medium text-[#9AA3B2]">
           Sort
           <select
-            className={`${controlBase} mt-1 font-normal normal-case`}
+            className={`${controlBase} mt-1.5`}
             value={filters.sort}
             disabled={busy}
             onChange={(e) =>
@@ -358,7 +367,7 @@ export default function BrowseWorkspace({
         </label>
 
         <div
-          className="inline-flex border-2 border-black bg-white h-[38px]"
+          className="inline-flex rounded-lg border border-[#2A2E37] bg-[#16181D] p-0.5 min-h-[44px] sm:min-h-[38px]"
           role="group"
           aria-label="Layout view"
         >
@@ -366,10 +375,10 @@ export default function BrowseWorkspace({
             type="button"
             aria-pressed={view === "grid"}
             onClick={() => setView("grid")}
-            className={`px-3 text-xs font-bold ${
+            className={`px-3.5 text-xs font-medium rounded-md transition-colors duration-150 ${
               view === "grid"
-                ? "bg-black text-white"
-                : "bg-white hover:bg-lime-100"
+                ? "bg-[#232730] text-[#F5F7FA]"
+                : "text-[#9AA3B2] hover:text-[#F5F7FA]"
             }`}
           >
             Cards
@@ -378,10 +387,10 @@ export default function BrowseWorkspace({
             type="button"
             aria-pressed={view === "table"}
             onClick={() => setView("table")}
-            className={`px-3 text-xs font-bold border-l-2 border-black ${
+            className={`px-3.5 text-xs font-medium rounded-md transition-colors duration-150 ${
               view === "table"
-                ? "bg-black text-white"
-                : "bg-white hover:bg-lime-100"
+                ? "bg-[#232730] text-[#F5F7FA]"
+                : "text-[#9AA3B2] hover:text-[#F5F7FA]"
             }`}
           >
             Table
@@ -395,7 +404,7 @@ export default function BrowseWorkspace({
           aria-label="Filter by review decision"
           value={filters.decision}
           disabled={busy}
-          className={`${controlBase} w-auto py-1.5 text-xs`}
+          className={`${controlBase} w-auto py-1.5 text-xs min-h-[44px] sm:min-h-[34px]`}
           onChange={(e) =>
             changeFilter("decision", e.target.value as ReviewFilters["decision"])
           }
@@ -412,7 +421,7 @@ export default function BrowseWorkspace({
           aria-label="Filter by availability"
           value={filters.availability}
           disabled={busy}
-          className={`${controlBase} w-auto py-1.5 text-xs`}
+          className={`${controlBase} w-auto py-1.5 text-xs min-h-[44px] sm:min-h-[34px]`}
           onChange={(e) =>
             changeFilter(
               "availability",
@@ -431,7 +440,7 @@ export default function BrowseWorkspace({
           aria-label="Filter by repeated videos"
           value={filters.duplicates}
           disabled={busy}
-          className={`${controlBase} w-auto py-1.5 text-xs`}
+          className={`${controlBase} w-auto py-1.5 text-xs min-h-[44px] sm:min-h-[34px]`}
           onChange={(e) =>
             changeFilter(
               "duplicates",
@@ -447,7 +456,7 @@ export default function BrowseWorkspace({
 
         <button
           type="button"
-          className="underline font-bold ml-auto"
+          className="text-xs font-medium text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 ml-auto min-h-[44px] sm:min-h-0 inline-flex items-center transition-colors duration-150"
           disabled={busy}
           onClick={() => {
             setFilters(defaultFilters);
@@ -462,28 +471,28 @@ export default function BrowseWorkspace({
         </button>
       </div>
 
-      <details className="border border-gray-300 bg-gray-50/70 px-3 py-2">
-        <summary className="cursor-pointer text-xs font-bold">
+      <details className="rounded-xl border border-[#22262E] bg-[#16181D] px-4 py-2.5">
+        <summary className="cursor-pointer text-xs font-medium text-[#D4DAE4]">
           More filters · creator, duration &amp; date range
         </summary>
         <div className="grid sm:grid-cols-2 xl:grid-cols-5 gap-3 mt-3 pb-1">
-          <label className="text-xs font-bold">
+          <label className="text-xs font-medium text-[#9AA3B2]">
             Creator contains
             <input
               value={filters.creator}
               disabled={busy}
               maxLength={200}
-              className={`${controlBase} mt-1 py-1.5 text-xs font-normal`}
+              className={`${controlBase} mt-1.5 py-1.5 text-xs bg-[#111214]`}
               onChange={(e) => changeFilter("creator", e.target.value)}
               placeholder="Any creator"
             />
           </label>
-          <label className="text-xs font-bold">
+          <label className="text-xs font-medium text-[#9AA3B2]">
             Duration
             <select
               value={filters.duration}
               disabled={busy}
-              className={`${controlBase} mt-1 py-1.5 text-xs font-normal`}
+              className={`${controlBase} mt-1.5 py-1.5 text-xs bg-[#111214]`}
               onChange={(e) =>
                 changeFilter(
                   "duration",
@@ -498,12 +507,12 @@ export default function BrowseWorkspace({
               <option value="unknown">Unknown</option>
             </select>
           </label>
-          <label className="text-xs font-bold">
+          <label className="text-xs font-medium text-[#9AA3B2]">
             Date field
             <select
               value={filters.dateField}
               disabled={busy}
-              className={`${controlBase} mt-1 py-1.5 text-xs font-normal`}
+              className={`${controlBase} mt-1.5 py-1.5 text-xs bg-[#111214]`}
               onChange={(e) =>
                 changeFilter(
                   "dateField",
@@ -515,23 +524,23 @@ export default function BrowseWorkspace({
               <option value="added">Added to playlist</option>
             </select>
           </label>
-          <label className="text-xs font-bold">
+          <label className="text-xs font-medium text-[#9AA3B2]">
             From (UTC)
             <input
               type="date"
               value={filters.from}
               disabled={busy}
-              className={`${controlBase} mt-1 py-1.5 text-xs font-normal`}
+              className={`${controlBase} mt-1.5 py-1.5 text-xs bg-[#111214]`}
               onChange={(e) => changeFilter("from", e.target.value)}
             />
           </label>
-          <label className="text-xs font-bold">
+          <label className="text-xs font-medium text-[#9AA3B2]">
             Through (UTC)
             <input
               type="date"
               value={filters.to}
               disabled={busy}
-              className={`${controlBase} mt-1 py-1.5 text-xs font-normal`}
+              className={`${controlBase} mt-1.5 py-1.5 text-xs bg-[#111214]`}
               onChange={(e) => changeFilter("to", e.target.value)}
             />
           </label>
@@ -542,12 +551,12 @@ export default function BrowseWorkspace({
       {error && (
         <div
           role="alert"
-          className="border-2 border-red-700 bg-red-50 p-3 text-sm text-red-900"
+          className="rounded-xl border border-[#F43F5E]/45 bg-[#2E131A] p-3.5 text-sm text-[#FDA4AF]"
         >
           {error}{" "}
           <button
             type="button"
-            className="underline font-bold"
+            className="underline underline-offset-4 font-semibold text-[#F5F7FA] ml-1"
             onClick={() => setLocalTick((t) => t + 1)}
           >
             Refresh
@@ -557,7 +566,7 @@ export default function BrowseWorkspace({
       {notice && (
         <p
           role="status"
-          className="border-2 border-lime-700 bg-lime-50 p-3 text-sm"
+          className="rounded-xl border border-[#22C55E]/40 bg-[#0F291E] p-3.5 text-sm text-[#4ADE80]"
         >
           {notice}
         </p>
@@ -565,29 +574,35 @@ export default function BrowseWorkspace({
       {undoEntry && (
         <div
           role="status"
-          className="border-2 border-black bg-lime-100 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"
+          className="rounded-xl border border-[#22C55E]/40 bg-[#0F291E] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#F5F7FA]"
         >
           <span className="truncate">
-            Saved <strong>{decisionLabels[undoEntry.saved]}</strong>:{" "}
-            {undoEntry.title}
+            Saved{" "}
+            <strong className="text-[#4ADE80]">
+              {decisionLabels[undoEntry.saved]}
+            </strong>
+            : {undoEntry.title}
           </span>
           <button
             type="button"
             disabled={busy}
             onClick={undoQuickOne}
-            className="border-2 border-black bg-white hover:bg-black hover:text-white px-2.5 py-1 text-xs font-bold shrink-0"
+            className={`${buttonBase} text-xs px-3 py-1 shrink-0`}
           >
             Undo
           </button>
         </div>
       )}
       {staleSelection && (
-        <p role="alert" className="text-amber-900 bg-amber-50 border border-amber-500 p-3 text-sm">
+        <p
+          role="alert"
+          className="rounded-xl border border-[#F59E0B]/45 bg-[#2B200E] p-3.5 text-sm text-[#FBBF24]"
+        >
           Decisions changed since you selected entries.{" "}
           <button
             type="button"
             onClick={clearSelection}
-            className="font-bold underline"
+            className="font-semibold underline underline-offset-4 text-[#F5F7FA]"
           >
             Clear selection and select again
           </button>
@@ -597,12 +612,12 @@ export default function BrowseWorkspace({
 
       {/* Sticky Selection & Batch Action Bar */}
       <div
-        className="sticky top-0 z-10 border-2 border-black bg-gray-50 p-3 space-y-2.5"
+        className="sticky top-0 z-20 rounded-xl border border-[#2A2E37] bg-[#16181D]/95 backdrop-blur-sm p-3 space-y-2.5"
         aria-label="Bulk review"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex items-center gap-2 font-bold cursor-pointer">
+            <label className="inline-flex items-center gap-2 font-medium text-[#F5F7FA] cursor-pointer">
               <input
                 ref={pageCheckbox}
                 type="checkbox"
@@ -610,9 +625,9 @@ export default function BrowseWorkspace({
                 checked={allPageSelected}
                 disabled={disabled || !items.length || staleSelection}
                 onChange={togglePage}
-                className="h-4 w-4 accent-lime-700"
+                className="h-4 w-4 rounded accent-[#FF4F1F]"
               />
-              <span>
+              <span className="font-mono text-xs tabular-nums">
                 {selected.size > 0
                   ? `${selected.size} selected`
                   : `${results?.total ?? 0} matching`}
@@ -620,7 +635,7 @@ export default function BrowseWorkspace({
             </label>
             <button
               type="button"
-              className="underline font-bold disabled:opacity-40"
+              className="text-xs font-medium text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 disabled:opacity-40 transition-colors duration-150"
               disabled={disabled || !results?.total}
               onClick={selectAll}
             >
@@ -629,7 +644,7 @@ export default function BrowseWorkspace({
             {selected.size > 0 && (
               <button
                 type="button"
-                className="underline disabled:opacity-40"
+                className="text-xs text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 disabled:opacity-40 transition-colors duration-150"
                 disabled={busy}
                 onClick={clearSelection}
               >
@@ -675,7 +690,7 @@ export default function BrowseWorkspace({
                 </button>
               </>
             ) : (
-              <span className="text-xs text-gray-500">
+              <span className="font-mono text-xs text-[#9AA3B2]">
                 Page {page} of{" "}
                 {Math.max(1, Math.ceil((results?.total || 0) / 50))} · click
                 card buttons or check multiple to batch
@@ -689,9 +704,12 @@ export default function BrowseWorkspace({
             role="alertdialog"
             aria-label="Clear saved decisions"
             aria-describedby="clear-review-description"
-            className="border-2 border-amber-700 bg-white p-3.5 flex flex-wrap items-center justify-between gap-3"
+            className="rounded-lg border border-[#F59E0B]/45 bg-[#2B200E] p-3.5 flex flex-wrap items-center justify-between gap-3"
           >
-            <p id="clear-review-description" className="text-xs sm:text-sm">
+            <p
+              id="clear-review-description"
+              className="text-xs sm:text-sm text-[#F5F7FA]"
+            >
               Clear decisions for <strong>{selected.size}</strong> selected{" "}
               {selected.size === 1 ? "entry" : "entries"}? This removes Keep /
               protect from any protected items selected.
@@ -700,7 +718,7 @@ export default function BrowseWorkspace({
               <button
                 ref={clearButton}
                 type="button"
-                className={`${buttonBase} bg-amber-100 py-1.5 text-xs`}
+                className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[34px] rounded-lg border border-[#F59E0B]/60 bg-[#3A2B12] hover:bg-[#4B3716] px-3 py-1.5 text-xs font-semibold text-[#FBBF24] transition-colors duration-150"
                 onClick={() => saveBulk("unreviewed")}
               >
                 Confirm clear &amp; unprotect
@@ -720,7 +738,7 @@ export default function BrowseWorkspace({
       {/* Main Content: Visual Cards OR Compact Table */}
       <div aria-busy={loading}>
         {!loading && results && items.length === 0 ? (
-          <div className="border-2 border-black bg-white p-8 text-center text-sm text-gray-600">
+          <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-8 text-center text-sm text-[#9AA3B2]">
             No saved entries match these filters.
           </div>
         ) : view === "grid" ? (
@@ -732,19 +750,19 @@ export default function BrowseWorkspace({
               return (
                 <article
                   key={item.playlist_item_id}
-                  className={`border-2 border-black bg-white flex flex-col overflow-hidden transition-shadow ${
+                  className={`rounded-xl border bg-[#191B1F] flex flex-col overflow-hidden transition-colors duration-150 ${
                     isSelected
-                      ? "ring-2 ring-black shadow-neo-sm bg-lime-50/40"
-                      : "hover:shadow-neo-sm"
+                      ? "border-[#FF4F1F] ring-1 ring-[#FF4F1F]/50"
+                      : "border-[#2A2E37] hover:border-[#3A404D]"
                   }`}
                 >
-                  {/* Decision color top bar */}
+                  {/* Decision color hairline top indicator */}
                   <div
-                    className={`h-1.5 w-full ${decisionStyles[item.decision].stripe}`}
+                    className={`h-0.5 w-full ${decisionStyles[item.decision].stripe}`}
                   />
 
                   {/* Thumbnail stage */}
-                  <div className="relative aspect-video bg-neutral-900 overflow-hidden border-b-2 border-black group">
+                  <div className="relative aspect-video bg-[#0B0C0E] overflow-hidden border-b border-[#22262E] group">
                     {item.thumbnail ? (
                       <img
                         src={item.thumbnail}
@@ -753,7 +771,7 @@ export default function BrowseWorkspace({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center text-xs text-neutral-400 px-4 text-center">
+                      <div className="w-full h-full flex flex-col items-center justify-center text-xs text-[#9AA3B2] px-4 text-center bg-[#16181D]">
                         <span>
                           {item.availability !== "available"
                             ? "Video metadata unavailable"
@@ -763,29 +781,29 @@ export default function BrowseWorkspace({
                     )}
 
                     {/* Top-left selection checkbox */}
-                    <label className="absolute top-2 left-2 flex items-center gap-1.5 bg-white/95 border-2 border-black px-2 py-1 cursor-pointer shadow-sm">
+                    <label className="absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-md bg-[#111214]/90 border border-[#2A2E37] px-2 py-1 cursor-pointer">
                       <input
                         type="checkbox"
                         aria-label={`Select entry ${item.position + 1}: ${item.title}`}
                         checked={isSelected}
                         disabled={disabled || staleSelection}
                         onChange={() => toggle(item.playlist_item_id)}
-                        className="h-4 w-4 accent-lime-700"
+                        className="h-4 w-4 rounded accent-[#FF4F1F]"
                       />
-                      <span className="font-mono text-[11px] font-bold">
+                      <span className="font-mono text-[11px] font-medium text-[#F5F7FA]">
                         #{item.position + 1}
                       </span>
                     </label>
 
                     {/* Top-right status badges */}
-                    <div className="absolute top-2 right-2 flex flex-col items-end gap-1">
+                    <div className="absolute top-2.5 right-2.5 flex flex-col items-end gap-1">
                       {item.availability !== "available" && (
-                        <span className="px-1.5 py-0.5 bg-amber-300 text-black text-[10px] font-bold border border-black">
+                        <span className="px-1.5 py-0.5 rounded bg-[#2B200E]/95 text-[#FBBF24] text-[10px] font-medium border border-[#F59E0B]/45">
                           Unavailable
                         </span>
                       )}
                       {item.duplicate_count > 1 && (
-                        <span className="px-1.5 py-0.5 bg-white text-black text-[10px] font-bold border border-black">
+                        <span className="px-1.5 py-0.5 rounded bg-[#1D2027]/95 text-[#F5F7FA] font-mono text-[10px] font-medium border border-[#3A404D]">
                           {item.duplicate_count}× dup
                         </span>
                       )}
@@ -797,31 +815,31 @@ export default function BrowseWorkspace({
                         type="button"
                         onClick={() => onPreview(fromReviewItem(item))}
                         aria-label={`Preview ${item.title}`}
-                        className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/35 transition-colors"
+                        className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/40 transition-colors duration-150"
                       >
-                        <span className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity bg-lime-400 text-black border-2 border-black px-2.5 py-1 text-xs font-bold shadow-neo-sm">
+                        <span className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity duration-150 rounded-lg bg-[#191B1F]/95 text-[#F5F7FA] border border-[#3A404D] px-3 py-1.5 text-xs font-semibold">
                           ▶ Preview
                         </span>
                       </button>
                     )}
 
                     {duration && (
-                      <span className="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/90 text-white font-mono text-[11px] font-bold">
+                      <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-[#111214]/90 text-[#F5F7FA] font-mono text-[11px] font-medium border border-[#2A2E37]">
                         {duration}
                       </span>
                     )}
                   </div>
 
                   {/* Card details */}
-                  <div className="p-3.5 flex flex-col gap-2 grow">
+                  <div className="p-3.5 flex flex-col gap-2.5 grow">
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="font-bold text-sm leading-snug line-clamp-2 break-words">
+                      <h4 className="font-semibold text-sm text-[#F5F7FA] leading-snug line-clamp-2 break-words">
                         {item.video_id ? (
                           <a
                             href={youtubeWatchUrl(item.video_id)}
                             target="_blank"
                             rel="noreferrer"
-                            className="hover:underline"
+                            className="hover:text-[#FF7A56] transition-colors duration-150"
                           >
                             {item.title}
                           </a>
@@ -831,14 +849,14 @@ export default function BrowseWorkspace({
                       </h4>
                     </div>
 
-                    <p className="text-xs text-gray-600 truncate">
+                    <p className="text-xs text-[#9AA3B2] truncate">
                       {item.uploader || "Creator unknown"}
                       {year ? ` · ${year}` : ""}
                     </p>
 
                     <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
                       <span
-                        className={`px-2 py-0.5 font-bold ${decisionStyles[item.decision].badge}`}
+                        className={`px-2 py-0.5 rounded-md font-medium ${decisionStyles[item.decision].badge}`}
                       >
                         {decisionStyles[item.decision].label}
                       </span>
@@ -846,7 +864,7 @@ export default function BrowseWorkspace({
                         <button
                           type="button"
                           onClick={() => onPreview(fromReviewItem(item))}
-                          className="font-bold underline text-gray-700 hover:text-black"
+                          className="font-medium text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 transition-colors duration-150"
                         >
                           Preview
                         </button>
@@ -854,9 +872,9 @@ export default function BrowseWorkspace({
                     </div>
 
                     {/* Direct 1-click quick decision footer */}
-                    <div className="mt-auto pt-2 border-t border-gray-200">
+                    <div className="mt-auto pt-2.5 border-t border-[#22262E]">
                       {item.decision === "keep" ? (
-                        <p className="text-[11px] font-bold text-lime-900">
+                        <p className="text-[11px] font-medium text-[#4ADE80]">
                           Protected · select checkbox to unprotect
                         </p>
                       ) : (
@@ -867,9 +885,9 @@ export default function BrowseWorkspace({
                               type="button"
                               disabled={busy}
                               onClick={() => saveQuickOne(item, d)}
-                              className={`border border-black px-2 py-1 text-xs font-bold ${
+                              className={`min-h-[44px] sm:min-h-[32px] rounded-md border px-2 py-1 text-xs font-medium transition-colors duration-150 ${
                                 decisionStyles[d].button
-                              } ${item.decision === d ? "ring-1 ring-black" : ""}`}
+                              } ${item.decision === d ? "ring-1 ring-[#F5F7FA]/60" : ""}`}
                             >
                               {decisionStyles[d].short}
                             </button>
@@ -884,9 +902,9 @@ export default function BrowseWorkspace({
           </div>
         ) : (
           /* Compact Table View */
-          <div className="overflow-x-auto border-2 border-black bg-white">
+          <div className="overflow-x-auto rounded-xl border border-[#2A2E37] bg-[#191B1F]">
             <table className="w-full text-sm text-left">
-              <thead className="bg-gray-50 border-b-2 border-black">
+              <thead className="bg-[#16181D] border-b border-[#22262E] text-xs font-mono uppercase tracking-wider text-[#9AA3B2]">
                 <tr>
                   <th className="p-3 w-10">
                     <span className="sr-only">Select</span>
@@ -897,14 +915,16 @@ export default function BrowseWorkspace({
                   <th className="p-3 hidden sm:table-cell">Decision</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#22262E]">
                 {items.map((item) => {
                   const duration = formatDuration(item.duration_seconds);
                   return (
                     <tr
                       key={item.playlist_item_id}
-                      className={`border-b border-gray-200 align-top ${
-                        selected.has(item.playlist_item_id) ? "bg-lime-50" : ""
+                      className={`align-top transition-colors duration-150 ${
+                        selected.has(item.playlist_item_id)
+                          ? "bg-[#2B1611]/45"
+                          : "hover:bg-[#1D2027]"
                       }`}
                     >
                       <td className="p-3">
@@ -914,7 +934,7 @@ export default function BrowseWorkspace({
                           checked={selected.has(item.playlist_item_id)}
                           disabled={disabled || staleSelection}
                           onChange={() => toggle(item.playlist_item_id)}
-                          className="h-4 w-4 accent-lime-700"
+                          className="h-4 w-4 rounded accent-[#FF4F1F]"
                         />
                       </td>
                       <td className="p-3 min-w-52">
@@ -924,7 +944,7 @@ export default function BrowseWorkspace({
                               type="button"
                               onClick={() => onPreview(fromReviewItem(item))}
                               aria-label={`Preview ${item.title}`}
-                              className="relative w-24 aspect-video shrink-0 border border-black bg-black overflow-hidden hidden sm:block"
+                              className="relative w-24 aspect-video shrink-0 rounded-md border border-[#2A2E37] bg-[#0B0C0E] overflow-hidden hidden sm:block"
                             >
                               <img
                                 src={item.thumbnail}
@@ -933,19 +953,19 @@ export default function BrowseWorkspace({
                                 className="w-full h-full object-cover"
                               />
                               {duration && (
-                                <span className="absolute bottom-0.5 right-0.5 px-1 bg-black/90 text-white font-mono text-[10px]">
+                                <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-[#111214]/90 text-[#F5F7FA] font-mono text-[10px]">
                                   {duration}
                                 </span>
                               )}
                             </button>
                           ) : null}
                           <div className="min-w-0">
-                            <p className="text-xs text-gray-400 font-mono">
+                            <p className="text-xs text-[#9AA3B2] font-mono">
                               #{item.position + 1}
                             </p>
                             {item.video_id ? (
                               <a
-                                className="font-bold hover:underline break-words"
+                                className="font-semibold text-[#F5F7FA] hover:text-[#FF7A56] break-words transition-colors duration-150"
                                 href={youtubeWatchUrl(item.video_id)}
                                 target="_blank"
                                 rel="noreferrer"
@@ -953,19 +973,21 @@ export default function BrowseWorkspace({
                                 {item.title}
                               </a>
                             ) : (
-                              <span className="font-bold">{item.title}</span>
+                              <span className="font-semibold text-[#F5F7FA]">
+                                {item.title}
+                              </span>
                             )}
-                            <p className="text-xs text-gray-600 mt-0.5">
+                            <p className="text-xs text-[#9AA3B2] mt-0.5">
                               {item.uploader || "Creator unknown"}
                               {duration ? ` · ${duration}` : ""}
                             </p>
                             {item.availability !== "available" && (
-                              <p className="mt-1 text-xs text-amber-800 font-bold">
+                              <p className="mt-1 text-xs text-[#FBBF24] font-medium">
                                 Video metadata unavailable
                               </p>
                             )}
                             {item.duplicate_count > 1 && (
-                              <p className="mt-1 text-xs text-gray-600">
+                              <p className="mt-1 text-xs text-[#9AA3B2]">
                                 {item.duplicate_count} occurrences in this
                                 playlist
                               </p>
@@ -973,15 +995,15 @@ export default function BrowseWorkspace({
                           </div>
                         </div>
                       </td>
-                      <td className="p-3 whitespace-nowrap text-xs hidden xl:table-cell">
+                      <td className="p-3 whitespace-nowrap font-mono text-xs text-[#9AA3B2] hidden xl:table-cell">
                         {formatDate(item.published_at)}
                       </td>
-                      <td className="p-3 whitespace-nowrap text-xs hidden xl:table-cell">
+                      <td className="p-3 whitespace-nowrap font-mono text-xs text-[#9AA3B2] hidden xl:table-cell">
                         {formatDate(item.added_at)}
                       </td>
                       <td className="p-3 hidden sm:table-cell">
                         <span
-                          className={`inline-block px-2 py-0.5 text-xs font-bold ${decisionStyles[item.decision].badge}`}
+                          className={`inline-block rounded-md px-2 py-0.5 text-xs font-medium ${decisionStyles[item.decision].badge}`}
                         >
                           {decisionStyles[item.decision].label}
                         </span>
@@ -1008,7 +1030,7 @@ export default function BrowseWorkspace({
         >
           Previous
         </button>
-        <span className="text-xs font-bold tabular-nums">
+        <span className="font-mono text-xs text-[#9AA3B2] tabular-nums">
           {results ? `${results.total} entries` : ""} · Page {page} of{" "}
           {Math.max(1, Math.ceil((results?.total || 0) / 50))}
         </span>

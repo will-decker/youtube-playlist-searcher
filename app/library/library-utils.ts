@@ -2,10 +2,13 @@ import type { Assessment, AiSuggestion, ReviewReference } from "@/lib/ai-review"
 import { decisionLabels, type Decision, type ReviewItem } from "@/lib/library-review";
 
 export const buttonBase =
-  "inline-flex items-center justify-center gap-1.5 border-2 border-black px-3 py-2 font-bold text-sm bg-white hover:bg-lime-100 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black";
+  "inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#2A2E37] bg-[#1D2027] px-3.5 py-2 font-medium text-sm text-[#F5F7FA] hover:bg-[#232730] hover:border-[#3A404D] transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F1F]";
+
+export const buttonPrimary =
+  "inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#FF4F1F] bg-[#FF4F1F] px-4 py-2 font-semibold text-sm text-white hover:bg-[#E64519] hover:border-[#E64519] transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F1F]";
 
 export const controlBase =
-  "w-full min-w-0 border-2 border-black bg-white px-3 py-2 text-sm focus:outline-2 focus:outline-offset-2 focus:outline-black disabled:opacity-50";
+  "w-full min-w-0 min-h-[44px] sm:min-h-[38px] rounded-lg border border-[#2A2E37] bg-[#16181D] px-3 py-2 text-sm text-[#F5F7FA] placeholder:text-[#7A8496] hover:border-[#3A404D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F1F] focus-visible:border-[#FF4F1F] transition-colors duration-150 disabled:opacity-50";
 
 export const decisionStyles: Record<
   Decision,
@@ -21,34 +24,38 @@ export const decisionStyles: Record<
   unreviewed: {
     label: decisionLabels.unreviewed,
     short: "Unreviewed",
-    badge: "bg-gray-100 text-gray-700 border border-gray-300",
-    stripe: "bg-gray-300",
-    bar: "bg-gray-200",
-    button: "bg-white hover:bg-gray-100 text-black",
+    badge: "bg-[#1D2027] text-[#9AA3B2] border border-[#2A2E37]",
+    stripe: "bg-[#3A404D]",
+    bar: "bg-[#3A404D]",
+    button:
+      "bg-[#1D2027] hover:bg-[#232730] text-[#F5F7FA] border-[#2A2E37] hover:border-[#3A404D]",
   },
   keep: {
     label: decisionLabels.keep,
     short: "Keep",
-    badge: "bg-lime-200 text-lime-950 border border-lime-700",
-    stripe: "bg-lime-500",
-    bar: "bg-lime-400",
-    button: "bg-lime-300 hover:bg-lime-400 text-black",
+    badge: "bg-[#0F291E] text-[#4ADE80] border border-[#22C55E]/40",
+    stripe: "bg-[#22C55E]",
+    bar: "bg-[#22C55E]",
+    button:
+      "bg-[#0F291E] hover:bg-[#143929] text-[#F5F7FA] border-[#22C55E]/45 hover:border-[#22C55E]",
   },
   later: {
     label: decisionLabels.later,
     short: "Later",
-    badge: "bg-sky-100 text-sky-950 border border-sky-700",
-    stripe: "bg-sky-500",
-    bar: "bg-sky-400",
-    button: "bg-sky-100 hover:bg-sky-200 text-sky-950",
+    badge: "bg-[#0E2433] text-[#7DD3FC] border border-[#38BDF8]/40",
+    stripe: "bg-[#38BDF8]",
+    bar: "bg-[#38BDF8]",
+    button:
+      "bg-[#0E2433] hover:bg-[#133247] text-[#F5F7FA] border-[#38BDF8]/45 hover:border-[#38BDF8]",
   },
   remove: {
     label: decisionLabels.remove,
     short: "Remove",
-    badge: "bg-rose-100 text-rose-950 border border-rose-700",
-    stripe: "bg-rose-500",
-    bar: "bg-rose-400",
-    button: "bg-rose-100 hover:bg-rose-200 text-rose-950",
+    badge: "bg-[#2E131A] text-[#FDA4AF] border border-[#F43F5E]/40",
+    stripe: "bg-[#F43F5E]",
+    bar: "bg-[#F43F5E]",
+    button:
+      "bg-[#2E131A] hover:bg-[#3F1923] text-[#F5F7FA] border-[#F43F5E]/45 hover:border-[#F43F5E]",
   },
 };
 
@@ -108,9 +115,9 @@ export function postAiReview<T = Record<string, unknown>>(
   }).then((r) => readJson<T>(r, "Could not complete AI review action."));
 }
 
-export function postReview<T = { changed: number; protected: number; revision: number }>(
-  body: Record<string, unknown>,
-) {
+export function postReview<
+  T = { changed: number; protected: number; revision: number },
+>(body: Record<string, unknown>) {
   return fetch("/api/library/review", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

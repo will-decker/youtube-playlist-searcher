@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { buttonBase, buttonPrimary } from "./library-utils";
 import ReviewWorkspace from "./review-workspace";
 
 type Playlist = {
@@ -32,12 +33,14 @@ type State = {
   playlists: Playlist[];
   jobs: Job[];
 };
+
 async function read<T>(response: Response): Promise<T> {
   const data = await response.json();
   if (!response.ok)
     throw new Error(data.error || "The request could not be completed.");
   return data;
 }
+
 function action<T = Record<string, unknown>>(
   body: Record<string, unknown>,
   signal?: AbortSignal,
@@ -49,8 +52,7 @@ function action<T = Record<string, unknown>>(
     signal,
   }).then(read<T>);
 }
-const button =
-  "border-2 border-black px-4 py-2 font-bold text-sm bg-white hover:bg-lime-100 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black";
+
 function date(value: string | null) {
   return value
     ? new Intl.DateTimeFormat("en-US", {
@@ -71,6 +73,7 @@ export default function Library() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [cursor, setCursor] = useState<string | null>(null);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
+
   const refresh = useCallback(async (signal?: AbortSignal) => {
     const data = await fetch("/api/library", {
       signal,
@@ -112,6 +115,7 @@ export default function Library() {
     .map((job) => job.id)
     .sort()
     .join(",");
+
   useEffect(() => {
     if (!activeIds) return;
     const controller = new AbortController();
@@ -143,6 +147,7 @@ export default function Library() {
   );
   const snapshot = playlist?.active_import_id;
   const job = state?.jobs.find((item) => item.playlist_id === selected);
+
   async function perform(work: () => Promise<void>) {
     setBusy(true);
     setError("");
@@ -155,6 +160,7 @@ export default function Library() {
       setBusy(false);
     }
   }
+
   async function connect() {
     await perform(async () => {
       const response = await fetch("/api/auth/sign-in/social", {
@@ -170,6 +176,7 @@ export default function Library() {
       window.location.assign(data.url);
     });
   }
+
   async function discover(next = false) {
     await perform(async () => {
       const found = await action<{ nextCursor: string | null; found: number }>({
@@ -185,6 +192,7 @@ export default function Library() {
       );
     });
   }
+
   async function manage(
     actionName: "import" | "resume" | "cancel" | "restart",
   ) {
@@ -199,272 +207,310 @@ export default function Library() {
   }
 
   return (
-    <div className="min-h-screen bg-[#ECECEC] p-4 sm:p-8 text-black">
-      <div className="max-w-7xl mx-auto border-3 border-black bg-white shadow-neo min-h-[calc(100vh-4rem)]">
-        <header className="border-b-3 border-black px-5 py-4 flex flex-wrap gap-4 items-center justify-between">
+    <div className="min-h-screen bg-[#111214] text-[#F5F7FA] flex flex-col">
+      {/* Top Broadcast Suite Header */}
+      <header className="border-b border-[#22262E] bg-[#16181D]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <a
             href="/"
-            className="font-display font-bold text-2xl uppercase tracking-tighter"
+            className="inline-flex items-center gap-2.5 font-display font-bold text-lg tracking-[-0.02em] text-[#F5F7FA] hover:text-white transition-colors duration-150"
           >
-            VidList<span className="text-lime-600">Pro</span>
+            <span
+              className="w-1 h-5 rounded-full bg-[#FF4F1F] shrink-0"
+              aria-hidden="true"
+            />
+            <span>VidList Pro</span>
           </a>
+
           <nav
-            className="flex gap-5 text-sm font-bold"
+            className="flex items-center gap-6 text-sm font-medium h-full"
             aria-label="Main navigation"
           >
             <a
               href="/library"
               aria-current="page"
-              className="underline decoration-lime-500 decoration-4"
+              className="inline-flex items-center h-full border-b-2 border-[#FF4F1F] text-[#F5F7FA] font-semibold"
             >
               Library
             </a>
-            <a href="/search" className="hover:underline">
+            <a
+              href="/search"
+              className="inline-flex items-center h-full border-b-2 border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] transition-colors duration-150"
+            >
               Public search
             </a>
           </nav>
-        </header>
-        <main className={selected ? "p-4 sm:p-5" : "p-5 sm:p-8"}>
-          {selected && state?.user ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-gray-200">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display font-bold text-xl uppercase tracking-tight mr-2">
-                  Your library
-                </h1>
-                <button
-                  className={`${button} py-1.5 text-xs`}
-                  disabled={busy}
-                  onClick={() => discover()}
-                >
-                  {busy ? "Working…" : "Find my playlists"}
-                </button>
-                {cursor && (
-                  <button
-                    className={`${button} py-1.5 text-xs`}
-                    disabled={busy}
-                    onClick={() => discover(true)}
-                  >
-                    Load more playlists
-                  </button>
-                )}
-                {state.playlists.length > 0 && (
-                  <button
-                    type="button"
-                    className={`${button} py-1.5 text-xs`}
-                    aria-expanded={sidebarOpen}
-                    onClick={() => setSidebarOpen((v) => !v)}
-                  >
-                    {sidebarOpen
-                      ? "Hide playlist sidebar"
-                      : `Show playlists (${state.playlists.length})`}
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-3 text-xs">
-                <span className="font-bold">{state.user.name}</span>
-                <span className="text-gray-600 hidden sm:inline">
-                  {state.user.email}
-                </span>
-                <button
-                  onClick={() => setConfirmDisconnect(true)}
-                  className="underline"
-                >
-                  Disconnect &amp; delete
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-start justify-between gap-5 mb-8">
-              <div>
-                <h1 className="font-display font-bold text-4xl sm:text-5xl uppercase tracking-tight">
-                  Your library
-                </h1>
-                <p className="mt-3 text-gray-600 max-w-2xl">
-                  Bring your playlists into one place. Import every entry, keep
-                  its order, and visually review your saved library.
-                </p>
-              </div>
-              {state?.user && (
-                <div className="text-sm sm:text-right">
-                  <p className="font-bold">{state.user.name}</p>
-                  <p className="text-gray-600 break-all">{state.user.email}</p>
-                  <button
-                    onClick={() => setConfirmDisconnect(true)}
-                    className="underline mt-2"
-                  >
-                    Disconnect and delete saved data
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-          {error && (
-            <div
-              role="alert"
-              className="border-2 border-red-700 bg-red-50 p-4 mb-5 text-red-900"
-            >
-              {error}{" "}
-              {state?.user && (
-                <button
-                  className="underline font-bold ml-2"
-                  onClick={connect}
-                  disabled={busy}
-                >
-                  Reconnect Google
-                </button>
-              )}
-            </div>
-          )}
-          {notice && (
-            <p
-              role="status"
-              className="bg-lime-100 border-2 border-black p-4 mb-5"
-            >
-              {notice}
-            </p>
-          )}
-          {confirmDisconnect && (
-            <section
-              aria-label="Confirm disconnection"
-              className="border-2 border-black p-5 mb-6 bg-gray-50"
-            >
-              <h2 className="font-bold text-lg">
-                Delete this app’s saved library?
-              </h2>
-              <p className="my-3">
-                This removes imported data and the account connection. Your
-                playlists on YouTube stay as they are.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <button
-                  className={button}
-                  disabled={busy}
-                  onClick={() =>
-                    perform(async () => {
-                      const result = await action<{ revoked: boolean }>({
-                        action: "disconnect",
-                      });
-                      setConfirmDisconnect(false);
-                      setSelected("");
-                      setCursor(null);
-                      await refresh();
-                      setNotice(
-                        result.revoked
-                          ? "Saved library deleted and Google access revoked."
-                          : "Saved library deleted. Google could not confirm revocation; remove the connection in your Google account permissions.",
-                      );
-                    })
-                  }
-                >
-                  Disconnect and delete
-                </button>
-                <button
-                  className={button}
-                  onClick={() => setConfirmDisconnect(false)}
-                >
-                  Keep connection
-                </button>
-                <a
-                  className="underline self-center text-sm"
-                  href="https://myaccount.google.com/permissions"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Google account permissions
-                </a>
-              </div>
-            </section>
-          )}
-          {!state ? (
-            <p role="status">Loading library…</p>
-          ) : !state.configured ? (
-            <section className="border-t-2 border-black py-10">
-              <h2 className="font-display text-2xl font-bold">
-                Account connection is being set up
-              </h2>
-              <p className="mt-3 text-gray-600">
-                Your library will be available when the database and Google
-                connection are ready.
-              </p>
-              <a
-                href="/search"
-                className="inline-block mt-6 underline font-bold"
-              >
-                Use public playlist search
-              </a>
-            </section>
-          ) : !state.user ? (
-            <section className="border-t-2 border-black py-10 max-w-2xl">
-              <h2 className="font-display text-2xl font-bold">
-                Connect your YouTube library
-              </h2>
-              <p className="mt-3 text-gray-600">
-                Choose the Google account that owns your playlists. This
-                connection can read your playlists; it cannot edit or delete
-                them.
-              </p>
+        </div>
+      </header>
+
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-5 sm:py-6">
+        {selected && state?.user ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-[#22262E]">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-display font-bold text-lg tracking-[-0.02em] text-[#F5F7FA] mr-2">
+                Your library
+              </h1>
               <button
-                className={`${button} mt-6 bg-lime-400 shadow-neo-sm`}
+                type="button"
+                className={`${buttonBase} text-xs px-3 py-1.5`}
+                disabled={busy}
+                onClick={() => discover()}
+              >
+                {busy ? "Working…" : "Find my playlists"}
+              </button>
+              {cursor && (
+                <button
+                  type="button"
+                  className={`${buttonBase} text-xs px-3 py-1.5`}
+                  disabled={busy}
+                  onClick={() => discover(true)}
+                >
+                  Load more playlists
+                </button>
+              )}
+              {state.playlists.length > 0 && (
+                <button
+                  type="button"
+                  className={`${buttonBase} text-xs px-3 py-1.5`}
+                  aria-expanded={sidebarOpen}
+                  onClick={() => setSidebarOpen((v) => !v)}
+                >
+                  {sidebarOpen
+                    ? "Hide playlist sidebar"
+                    : `Show playlists (${state.playlists.length})`}
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <span className="font-semibold text-[#F5F7FA]">
+                {state.user.name}
+              </span>
+              <span className="text-[#9AA3B2] hidden sm:inline">
+                {state.user.email}
+              </span>
+              <button
+                type="button"
+                onClick={() => setConfirmDisconnect(true)}
+                className="text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 transition-colors duration-150 min-h-[44px] sm:min-h-0 inline-flex items-center"
+              >
+                Disconnect &amp; delete
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-start justify-between gap-5 mb-7 pb-6 border-b border-[#22262E]">
+            <div>
+              <h1 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em] text-[#F5F7FA]">
+                Your library
+              </h1>
+              <p className="mt-2 text-sm sm:text-base text-[#9AA3B2] max-w-2xl leading-relaxed">
+                Bring your playlists into one place. Import every entry, keep
+                its order, and visually review your saved library.
+              </p>
+            </div>
+            {state?.user && (
+              <div className="text-sm sm:text-right">
+                <p className="font-semibold text-[#F5F7FA]">
+                  {state.user.name}
+                </p>
+                <p className="text-[#9AA3B2] break-all text-xs mt-0.5">
+                  {state.user.email}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDisconnect(true)}
+                  className="text-xs text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 mt-2 min-h-[44px] sm:min-h-0 inline-flex items-center transition-colors duration-150"
+                >
+                  Disconnect and delete saved data
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {error && (
+          <div
+            role="alert"
+            className="rounded-xl border border-[#F43F5E]/45 bg-[#2E131A] p-4 mb-5 text-sm text-[#FDA4AF] flex flex-wrap items-center justify-between gap-3"
+          >
+            <span>{error}</span>
+            {state?.user && (
+              <button
+                type="button"
+                className="underline underline-offset-4 font-semibold text-[#F5F7FA] hover:text-white"
                 onClick={connect}
                 disabled={busy}
               >
-                {busy ? "Connecting…" : "Connect with Google"}
+                Reconnect Google
               </button>
-            </section>
-          ) : (
-            <>
-              {!selected && (
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-                  <div className="flex flex-wrap gap-2">
+            )}
+          </div>
+        )}
+
+        {notice && (
+          <p
+            role="status"
+            className="rounded-xl border border-[#22C55E]/40 bg-[#0F291E] p-4 mb-5 text-sm text-[#4ADE80]"
+          >
+            {notice}
+          </p>
+        )}
+
+        {confirmDisconnect && (
+          <section
+            aria-label="Confirm disconnection"
+            className="rounded-xl border border-[#F43F5E]/45 bg-[#191B1F] p-5 mb-6 space-y-3"
+          >
+            <h2 className="font-display font-bold text-lg text-[#F5F7FA]">
+              Delete this app’s saved library?
+            </h2>
+            <p className="text-sm text-[#9AA3B2]">
+              This removes imported data and the account connection. Your
+              playlists on YouTube stay as they are.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#F43F5E]/60 bg-[#2E131A] hover:bg-[#3F1923] px-4 py-2 text-sm font-semibold text-[#FDA4AF] transition-colors duration-150 disabled:opacity-40"
+                disabled={busy}
+                onClick={() =>
+                  perform(async () => {
+                    const result = await action<{ revoked: boolean }>({
+                      action: "disconnect",
+                    });
+                    setConfirmDisconnect(false);
+                    setSelected("");
+                    setCursor(null);
+                    await refresh();
+                    setNotice(
+                      result.revoked
+                        ? "Saved library deleted and Google access revoked."
+                        : "Saved library deleted. Google could not confirm revocation; remove the connection in your Google account permissions.",
+                    );
+                  })
+                }
+              >
+                Disconnect and delete
+              </button>
+              <button
+                type="button"
+                className={buttonBase}
+                onClick={() => setConfirmDisconnect(false)}
+              >
+                Keep connection
+              </button>
+              <a
+                className="text-sm text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 transition-colors duration-150"
+                href="https://myaccount.google.com/permissions"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Google account permissions
+              </a>
+            </div>
+          </section>
+        )}
+
+        {!state ? (
+          <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-8 text-center">
+            <p role="status" className="text-sm text-[#9AA3B2]">
+              Loading library…
+            </p>
+          </div>
+        ) : !state.configured ? (
+          <section className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-6 sm:p-8 max-w-2xl">
+            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#F5F7FA]">
+              Account connection is being set up
+            </h2>
+            <p className="mt-3 text-sm text-[#9AA3B2] leading-relaxed">
+              Your library will be available when the database and Google
+              connection are ready.
+            </p>
+            <a
+              href="/search"
+              className={`${buttonPrimary} mt-6 inline-flex`}
+            >
+              Use public playlist search
+            </a>
+          </section>
+        ) : !state.user ? (
+          <section className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-6 sm:p-8 max-w-2xl">
+            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#F5F7FA]">
+              Connect your YouTube library
+            </h2>
+            <p className="mt-3 text-sm text-[#9AA3B2] leading-relaxed">
+              Choose the Google account that owns your playlists. This
+              connection can read your playlists; it cannot edit or delete them.
+            </p>
+            <button
+              type="button"
+              className={`${buttonPrimary} mt-6`}
+              onClick={connect}
+              disabled={busy}
+            >
+              {busy ? "Connecting…" : "Connect with Google"}
+            </button>
+          </section>
+        ) : (
+          <>
+            {!selected && (
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className={buttonPrimary}
+                    disabled={busy}
+                    onClick={() => discover()}
+                  >
+                    {busy ? "Working…" : "Find my playlists"}
+                  </button>
+                  {cursor && (
                     <button
-                      className={button}
+                      type="button"
+                      className={buttonBase}
                       disabled={busy}
-                      onClick={() => discover()}
+                      onClick={() => discover(true)}
                     >
-                      {busy ? "Working…" : "Find my playlists"}
+                      Load more playlists
                     </button>
-                    {cursor && (
-                      <button
-                        className={button}
-                        disabled={busy}
-                        onClick={() => discover(true)}
-                      >
-                        Load more playlists
-                      </button>
-                    )}
-                  </div>
+                  )}
                 </div>
-              )}
-              {!state.playlists.length ? (
-                <div className="border-t-2 border-black py-10">
-                  <h2 className="font-bold text-xl">
-                    Start with a playlist you own
-                  </h2>
-                  <p className="mt-2 text-gray-600">
-                    Find your playlists, then choose one to import. Private
-                    playlists are included when your account has access.
-                  </p>
-                </div>
-              ) : (
-                <div
-                  className={
-                    sidebarOpen
-                      ? "grid lg:grid-cols-[260px_minmax(0,1fr)] gap-7"
-                      : "block"
-                  }
-                >
-                  {sidebarOpen && (
-                    <aside
-                      aria-label="Playlists"
-                      className="border-2 border-black max-h-[32vh] lg:max-h-[75vh] overflow-y-auto"
-                    >
-                      <h2 className="font-bold p-4 border-b-2 border-black">
-                        {state.playlists.length} playlists listed
-                      </h2>
-                      <ul>
-                        {state.playlists.map((item) => (
+              </div>
+            )}
+
+            {!state.playlists.length ? (
+              <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-6 sm:p-8 max-w-2xl">
+                <h2 className="font-display font-bold text-xl text-[#F5F7FA]">
+                  Start with a playlist you own
+                </h2>
+                <p className="mt-2 text-sm text-[#9AA3B2] leading-relaxed">
+                  Find your playlists, then choose one to import. Private
+                  playlists are included when your account has access.
+                </p>
+              </div>
+            ) : (
+              <div
+                className={
+                  sidebarOpen
+                    ? "grid lg:grid-cols-[264px_minmax(0,1fr)] gap-6 items-start"
+                    : "block"
+                }
+              >
+                {sidebarOpen && (
+                  <aside
+                    aria-label="Playlists"
+                    className="rounded-xl border border-[#2A2E37] bg-[#16181D] overflow-hidden max-h-[34vh] lg:max-h-[calc(100vh-11rem)] lg:sticky lg:top-6 flex flex-col"
+                  >
+                    <h2 className="font-mono text-xs font-medium uppercase tracking-wider text-[#9AA3B2] px-4 py-3 border-b border-[#22262E] shrink-0">
+                      {state.playlists.length} playlists listed
+                    </h2>
+                    <ul className="overflow-y-auto divide-y divide-[#22262E]">
+                      {state.playlists.map((item) => {
+                        const isActive = selected === item.youtube_id;
+                        return (
                           <li key={item.youtube_id}>
                             <button
+                              type="button"
                               onClick={() => {
                                 setSelected(item.youtube_id);
                                 window.history.replaceState(
@@ -474,175 +520,209 @@ export default function Library() {
                                 );
                                 setError("");
                               }}
-                              aria-pressed={selected === item.youtube_id}
-                              className={`text-left w-full p-4 border-b border-gray-200 hover:bg-lime-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset ${selected === item.youtube_id ? "bg-lime-100 border-l-4 border-l-black" : ""}`}
+                              aria-pressed={isActive}
+                              className={`text-left w-full px-4 py-3.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#FF4F1F] ${
+                                isActive
+                                  ? "bg-[#1D2027]"
+                                  : "hover:bg-[#191B1F]"
+                              }`}
                             >
-                              <span className="font-bold block break-words">
-                                {item.title}
-                              </span>
-                              <span className="text-xs text-gray-600 mt-1.5 block">
-                                {item.metadata_expired
-                                  ? "Metadata expired · click Find my playlists"
-                                  : `${item.source_item_count} on YouTube · ${item.privacy}`}
-                              </span>
-                              <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs">
-                                <span>
-                                  {item.active_import_id
-                                    ? `${item.saved_count} saved`
-                                    : "Not imported"}
-                                </span>
-                                {(item.saved_decision_count || 0) > 0 && (
-                                  <span className="px-1.5 py-0.5 bg-lime-200 border border-black font-bold text-[11px]">
-                                    {item.saved_decision_count} reviewed
+                              <span className="flex items-start gap-2.5">
+                                <span
+                                  className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
+                                    isActive ? "bg-[#FF4F1F]" : "bg-[#3A404D]"
+                                  }`}
+                                  aria-hidden="true"
+                                />
+                                <span className="min-w-0 flex-1">
+                                  <span
+                                    className={`font-semibold text-sm block break-words leading-snug ${
+                                      isActive
+                                        ? "text-[#F5F7FA]"
+                                        : "text-[#D4DAE4]"
+                                    }`}
+                                  >
+                                    {item.title}
                                   </span>
-                                )}
-                              </div>
+                                  <span className="text-xs text-[#9AA3B2] mt-1 block">
+                                    {item.metadata_expired
+                                      ? "Metadata expired · click Find my playlists"
+                                      : `${item.source_item_count} on YouTube · ${item.privacy}`}
+                                  </span>
+                                  <span className="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs">
+                                    <span className="font-mono text-[11px] text-[#9AA3B2]">
+                                      {item.active_import_id
+                                        ? `${item.saved_count} saved`
+                                        : "Not imported"}
+                                    </span>
+                                    {(item.saved_decision_count || 0) > 0 && (
+                                      <span className="px-1.5 py-0.5 rounded-md bg-[#0F291E] text-[#4ADE80] border border-[#22C55E]/35 font-mono text-[11px] font-medium">
+                                        {item.saved_decision_count} reviewed
+                                      </span>
+                                    )}
+                                  </span>
+                                </span>
+                              </span>
                             </button>
                           </li>
-                        ))}
-                      </ul>
-                    </aside>
-                  )}
-                  {!playlist ? (
-                    <p className="py-10 text-gray-600">
+                        );
+                      })}
+                    </ul>
+                  </aside>
+                )}
+
+                {!playlist ? (
+                  <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-8 text-center">
+                    <p className="text-sm text-[#9AA3B2]">
                       Choose a playlist to view its saved entries.
                     </p>
-                  ) : (
-                    <section
-                      aria-labelledby="playlist-title"
-                      className="min-w-0"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 min-w-0">
-                          <h2
-                            id="playlist-title"
-                            className="font-display font-bold text-xl sm:text-2xl break-words"
-                          >
-                            {playlist.title}
-                          </h2>
-                          <span className="text-xs text-gray-600">
-                            {playlist.synced_at
-                              ? `Verified · ${date(playlist.synced_at)}`
-                              : "No saved snapshot yet"}
-                          </span>
-                        </div>
-                        {(!job ||
-                          ["complete", "cancelled"].includes(job.state)) && (
-                          <button
-                            className={`${button} bg-lime-400 py-1.5 text-xs`}
-                            disabled={busy}
-                            onClick={() => manage("import")}
-                          >
-                            {playlist.active_import_id
-                              ? "Refresh import"
-                              : "Import complete playlist"}
-                          </button>
-                        )}
+                  </div>
+                ) : (
+                  <section
+                    aria-labelledby="playlist-title"
+                    className="min-w-0"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 min-w-0">
+                        <h2
+                          id="playlist-title"
+                          className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em] text-[#F5F7FA] break-words"
+                        >
+                          {playlist.title}
+                        </h2>
+                        <span className="font-mono text-xs text-[#9AA3B2]">
+                          {playlist.synced_at
+                            ? `Verified · ${date(playlist.synced_at)}`
+                            : "No saved snapshot yet"}
+                        </span>
                       </div>
-                      {job &&
-                        ["queued", "running", "paused"].includes(job.state) && (
-                          <div
-                            className="border-2 border-black bg-gray-50 p-4 mb-5"
-                            role="status"
-                          >
-                            <p className="font-bold">
+                      {(!job ||
+                        ["complete", "cancelled"].includes(job.state)) && (
+                        <button
+                          type="button"
+                          className={
+                            playlist.active_import_id
+                              ? `${buttonBase} text-xs px-3 py-1.5`
+                              : `${buttonPrimary} text-xs px-3.5 py-1.5`
+                          }
+                          disabled={busy}
+                          onClick={() => manage("import")}
+                        >
+                          {playlist.active_import_id
+                            ? "Refresh import"
+                            : "Import complete playlist"}
+                        </button>
+                      )}
+                    </div>
+
+                    {job &&
+                      ["queued", "running", "paused"].includes(job.state) && (
+                        <div
+                          className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-4 mb-5 space-y-2.5"
+                          role="status"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="font-semibold text-sm text-[#F5F7FA]">
                               {job.state === "paused"
                                 ? "Import paused"
                                 : job.phase === "verify"
                                   ? "Verifying membership and order"
                                   : "Importing playlist"}
                             </p>
-                            <p className="text-sm mt-1">
+                            <p className="font-mono text-xs text-[#9AA3B2] tabular-nums">
                               {job.phase === "verify"
                                 ? job.verified_count
                                 : job.imported_count}{" "}
                               of {job.expected_count} entries{" "}
                               {job.phase === "verify" ? "verified" : "imported"}
                             </p>
-                            <progress
-                              className="w-full mt-3 accent-lime-600"
-                              max={Math.max(job.expected_count, 1)}
-                              value={
-                                job.phase === "verify"
-                                  ? job.verified_count
-                                  : job.imported_count
-                              }
-                              aria-label="Import progress"
-                            />
-                            {job.error_message && (
-                              <p className="text-sm mt-2">
-                                {job.error_message}
-                              </p>
-                            )}
-                            <div className="flex gap-2 mt-3">
-                              {job.state === "paused" && (
-                                <button
-                                  className={button}
-                                  disabled={busy}
-                                  onClick={() =>
-                                    manage(
-                                      job.error_code === "source_changed"
-                                        ? "restart"
-                                        : "resume",
-                                    )
-                                  }
-                                >
-                                  {job.error_code === "source_changed"
-                                    ? "Restart import"
-                                    : "Resume"}
-                                </button>
-                              )}
-                              <button
-                                className={button}
-                                disabled={busy}
-                                onClick={() => manage("cancel")}
-                              >
-                                Cancel import
-                              </button>
-                            </div>
-                            <p className="text-xs text-gray-600 mt-3">
-                              Progress is saved. A refreshed snapshot appears
-                              after verification completes.
-                            </p>
                           </div>
-                        )}
-                      {snapshot ? (
-                        <ReviewWorkspace
-                          key={`${selected}:${snapshot}`}
-                          playlist={selected}
-                          playlistTitle={playlist.title}
-                          snapshot={snapshot}
-                          hasWriteScope={!!state.hasWriteScope}
-                          onLibraryRefresh={async () => {
-                            await refresh();
-                          }}
-                        />
-                      ) : (
-                        <div className="border-t-2 border-black pt-6 text-gray-600 space-y-2">
-                          <p>
-                            {playlist.metadata_expired
-                              ? "Cached YouTube metadata expired after 30 days, while your saved decisions and criteria were preserved. Refresh playlists or re-import to restore entries."
-                              : "Import this playlist to save every entry and visually review the complete snapshot."}
-                          </p>
-                          {(playlist.saved_decision_count || 0) > 0 && (
-                            <p className="text-xs font-bold text-black">
-                              {playlist.saved_decision_count} saved{" "}
-                              {playlist.saved_decision_count === 1
-                                ? "decision"
-                                : "decisions"}{" "}
-                              will reattach automatically when you re-import.
+                          <progress
+                            className="w-full h-2"
+                            max={Math.max(job.expected_count, 1)}
+                            value={
+                              job.phase === "verify"
+                                ? job.verified_count
+                                : job.imported_count
+                            }
+                            aria-label="Import progress"
+                          />
+                          {job.error_message && (
+                            <p className="text-sm text-[#FBBF24]">
+                              {job.error_message}
                             </p>
                           )}
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {job.state === "paused" && (
+                              <button
+                                type="button"
+                                className={buttonPrimary}
+                                disabled={busy}
+                                onClick={() =>
+                                  manage(
+                                    job.error_code === "source_changed"
+                                      ? "restart"
+                                      : "resume",
+                                  )
+                                }
+                              >
+                                {job.error_code === "source_changed"
+                                  ? "Restart import"
+                                  : "Resume"}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className={buttonBase}
+                              disabled={busy}
+                              onClick={() => manage("cancel")}
+                            >
+                              Cancel import
+                            </button>
+                          </div>
+                          <p className="text-xs text-[#9AA3B2]">
+                            Progress is saved. A refreshed snapshot appears
+                            after verification completes.
+                          </p>
                         </div>
                       )}
-                    </section>
-                  )}
-                </div>
-              )}
-            </>
-          )}
-        </main>
-      </div>
+
+                    {snapshot ? (
+                      <ReviewWorkspace
+                        key={`${selected}:${snapshot}`}
+                        playlist={selected}
+                        playlistTitle={playlist.title}
+                        snapshot={snapshot}
+                        hasWriteScope={!!state.hasWriteScope}
+                        onLibraryRefresh={async () => {
+                          await refresh();
+                        }}
+                      />
+                    ) : (
+                      <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-6 text-sm text-[#9AA3B2] space-y-2.5">
+                        <p className="leading-relaxed">
+                          {playlist.metadata_expired
+                            ? "Cached YouTube metadata expired after 30 days, while your saved decisions and criteria were preserved. Refresh playlists or re-import to restore entries."
+                            : "Import this playlist to save every entry and visually review the complete snapshot."}
+                        </p>
+                        {(playlist.saved_decision_count || 0) > 0 && (
+                          <p className="text-xs font-semibold text-[#F5F7FA]">
+                            {playlist.saved_decision_count} saved{" "}
+                            {playlist.saved_decision_count === 1
+                              ? "decision"
+                              : "decisions"}{" "}
+                            will reattach automatically when you re-import.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </main>
     </div>
   );
 }

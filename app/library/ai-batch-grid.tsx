@@ -5,6 +5,7 @@ import { aiFlags, type AiReviewState } from "@/lib/ai-review";
 import { decisionLabels } from "@/lib/library-review";
 import {
   buttonBase,
+  buttonPrimary,
   controlBase,
   decisionStyles,
   formatDuration,
@@ -113,7 +114,9 @@ export default function AiBatchGrid({
     try {
       await work();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not update suggestions.");
+      setError(
+        e instanceof Error ? e.message : "Could not update suggestions.",
+      );
       await load().catch(() => {});
     } finally {
       setBusy(false);
@@ -168,9 +171,10 @@ export default function AiBatchGrid({
 
   if (!run && !loading) {
     return (
-      <div className="border-2 border-black bg-white p-6 text-center text-sm text-gray-600">
+      <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-8 text-center text-sm text-[#9AA3B2]">
         No AI review run exists for this snapshot yet. Open{" "}
-        <strong>Criteria &amp; AI setup</strong> above to start one.
+        <strong className="text-[#F5F7FA]">Criteria &amp; AI setup</strong>{" "}
+        above to start one.
       </div>
     );
   }
@@ -180,7 +184,11 @@ export default function AiBatchGrid({
       {/* Queue pills + page size toggle */}
       {run && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="AI batch queues">
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label="AI batch queues"
+          >
             {[
               { key: "keep", label: "Likely keeps", count: run.queues.keep },
               {
@@ -199,34 +207,43 @@ export default function AiBatchGrid({
                 count: run.approved + run.dismissed,
               },
               { key: "skipped", label: "Skipped", count: run.skipped },
-            ].map((q) => (
-              <button
-                key={q.key}
-                type="button"
-                aria-pressed={filter === q.key}
-                disabled={busy}
-                onClick={() => {
-                  setFilter(q.key);
-                  setPage(1);
-                }}
-                className={`border-2 border-black px-3 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-2 ${
-                  filter === q.key
-                    ? "bg-black text-white shadow-neo-sm"
-                    : "bg-white hover:bg-lime-100"
-                }`}
-              >
-                <span>{q.label}</span>
-                <span
-                  className={`px-1.5 py-0.5 text-xs tabular-nums ${
-                    filter === q.key
-                      ? "bg-lime-400 text-black"
-                      : "bg-gray-100 text-gray-800"
+            ].map((q) => {
+              const active = filter === q.key;
+              return (
+                <button
+                  key={q.key}
+                  type="button"
+                  aria-pressed={active}
+                  disabled={busy}
+                  onClick={() => {
+                    setFilter(q.key);
+                    setPage(1);
+                  }}
+                  className={`min-h-[44px] sm:min-h-[34px] rounded-lg border px-3 py-1.5 text-xs sm:text-sm font-medium flex items-center gap-2 transition-colors duration-150 ${
+                    active
+                      ? "border-[#3A404D] bg-[#232730] text-[#F5F7FA]"
+                      : "border-[#22262E] bg-[#16181D] text-[#9AA3B2] hover:text-[#F5F7FA] hover:border-[#2A2E37]"
                   }`}
                 >
-                  {q.count}
-                </span>
-              </button>
-            ))}
+                  {active && (
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-[#FF4F1F] shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{q.label}</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded font-mono text-xs tabular-nums ${
+                      active
+                        ? "bg-[#111214] text-[#F5F7FA]"
+                        : "bg-[#191B1F] text-[#9AA3B2]"
+                    }`}
+                  >
+                    {q.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex items-center gap-2 text-xs">
@@ -235,7 +252,7 @@ export default function AiBatchGrid({
             </label>
             <select
               id="ai-grid-filter-more"
-              className={`${controlBase} py-1.5 text-xs w-auto`}
+              className={`${controlBase} py-1.5 text-xs w-auto min-h-[44px] sm:min-h-[34px]`}
               value={filter}
               disabled={busy}
               onChange={(e) => {
@@ -272,18 +289,19 @@ export default function AiBatchGrid({
       {differentCriteria && (
         <div
           role="status"
-          className="border-2 border-amber-600 bg-amber-50 p-3 text-sm"
+          className="rounded-xl border border-[#F59E0B]/45 bg-[#2B200E] p-3.5 text-sm text-[#FBBF24]"
         >
           <strong>Criteria changed since this run.</strong> Batch approval is
-          paused; open <strong>Criteria &amp; AI setup</strong> to start a fresh
-          review, or override individual items manually.
+          paused; open{" "}
+          <strong className="text-[#F5F7FA]">Criteria &amp; AI setup</strong> to
+          start a fresh review, or override individual items manually.
         </div>
       )}
 
       {error && (
         <div
           role="alert"
-          className="border-2 border-red-700 bg-red-50 p-3 text-sm text-red-900"
+          className="rounded-xl border border-[#F43F5E]/45 bg-[#2E131A] p-3.5 text-sm text-[#FDA4AF]"
         >
           {error}
         </div>
@@ -291,17 +309,17 @@ export default function AiBatchGrid({
       {notice && (
         <p
           role="status"
-          className="border-2 border-lime-700 bg-lime-50 p-3 text-sm"
+          className="rounded-xl border border-[#22C55E]/40 bg-[#0F291E] p-3.5 text-sm text-[#4ADE80]"
         >
           {notice}
         </p>
       )}
 
       {/* Sticky batch action bar with inline confirmation */}
-      <div className="sticky top-0 z-10 border-2 border-black bg-gray-50 p-3 space-y-3">
+      <div className="sticky top-0 z-20 rounded-xl border border-[#2A2E37] bg-[#16181D]/95 backdrop-blur-sm p-3 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex items-center gap-2 font-bold cursor-pointer">
+            <label className="inline-flex items-center gap-2 font-medium text-[#F5F7FA] cursor-pointer text-xs sm:text-sm">
               <input
                 type="checkbox"
                 aria-label="Select this suggestion page"
@@ -321,12 +339,12 @@ export default function AiBatchGrid({
                   setSelectionRevision(state?.revision ?? null);
                   setConfirmApprove(false);
                 }}
-                className="h-4 w-4 accent-lime-700"
+                className="h-4 w-4 rounded accent-[#FF4F1F]"
               />
-              Select page ({available.length})
+              <span>Select page ({available.length})</span>
             </label>
             {selectedSuggestions.length > 0 && (
-              <span className="text-xs font-bold px-2 py-0.5 bg-lime-200 border border-black">
+              <span className="font-mono text-xs font-medium px-2 py-0.5 rounded-md bg-[#2B1611] text-[#FF7A56] border border-[#FF4F1F]/40">
                 {selectedSuggestions.length} selected
               </span>
             )}
@@ -335,7 +353,7 @@ export default function AiBatchGrid({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              className={`${buttonBase} bg-lime-300 text-xs py-1.5`}
+              className={`${buttonPrimary} text-xs py-1.5`}
               disabled={
                 busy ||
                 loading ||
@@ -364,14 +382,14 @@ export default function AiBatchGrid({
           <div
             role="alertdialog"
             aria-label="Confirm batch approval"
-            className="border-2 border-violet-800 bg-white p-3.5 flex flex-wrap items-center justify-between gap-3"
+            className="rounded-lg border border-[#FF4F1F]/45 bg-[#191B1F] p-3.5 flex flex-wrap items-center justify-between gap-3"
           >
             <div className="text-sm space-y-0.5">
-              <p className="font-bold">
+              <p className="font-semibold text-[#F5F7FA]">
                 Save {selectedSuggestions.length} AI-suggested{" "}
                 {selectedSuggestions.length === 1 ? "decision" : "decisions"}?
               </p>
-              <p className="text-xs text-gray-700">
+              <p className="text-xs text-[#9AA3B2]">
                 {(["keep", "later", "remove"] as const)
                   .map(
                     (d) =>
@@ -386,7 +404,7 @@ export default function AiBatchGrid({
                 ref={confirmButtonRef}
                 type="button"
                 disabled={busy}
-                className={`${buttonBase} bg-lime-300 text-xs py-1.5`}
+                className={`${buttonPrimary} text-xs py-1.5`}
                 onClick={() => batchAction("approve")}
               >
                 Confirm save
@@ -407,7 +425,7 @@ export default function AiBatchGrid({
       {/* Visual card grid */}
       <div aria-busy={loading}>
         {!loading && suggestions.length === 0 ? (
-          <div className="border-2 border-black bg-white p-8 text-center text-sm text-gray-600">
+          <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-8 text-center text-sm text-[#9AA3B2]">
             {run?.pending
               ? "No suggestions in this view yet — analysis is still running."
               : "This queue is clear. Choose another queue above."}
@@ -423,15 +441,15 @@ export default function AiBatchGrid({
               return (
                 <article
                   key={s.playlist_item_id}
-                  className={`border-2 border-black bg-white flex flex-col overflow-hidden transition-shadow ${
+                  className={`rounded-xl border bg-[#191B1F] flex flex-col overflow-hidden transition-colors duration-150 ${
                     isSelected
-                      ? "ring-2 ring-black shadow-neo-sm bg-lime-50/40"
-                      : "hover:shadow-neo-sm"
+                      ? "border-[#FF4F1F] ring-1 ring-[#FF4F1F]/50"
+                      : "border-[#2A2E37] hover:border-[#3A404D]"
                   }`}
                 >
-                  {/* Color accent bar */}
+                  {/* Color accent hairline */}
                   <div
-                    className={`h-1.5 w-full ${
+                    className={`h-0.5 w-full ${
                       aiPick
                         ? decisionStyles[aiPick].stripe
                         : decisionStyles[s.decision].stripe
@@ -439,7 +457,7 @@ export default function AiBatchGrid({
                   />
 
                   {/* Thumbnail header */}
-                  <div className="relative aspect-video bg-neutral-900 overflow-hidden border-b-2 border-black group">
+                  <div className="relative aspect-video bg-[#0B0C0E] overflow-hidden border-b border-[#22262E] group">
                     {s.thumbnail ? (
                       <img
                         src={s.thumbnail}
@@ -448,7 +466,7 @@ export default function AiBatchGrid({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-xs text-neutral-400 px-4 text-center">
+                      <div className="w-full h-full flex items-center justify-center text-xs text-[#9AA3B2] px-4 text-center bg-[#16181D]">
                         {s.availability !== "available"
                           ? "Metadata unavailable"
                           : "No thumbnail"}
@@ -457,7 +475,7 @@ export default function AiBatchGrid({
 
                     {/* Select checkbox overlay */}
                     {s.status === "ready" && (
-                      <label className="absolute top-2 left-2 flex items-center gap-1.5 bg-white/95 border-2 border-black px-2 py-1 cursor-pointer shadow-sm">
+                      <label className="absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-md bg-[#111214]/90 border border-[#2A2E37] px-2 py-1 cursor-pointer">
                         <input
                           type="checkbox"
                           aria-label={`Select entry ${s.position + 1}: ${s.title}`}
@@ -479,9 +497,9 @@ export default function AiBatchGrid({
                             setSelectionRevision(state?.revision ?? null);
                             setConfirmApprove(false);
                           }}
-                          className="h-4 w-4 accent-lime-700"
+                          className="h-4 w-4 rounded accent-[#FF4F1F]"
                         />
-                        <span className="font-mono text-[11px] font-bold">
+                        <span className="font-mono text-[11px] font-medium text-[#F5F7FA]">
                           #{s.position + 1}
                         </span>
                       </label>
@@ -493,16 +511,16 @@ export default function AiBatchGrid({
                         type="button"
                         onClick={() => onPreview(item)}
                         aria-label={`Preview ${s.title}`}
-                        className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/35 transition-colors"
+                        className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/40 transition-colors duration-150"
                       >
-                        <span className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity bg-lime-400 text-black border-2 border-black px-2.5 py-1 text-xs font-bold shadow-neo-sm">
+                        <span className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity duration-150 rounded-lg bg-[#191B1F]/95 text-[#F5F7FA] border border-[#3A404D] px-3 py-1.5 text-xs font-semibold">
                           ▶ Preview
                         </span>
                       </button>
                     )}
 
                     {duration && (
-                      <span className="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/90 text-white font-mono text-[11px] font-bold">
+                      <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-[#111214]/90 text-[#F5F7FA] font-mono text-[11px] font-medium border border-[#2A2E37]">
                         {duration}
                       </span>
                     )}
@@ -511,13 +529,13 @@ export default function AiBatchGrid({
                   {/* Body */}
                   <div className="p-3.5 flex flex-col gap-2.5 grow">
                     <div>
-                      <h4 className="font-bold text-sm leading-snug line-clamp-2 break-words">
+                      <h4 className="font-semibold text-sm text-[#F5F7FA] leading-snug line-clamp-2 break-words">
                         {s.video_id ? (
                           <a
                             href={youtubeWatchUrl(s.video_id)}
                             target="_blank"
                             rel="noreferrer"
-                            className="hover:underline"
+                            className="hover:text-[#FF7A56] transition-colors duration-150"
                           >
                             {s.title}
                           </a>
@@ -525,7 +543,7 @@ export default function AiBatchGrid({
                           s.title
                         )}
                       </h4>
-                      <p className="text-xs text-gray-600 mt-1 truncate">
+                      <p className="text-xs text-[#9AA3B2] mt-1 truncate">
                         {s.uploader || "Creator unknown"}
                         {year ? ` · ${year}` : ""}
                       </p>
@@ -533,35 +551,39 @@ export default function AiBatchGrid({
 
                     {s.assessment ? (
                       <>
-                        <div className="flex flex-wrap gap-1 text-[11px]">
+                        <div className="flex flex-wrap gap-1.5 text-[11px]">
                           <span
-                            className={`px-1.5 py-0.5 font-bold ${
+                            className={`px-1.5 py-0.5 rounded-md font-medium border ${
                               s.assessment.flag === "relevant"
-                                ? "bg-lime-100 text-lime-950"
-                                : "bg-amber-100 text-amber-950"
+                                ? "bg-[#0F291E] text-[#4ADE80] border-[#22C55E]/40"
+                                : "bg-[#2B200E] text-[#FBBF24] border-[#F59E0B]/45"
                             }`}
                           >
                             {aiFlags[s.assessment.flag]}
                           </span>
-                          <span className="px-1.5 py-0.5 bg-violet-100 text-violet-950 font-bold">
-                            AI: {decisionStyles[s.assessment.suggestedDecision].short}
+                          <span className="px-1.5 py-0.5 rounded-md bg-[#1D2027] text-[#F5F7FA] border border-[#2A2E37] font-medium">
+                            AI:{" "}
+                            {
+                              decisionStyles[s.assessment.suggestedDecision]
+                                .short
+                            }
                           </span>
-                          <span className="px-1.5 py-0.5 bg-gray-100 text-gray-700">
+                          <span className="px-1.5 py-0.5 rounded-md bg-[#16181D] text-[#9AA3B2] font-mono">
                             {s.assessment.confidence}
                           </span>
                         </div>
-                        <p className="text-xs text-gray-700 leading-relaxed line-clamp-3">
+                        <p className="text-xs text-[#D4DAE4] leading-relaxed line-clamp-3">
                           {s.assessment.explanation}
                         </p>
-                        <details className="text-[11px] text-gray-600">
-                          <summary className="cursor-pointer font-bold">
+                        <details className="text-[11px] text-[#9AA3B2]">
+                          <summary className="cursor-pointer font-medium text-[#F5F7FA]">
                             Evidence ({s.assessment.evidence.length})
                           </summary>
                           <div className="mt-1.5 space-y-1">
                             {s.assessment.evidence.map((ev, i) => (
                               <blockquote
                                 key={i}
-                                className="border-l-2 border-gray-300 pl-2 break-words"
+                                className="border-l border-[#3A404D] pl-2.5 break-words text-[#D4DAE4]"
                               >
                                 {ev.field}: “{ev.quote}”
                               </blockquote>
@@ -570,13 +592,13 @@ export default function AiBatchGrid({
                         </details>
                       </>
                     ) : (
-                      <p className="text-xs text-gray-600">
+                      <p className="text-xs text-[#9AA3B2]">
                         {s.skip_reason || "Waiting for analysis…"}
                       </p>
                     )}
 
                     {/* Quick 1-click footer */}
-                    <div className="mt-auto pt-2 border-t border-gray-200 flex items-center justify-between gap-1.5">
+                    <div className="mt-auto pt-2.5 border-t border-[#22262E] flex items-center justify-between gap-1.5">
                       {s.status === "ready" && s.decision !== "keep" ? (
                         <div className="grid grid-cols-3 gap-1.5 w-full">
                           {(["keep", "later", "remove"] as const).map((d) => (
@@ -585,9 +607,9 @@ export default function AiBatchGrid({
                               type="button"
                               disabled={busy}
                               onClick={() => decideOne(s.playlist_item_id, d)}
-                              className={`border border-black px-2 py-1 text-xs font-bold ${
+                              className={`min-h-[44px] sm:min-h-[32px] rounded-md border px-2 py-1 text-xs font-medium transition-colors duration-150 ${
                                 decisionStyles[d].button
-                              } ${aiPick === d ? "ring-1 ring-black" : ""}`}
+                              } ${aiPick === d ? "ring-1 ring-[#F5F7FA]/60" : ""}`}
                             >
                               {decisionStyles[d].short}
                             </button>
@@ -596,11 +618,11 @@ export default function AiBatchGrid({
                       ) : (
                         <div className="flex items-center justify-between w-full text-xs">
                           <span
-                            className={`px-2 py-0.5 font-bold ${decisionStyles[s.decision].badge}`}
+                            className={`px-2 py-0.5 rounded-md font-medium ${decisionStyles[s.decision].badge}`}
                           >
                             {decisionStyles[s.decision].label}
                           </span>
-                          <span className="text-gray-500 capitalize">
+                          <span className="text-[#9AA3B2] capitalize font-mono text-[11px]">
                             {s.status}
                           </span>
                         </div>
@@ -625,7 +647,7 @@ export default function AiBatchGrid({
           >
             Previous
           </button>
-          <span className="text-xs font-bold tabular-nums">
+          <span className="font-mono text-xs text-[#9AA3B2] tabular-nums">
             {state.total} items · Page {page} of{" "}
             {Math.max(1, Math.ceil(state.total / pageSize))}
           </span>
