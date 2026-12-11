@@ -364,7 +364,7 @@ export default function Search() {
             <button
               type="submit"
               disabled={isLoading}
-              className="min-h-[48px] shrink-0 rounded-lg bg-[#FF4F1F] px-6 py-3 font-display text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-[#E64519] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111214]"
+              className="min-h-[48px] shrink-0 rounded-lg bg-[#FF4F1F] px-6 py-3 font-display text-sm font-semibold uppercase tracking-wide text-[#111214] transition-colors hover:bg-[#E64519] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111214]"
             >
               {isLoading && !batchProgress ? 'LOADING...' : 'SEARCH NOW'}
             </button>
@@ -405,7 +405,7 @@ export default function Search() {
               </div>
               <a
                 href="/#waitlist"
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-[#FF4F1F] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F]"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-[#FF4F1F] px-4 py-2.5 text-sm font-semibold text-[#111214] transition-colors hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F]"
               >
                 Join Early Access →
               </a>
@@ -428,7 +428,7 @@ export default function Search() {
               <button
                 type="button"
                 onClick={handleCancelLoading}
-                className="min-h-[36px] rounded-md border border-[#F43F5E]/50 bg-[#F43F5E]/15 px-3 py-1 text-xs font-medium text-[#F43F5E] transition-colors hover:bg-[#F43F5E]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                className="min-h-[44px] rounded-md border border-[#F43F5E]/50 bg-[#F43F5E]/15 px-3 py-1.5 text-xs font-medium text-[#F43F5E] transition-colors hover:bg-[#F43F5E]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
               >
                 Cancel loading
               </button>
@@ -540,7 +540,7 @@ export default function Search() {
                   </div>
                   <a
                     href="/#waitlist"
-                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-[#FF4F1F] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F]"
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-[#FF4F1F] px-4 py-2.5 text-sm font-semibold text-[#111214] transition-colors hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F]"
                   >
                     Join Early Access →
                   </a>
@@ -621,9 +621,9 @@ export default function Search() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setStatusFilter(option.id)}
-                        className={`min-h-[40px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
+                        className={`min-h-[44px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
                           active
-                            ? 'border-[#FF4F1F] bg-[#FF4F1F] text-white'
+                            ? 'border-[#FF4F1F] bg-[#FF4F1F] font-semibold text-[#111214]'
                             : 'border-[#2A2E37] bg-[#111214] text-[#9AA3B2] hover:border-[#9AA3B2] hover:text-[#F5F7FA]'
                         }`}
                       >
@@ -651,7 +651,7 @@ export default function Search() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setSortBy(option.id)}
-                        className={`min-h-[40px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
+                        className={`min-h-[44px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
                           active
                             ? 'border-[#FF4F1F]/70 bg-[#22262E] text-[#F5F7FA]'
                             : 'border-[#2A2E37] bg-[#111214] text-[#9AA3B2] hover:border-[#9AA3B2] hover:text-[#F5F7FA]'
@@ -741,7 +741,7 @@ export default function Search() {
                         <div className="pointer-events-none absolute inset-0 bg-[#111214]/0 transition-colors group-hover:bg-[#111214]/45" />
 
                         <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
-                          <span className="rounded-lg bg-[#FF4F1F] px-3.5 py-1.5 font-display text-xs font-semibold uppercase tracking-wide text-white">
+                          <span className="rounded-lg bg-[#FF4F1F] px-3.5 py-1.5 font-display text-xs font-semibold uppercase tracking-wide text-[#111214]">
                             Open Inspector
                           </span>
                         </div>
@@ -799,7 +799,7 @@ export default function Search() {
                           <button
                             type="button"
                             onClick={() => setSelectedVideo(video)}
-                            className="min-h-[36px] shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-[#FF4F1F] transition-colors hover:bg-[#22262E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                            className="min-h-[44px] shrink-0 rounded-md px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#FF4F1F] transition-colors hover:bg-[#22262E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
                           >
                             Transcript →
                           </button>
@@ -855,7 +855,7 @@ export default function Search() {
                   type="button"
                   onClick={handleLoadUpTo250}
                   disabled={isLoading}
-                  className="min-h-[44px] w-full rounded-lg border border-[#FF4F1F]/50 bg-[#FF4F1F]/15 px-6 py-2.5 font-display text-sm font-semibold uppercase tracking-wide text-[#FF4F1F] transition-colors hover:bg-[#FF4F1F] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:w-auto"
+                  className="min-h-[44px] w-full rounded-lg border border-[#FF4F1F]/50 bg-[#FF4F1F]/15 px-6 py-2.5 font-display text-sm font-semibold uppercase tracking-wide text-[#FF4F1F] transition-colors hover:bg-[#FF4F1F] hover:text-[#111214] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:w-auto"
                 >
                   Load up to {MAX_BOUNDED_ITEMS}
                 </button>
@@ -878,7 +878,7 @@ export default function Search() {
                   </span>
                   <a
                     href="/#waitlist"
-                    className="inline-flex min-h-[44px] items-center rounded-lg bg-[#FF4F1F] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                    className="inline-flex min-h-[44px] items-center rounded-lg bg-[#FF4F1F] px-4 py-2.5 text-sm font-semibold text-[#111214] transition-colors hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
                   >
                     Import full playlist →
                   </a>

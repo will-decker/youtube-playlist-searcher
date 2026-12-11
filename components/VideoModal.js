@@ -248,7 +248,7 @@ export default function VideoModal({ video, onClose }) {
               type="button"
               onClick={onClose}
               aria-label="Close video modal"
-              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#2A2E37] bg-[#22262E] text-[#F5F7FA] transition-colors hover:border-[#FF4F1F] hover:bg-[#FF4F1F] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F]"
+              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#2A2E37] bg-[#22262E] text-[#F5F7FA] transition-colors hover:border-[#FF4F1F] hover:bg-[#FF4F1F] hover:text-[#111214] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F]"
             >
               <svg
                 className="h-5 w-5"
@@ -440,7 +440,7 @@ export default function VideoModal({ video, onClose }) {
                         <span
                           className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-xs tabular-nums transition-colors ${
                             isActive
-                              ? 'bg-[#FF4F1F] text-white'
+                              ? 'bg-[#FF4F1F] font-semibold text-[#111214]'
                               : 'bg-[#111214] text-[#9AA3B2] group-hover:text-[#FF4F1F]'
                           }`}
                         >
