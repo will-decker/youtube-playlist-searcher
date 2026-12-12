@@ -361,11 +361,20 @@ export function sanitizeHtml(dirty: string): string {
       }
 
       if (tag === "a" && cleanMap.get("target") === "_blank") {
-        const existingRel = (cleanMap.get("rel") || "")
-          .split(/\s+/)
-          .filter(Boolean);
-        const relSet = new Set([...existingRel, "noopener", "noreferrer"]);
-        cleanMap.set("rel", Array.from(relSet).join(" "));
+        const href = cleanMap.get("href") || "";
+        const isInternal =
+          href.startsWith("/") ||
+          /^https?:\/\/(www\.)?vidlistpro\.com(\/|$)/i.test(href);
+        if (isInternal) {
+          cleanMap.delete("target");
+          cleanMap.delete("rel");
+        } else {
+          const existingRel = (cleanMap.get("rel") || "")
+            .split(/\s+/)
+            .filter(Boolean);
+          const relSet = new Set([...existingRel, "noopener", "noreferrer"]);
+          cleanMap.set("rel", Array.from(relSet).join(" "));
+        }
       }
 
       if (tag === "img") {
@@ -396,6 +405,31 @@ export function sanitizeHtml(dirty: string): string {
   return cleaned.replace(/<(script|iframe|object|embed|style|form)\b/gi, "&lt;$1").trim();
 }
 
+export function stripLeadingH1(html: string): string {
+  if (typeof html !== "string" || !html) return "";
+  return html.replace(/^\s*<h1(?:\s[^>]*)?>[\s\S]*?<\/h1\s*>\s*/i, "").trim();
+}
+
+/**
+ * Formats already-sanitized editorial HTML (e.g. from Harbor SEO) for clean
+ * Direction A rendering: strips duplicate leading <h1> and upgrades Harbor's
+ * bare "Did You Know?" nested <div> blocks into styled <blockquote> callouts.
+ */
+export function formatEditorialHtml(sanitizedHtml: string): string {
+  if (typeof sanitizedHtml !== "string" || !sanitizedHtml) return "";
+
+  let output = stripLeadingH1(sanitizedHtml);
+
+  // Convert Harbor's unstyled "Did You Know?" nested <div> blocks into semantic <blockquote> callouts.
+  output = output.replace(
+    /<div>\s*<div>\s*<div>\s*Did You Know\?\s*<\/div>\s*<\/div>\s*<div>([\s\S]*?)<\/div>\s*<div>([\s\S]*?)<\/div>\s*<\/div>/gi,
+    (_full, body: string, source: string) =>
+      `<blockquote><p><strong>Did You Know?</strong> ${body.trim()}</p><p>${source.trim()}</p></blockquote>`,
+  );
+
+  return output.trim();
+}
+
 export function extractPlainText(html: string): string {
   if (typeof html !== "string" || !html) return "";
   return decodeHtmlEntities(
@@ -407,7 +441,7 @@ export function extractPlainText(html: string): string {
 }
 
 export function extractMetaDescription(html: string, maxLength = 160): string {
-  const plain = extractPlainText(html);
+  const plain = extractPlainText(stripLeadingH1(html));
   if (!plain) return "";
   if (plain.length <= maxLength) return plain;
   const slice = plain.slice(0, maxLength - 1);

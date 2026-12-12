@@ -7,8 +7,10 @@ import type { Database } from "../server/db";
 import {
   countWords,
   extractMetaDescription,
+  formatEditorialHtml,
   safeJsonLd,
   sanitizeHtml,
+  stripLeadingH1,
 } from "../lib/sanitize-html";
 import {
   getRelatedSeoTools,
@@ -84,7 +86,8 @@ test("sanitizeHtml strips active XSS payloads while preserving safe editorial ma
     <a href="JaVaScRiPt:alert(2)">Mixed JS link</a>
     <a href="&#x6a;avascript:alert(3)">Entity JS link</a>
     <a href="data:text/html,<script>alert(4)</script>">Data link</a>
-    <a href="https://vidlistpro.com/tools" target="_blank">Safe external link</a>
+    <a href="https://example.org/study" target="_blank">Safe external link</a>
+    <a href="https://vidlistpro.com/tools" target="_blank">Internal tool link</a>
     <img src="javascript:alert(5)" onerror="alert(6)" alt="bad" />
     <img src="data:image/svg+xml,<svg onload=alert(7)>" alt="bad-data" />
     <img src="https://vidlistpro.com/preview.png" alt="Preview" onerror="alert(8)" />
@@ -112,7 +115,27 @@ test("sanitizeHtml strips active XSS payloads while preserving safe editorial ma
   assert.match(clean, /<strong>read-only<\/strong>/);
   assert.match(
     clean,
-    /<a href="https:\/\/vidlistpro\.com\/tools" target="_blank" rel="noopener noreferrer">Safe external link<\/a>/,
+    /<a href="https:\/\/example\.org\/study" target="_blank" rel="noopener noreferrer">Safe external link<\/a>/,
+  );
+  assert.match(
+    clean,
+    /<a href="https:\/\/vidlistpro\.com\/tools">Internal tool link<\/a>/,
+  );
+  assert.equal(
+    stripLeadingH1("<h1>Duplicate Title</h1>\n<p>Real lead paragraph.</p>"),
+    "<p>Real lead paragraph.</p>",
+  );
+  assert.equal(
+    extractMetaDescription("<h1>Duplicate Title</h1>\n<p>Real lead paragraph.</p>"),
+    "Real lead paragraph.",
+  );
+  const formatted = formatEditorialHtml(
+    "<h1>Title</h1>\n<div><div><div>Did You Know?</div></div><div>83% speed up lectures.</div><div>Source: Study</div></div>",
+  );
+  assert.doesNotMatch(formatted, /<h1/i);
+  assert.match(
+    formatted,
+    /<blockquote><p><strong>Did You Know\?<\/strong> 83% speed up lectures\.<\/p><p>Source: Study<\/p><\/blockquote>/,
   );
   assert.match(
     clean,

@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
-import { safeJsonLd, sanitizeHtml } from "@/lib/sanitize-html";
+import {
+  extractMetaDescription,
+  formatEditorialHtml,
+  safeJsonLd,
+  sanitizeHtml,
+} from "@/lib/sanitize-html";
 import { getSiteUrl, SEO_TOOLS, type SeoToolDefinition } from "@/lib/seo-tools";
 import { getPublishedGuideBySlug } from "@/server/harbor";
 
@@ -88,15 +93,21 @@ export default async function GuideDetailPage({
 
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}/guides/${guide.slug}`;
-  const cleanHtml = sanitizeHtml(guide.htmlContent);
+  const cleanHtml = formatEditorialHtml(sanitizeHtml(guide.htmlContent));
+  const cleanSummary =
+    guide.metaDescription &&
+    !guide.metaDescription.toLowerCase().startsWith(guide.title.toLowerCase())
+      ? guide.metaDescription
+      : extractMetaDescription(cleanHtml, 160);
   const relevantTools = pickRelevantTools(guide.title, guide.slug);
+  const primaryTool = relevantTools[0];
   const readMinutes = Math.max(1, Math.round((guide.wordCount || 300) / 220));
 
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: guide.title,
-    description: guide.metaDescription,
+    description: cleanSummary,
     url: pageUrl,
     mainEntityOfPage: pageUrl,
     datePublished: guide.publishedAt,
@@ -152,15 +163,34 @@ export default async function GuideDetailPage({
             <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-4xl">
               {guide.title}
             </h1>
-            {guide.metaDescription ? (
+            {cleanSummary ? (
               <p className="mt-3 text-base leading-relaxed text-[#9AA3B2]">
-                {guide.metaDescription}
+                {cleanSummary}
               </p>
             ) : null}
           </header>
 
+          {primaryTool ? (
+            <div className="mt-6 flex flex-col gap-3 rounded-lg border border-[#2A2E37] bg-[#16181D] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#F5F7FA]">
+                  Need the answer fast? Try {primaryTool.shortName}
+                </p>
+                <p className="mt-0.5 text-xs text-[#9AA3B2]">
+                  {primaryTool.subtitle}
+                </p>
+              </div>
+              <Link
+                href={`/tools/${primaryTool.slug}`}
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md bg-[#FF4F1F] px-4 py-2 text-xs font-semibold text-[#111214] hover:bg-[#E64519] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              >
+                Open Free Tool &rarr;
+              </Link>
+            </div>
+          ) : null}
+
           <div
-            className="mt-8 space-y-5 text-[15px] leading-7 text-[#D6DCE6] [&_a]:text-[#FF4F1F] [&_a]:underline [&_a]:decoration-[#FF4F1F]/50 [&_a]:underline-offset-4 hover:[&_a]:decoration-[#FF4F1F] [&_blockquote]:rounded-md [&_blockquote]:border [&_blockquote]:border-[#2A2E37] [&_blockquote]:bg-[#16181D] [&_blockquote]:p-4 [&_blockquote]:text-[#9AA3B2] [&_code]:rounded [&_code]:border [&_code]:border-[#2A2E37] [&_code]:bg-[#16181D] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs [&_code]:text-[#F5F7FA] [&_h1]:mt-10 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:tracking-tight [&_h1]:text-[#F5F7FA] [&_h2]:mt-10 [&_h2]:border-t [&_h2]:border-[#2A2E37] [&_h2]:pt-6 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-[#F5F7FA] [&_h3]:mt-7 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-[#F5F7FA] [&_hr]:my-8 [&_hr]:border-[#2A2E37] [&_img]:my-6 [&_img]:max-w-full [&_img]:rounded-lg [&_img]:border [&_img]:border-[#2A2E37] [&_li]:my-1.5 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-6 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:border [&_pre]:border-[#2A2E37] [&_pre]:bg-[#16181D] [&_pre]:p-4 [&_pre_code]:border-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_strong]:text-[#F5F7FA] [&_table]:w-full [&_table]:border-collapse [&_table]:overflow-hidden [&_table]:rounded-md [&_table]:border [&_table]:border-[#2A2E37] [&_table]:text-left [&_table]:text-sm [&_td]:border-t [&_td]:border-[#2A2E37] [&_td]:px-3 [&_td]:py-2.5 [&_th]:bg-[#191B1F] [&_th]:px-3 [&_th]:py-2.5 [&_th]:font-mono [&_th]:text-xs [&_th]:uppercase [&_th]:tracking-wider [&_th]:text-[#9AA3B2] [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6"
+            className="mt-8 space-y-5 text-[15px] leading-7 text-[#D6DCE6] [&_a]:text-[#FF784F] [&_a]:underline [&_a]:decoration-[#FF4F1F]/50 [&_a]:underline-offset-4 hover:[&_a]:text-[#FF4F1F] hover:[&_a]:decoration-[#FF4F1F] [&_blockquote]:my-6 [&_blockquote]:rounded-lg [&_blockquote]:border [&_blockquote]:border-[#2A2E37] [&_blockquote]:bg-[#16181D] [&_blockquote]:p-5 [&_blockquote]:space-y-2 [&_blockquote]:text-[#D1D7E2] [&_code]:rounded [&_code]:border [&_code]:border-[#2A2E37] [&_code]:bg-[#16181D] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs [&_code]:text-[#F5F7FA] [&_h1]:mt-10 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:tracking-tight [&_h1]:text-[#F5F7FA] [&_h2]:mt-10 [&_h2]:border-t [&_h2]:border-[#2A2E37] [&_h2]:pt-6 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-[#F5F7FA] [&_h3]:mt-7 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-[#F5F7FA] [&_hr]:my-8 [&_hr]:border-[#2A2E37] [&_img]:my-6 [&_img]:max-w-full [&_img]:rounded-lg [&_img]:border [&_img]:border-[#2A2E37] [&_li]:my-1.5 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-6 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:border [&_pre]:border-[#2A2E37] [&_pre]:bg-[#16181D] [&_pre]:p-4 [&_pre_code]:border-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_strong]:text-[#F5F7FA] [&_table]:w-full [&_table]:border-collapse [&_table]:overflow-hidden [&_table]:rounded-md [&_table]:border [&_table]:border-[#2A2E37] [&_table]:text-left [&_table]:text-sm [&_td]:border-t [&_td]:border-[#2A2E37] [&_td]:px-3 [&_td]:py-2.5 [&_th]:bg-[#191B1F] [&_th]:px-3 [&_th]:py-2.5 [&_th]:font-mono [&_th]:text-xs [&_th]:uppercase [&_th]:tracking-wider [&_th]:text-[#9AA3B2] [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6"
             dangerouslySetInnerHTML={{ __html: cleanHtml }}
           />
         </article>

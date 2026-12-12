@@ -49,7 +49,7 @@ export default function SiteHeader({
   const waitlistHref = activePath === "/" ? "#waitlist" : "/#waitlist";
 
   return (
-    <header className="sticky top-0 z-50 bg-[#111214]/92 backdrop-blur-md border-b border-[#2A2E37]">
+    <header className="sticky top-0 z-50 bg-[#111214]/95 backdrop-blur-md border-b border-[#2A2E37]">
       <div
         className={`${containerClass} mx-auto px-4 sm:px-6 lg:px-8 min-h-[68px] py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3`}
       >
