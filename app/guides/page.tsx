@@ -22,6 +22,14 @@ export const metadata: Metadata = {
     url: `${siteUrl}/guides`,
     siteName: "VidList Pro",
     type: "website",
+    images: [`${siteUrl}/images/guides/playlist-search-transcript.jpg`],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "YouTube Playlist Guides & Workflows · VidList Pro",
+    description:
+      "Practical playbooks for organizing, auditing, and curating large YouTube playlists.",
+    images: [`${siteUrl}/images/guides/playlist-search-transcript.jpg`],
   },
 };
 
@@ -50,12 +58,9 @@ export default async function GuidesIndexPage() {
     <div className="min-h-screen bg-[#111214] text-[#F5F7FA]">
       <SiteHeader activePath="/guides" />
 
-      <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+      <main id="main-content" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="max-w-3xl">
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#9AA3B2]">
-            EDITORIAL HUB · VIDLIST PRO
-          </p>
-          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-5xl">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-5xl">
             YouTube Playlist Guides
           </h1>
           <p className="mt-4 text-base leading-relaxed text-[#9AA3B2] sm:text-lg">
@@ -99,35 +104,61 @@ export default async function GuidesIndexPage() {
             </div>
           </section>
         ) : (
-          <section aria-label="Published guides" className="mt-10 grid gap-4 md:grid-cols-2">
-            {guides.map((guide) => (
+          <section aria-label="Published guides" className="mt-10 grid gap-6 md:grid-cols-2">
+            {guides.map((guide, index) => (
               <Link
                 key={guide.id}
                 href={`/guides/${guide.slug}`}
-                className="group flex flex-col justify-between rounded-lg border border-[#2A2E37] bg-[#191B1F] p-6 transition-colors hover:border-[#3A404D] hover:bg-[#1D2027] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#2A2E37] bg-[#191B1F] transition-colors hover:border-[#3A404D] hover:bg-[#1D2027] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
               >
                 <div>
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
-                    <span className="rounded border border-[#2A2E37] bg-[#16181D] px-2 py-0.5 text-[#F5F7FA]">
-                      {guide.kind === "landing_page" ? "PLAYBOOK" : "GUIDE"}
-                    </span>
-                    <span>{formatDate(guide.publishedAt)}</span>
-                    {guide.wordCount > 0 ? (
-                      <span>· {estimateReadMinutes(guide.wordCount)} min read</span>
+                  <div className="relative aspect-video w-full overflow-hidden border-b border-[#2A2E37] bg-[#16181D]">
+                    {guide.featuredImage ? (
+                      <img
+                        src={guide.featuredImage}
+                        alt={guide.featuredImageAlt || guide.title}
+                        loading={index < 2 ? "eager" : "lazy"}
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="flex h-full w-full items-center justify-center bg-[#16181D] text-[#3A404D]"
+                      >
+                        <svg viewBox="0 0 64 36" fill="none" className="h-12 w-20">
+                          <rect x="2" y="2" width="60" height="32" rx="4" stroke="currentColor" strokeWidth="1.5" />
+                          <polygon points="27,12 40,18 27,24" fill="#FF4F1F" fillOpacity="0.85" />
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-6 pb-4">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                      <span className="rounded border border-[#2A2E37] bg-[#16181D] px-2 py-0.5 text-[#F5F7FA]">
+                        {guide.kind === "landing_page" ? "PLAYBOOK" : "GUIDE"}
+                      </span>
+                      <span>{formatDate(guide.publishedAt)}</span>
+                      {guide.wordCount > 0 ? (
+                        <span>· {estimateReadMinutes(guide.wordCount)} min read</span>
+                      ) : null}
+                    </div>
+                    <h2 className="mt-3 font-display text-xl font-semibold tracking-tight text-[#F5F7FA] group-hover:text-[#FF4F1F]">
+                      {guide.title}
+                    </h2>
+                    {guide.metaDescription ? (
+                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#9AA3B2]">
+                        {guide.metaDescription}
+                      </p>
                     ) : null}
                   </div>
-                  <h2 className="mt-3 text-xl font-semibold tracking-tight text-[#F5F7FA] group-hover:text-[#FF4F1F]">
-                    {guide.title}
-                  </h2>
-                  {guide.metaDescription ? (
-                    <p className="mt-2 text-sm leading-relaxed text-[#9AA3B2]">
-                      {guide.metaDescription}
-                    </p>
-                  ) : null}
                 </div>
-                <div className="mt-5 flex items-center justify-between border-t border-[#2A2E37] pt-3 text-xs font-medium text-[#F5F7FA]">
+                <div className="mx-6 mb-5 mt-1 flex items-center justify-between border-t border-[#2A2E37] pt-3.5 text-xs font-medium text-[#F5F7FA]">
                   <span>Read guide</span>
-                  <span aria-hidden="true" className="font-mono text-[#FF4F1F]">
+                  <span
+                    aria-hidden="true"
+                    className="font-mono text-[#FF4F1F] transition-transform duration-150 group-hover:translate-x-0.5"
+                  >
                     →
                   </span>
                 </div>

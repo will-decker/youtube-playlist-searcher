@@ -3,6 +3,7 @@ import { database, type Database } from "./db";
 import { AppError } from "./errors";
 import {
   countWords,
+  extractLeadImage,
   extractMetaDescription,
   sanitizeHtml,
 } from "../lib/sanitize-html";
@@ -89,6 +90,8 @@ export interface SeoPage {
   kind: SeoPageKind;
   title: string;
   metaDescription: string;
+  featuredImage: string | null;
+  featuredImageAlt: string;
   htmlContent: string;
   wordCount: number;
   source: string;
@@ -103,6 +106,8 @@ export interface SeoPageSummary {
   kind: SeoPageKind;
   title: string;
   metaDescription: string;
+  featuredImage: string | null;
+  featuredImageAlt: string;
   wordCount: number;
   source: string;
   status: SeoPageStatus;
@@ -142,12 +147,15 @@ function toIsoString(value: Date | string): string {
 }
 
 function mapSummary(row: SeoPageRow): SeoPageSummary {
+  const lead = extractLeadImage(row.html_content ?? "");
   return {
     id: row.id,
     slug: row.slug,
     kind: row.kind,
     title: row.title,
     metaDescription: row.meta_description ?? "",
+    featuredImage: lead?.src ?? null,
+    featuredImageAlt: lead?.alt ?? "",
     wordCount: Number(row.word_count ?? 0),
     source: row.source ?? "harbor",
     status: row.status,
@@ -418,7 +426,7 @@ export async function listPublishedGuides(
 
     const res = await conn.query<SeoPageRow>(
       `
-      SELECT id, slug, kind, title, meta_description, word_count,
+      SELECT id, slug, kind, title, meta_description, html_content, word_count,
              source, status, published_at, updated_at
       FROM seo_page
       WHERE ${clauses.join(" AND ")}

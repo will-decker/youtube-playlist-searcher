@@ -6,6 +6,7 @@ import { PGlite } from "@electric-sql/pglite";
 import type { Database } from "../server/db";
 import {
   countWords,
+  extractLeadImage,
   extractMetaDescription,
   formatEditorialHtml,
   safeJsonLd,
@@ -147,6 +148,13 @@ test("sanitizeHtml strips active XSS payloads while preserving safe editorial ma
   assert.equal(countWords("<p>One two <strong>three</strong></p><script>bad()</script>"), 3);
   assert.equal(extractMetaDescription("<p>Short summary here.</p>", 160), "Short summary here.");
   assert.doesNotMatch(safeJsonLd({ html: "</script><script>alert(1)</script>" }), /<\/script>/i);
+  assert.deepEqual(
+    extractLeadImage(
+      '<p>Lead</p><img src="javascript:alert(1)" alt="bad" /><img src="/images/guides/test.jpg" alt="Guide Cover" />',
+    ),
+    { src: "/images/guides/test.jpg", alt: "Guide Cover" },
+  );
+  assert.equal(extractLeadImage("<p>No images here</p>"), null);
 });
 
 test("slugifyTitle normalizes punctuation, diacritics, and fallbacks", () => {
@@ -215,13 +223,19 @@ test("seo_page migration enables RLS, revokes PUBLIC access, and supports upsert
         id: "harbor-job-1",
         kind: "guide",
         title: "Clean Up Large YouTube Playlists",
-        htmlContent: "<p>Step one.</p><script>alert('xss')</script>",
+        htmlContent:
+          '<p>Step one.</p><img src="/images/guides/playlist-search-transcript.jpg" alt="Search cover" /><script>alert(\'xss\')</script>',
         publishedAt: "2026-10-01T12:00:00Z",
       },
       db,
     );
     assert.equal(stored.slug, "clean-up-large-youtube-playlists");
-    assert.equal(stored.htmlContent, "<p>Step one.</p>");
+    assert.equal(
+      stored.htmlContent,
+      '<p>Step one.</p><img src="/images/guides/playlist-search-transcript.jpg" alt="Search cover" loading="lazy" />',
+    );
+    assert.equal(stored.featuredImage, "/images/guides/playlist-search-transcript.jpg");
+    assert.equal(stored.featuredImageAlt, "Search cover");
     assert.equal(stored.wordCount, 2);
 
     // Draft page is excluded from published queries.
@@ -253,7 +267,10 @@ test("seo_page migration enables RLS, revokes PUBLIC access, and supports upsert
     const publishedList = await listPublishedGuides({}, db);
     assert.equal(publishedList.length, 2);
     assert.equal(publishedList[0].id, "harbor-job-2");
+    assert.equal(publishedList[0].featuredImage, null);
     assert.equal(publishedList[1].id, "harbor-job-1");
+    assert.equal(publishedList[1].featuredImage, "/images/guides/playlist-search-transcript.jpg");
+    assert.equal(publishedList[1].featuredImageAlt, "Search cover");
 
     const fetched = await getPublishedGuideBySlug(stored.slug, db);
     assert.ok(fetched);

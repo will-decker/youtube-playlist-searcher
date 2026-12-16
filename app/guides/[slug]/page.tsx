@@ -54,6 +54,11 @@ export async function generateMetadata({
 
   const siteUrl = getSiteUrl();
   const canonicalUrl = `${siteUrl}/guides/${guide.slug}`;
+  const ogImage = guide.featuredImage
+    ? guide.featuredImage.startsWith("/")
+      ? `${siteUrl}${guide.featuredImage}`
+      : guide.featuredImage
+    : undefined;
 
   return {
     title: `${guide.title} · VidList Pro`,
@@ -71,11 +76,13 @@ export async function generateMetadata({
       type: "article",
       publishedTime: guide.publishedAt,
       modifiedTime: guide.updatedAt,
+      images: ogImage ? [ogImage] : undefined,
     },
     twitter: {
       card: "summary_large_image",
       title: guide.title,
       description: guide.metaDescription || undefined,
+      images: ogImage ? [ogImage] : undefined,
     },
   };
 }
@@ -103,11 +110,18 @@ export default async function GuideDetailPage({
   const primaryTool = relevantTools[0];
   const readMinutes = Math.max(1, Math.round((guide.wordCount || 300) / 220));
 
+  const ogImage = guide.featuredImage
+    ? guide.featuredImage.startsWith("/")
+      ? `${siteUrl}${guide.featuredImage}`
+      : guide.featuredImage
+    : undefined;
+
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: guide.title,
     description: cleanSummary,
+    image: ogImage ? [ogImage] : undefined,
     url: pageUrl,
     mainEntityOfPage: pageUrl,
     datePublished: guide.publishedAt,
@@ -134,7 +148,7 @@ export default async function GuideDetailPage({
 
       <SiteHeader activePath="/guides" />
 
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+      <main id="main-content" className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
         <nav
           aria-label="Breadcrumb"
           className="mb-6 flex items-center gap-2 text-xs text-[#9AA3B2]"
@@ -190,7 +204,7 @@ export default async function GuideDetailPage({
           ) : null}
 
           <div
-            className="mt-8 space-y-5 text-[15px] leading-7 text-[#D6DCE6] [&_a]:text-[#FF784F] [&_a]:underline [&_a]:decoration-[#FF4F1F]/50 [&_a]:underline-offset-4 hover:[&_a]:text-[#FF4F1F] hover:[&_a]:decoration-[#FF4F1F] [&_blockquote]:my-6 [&_blockquote]:rounded-lg [&_blockquote]:border [&_blockquote]:border-[#2A2E37] [&_blockquote]:bg-[#16181D] [&_blockquote]:p-5 [&_blockquote]:space-y-2 [&_blockquote]:text-[#D1D7E2] [&_code]:rounded [&_code]:border [&_code]:border-[#2A2E37] [&_code]:bg-[#16181D] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs [&_code]:text-[#F5F7FA] [&_h1]:mt-10 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:tracking-tight [&_h1]:text-[#F5F7FA] [&_h2]:mt-10 [&_h2]:border-t [&_h2]:border-[#2A2E37] [&_h2]:pt-6 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-[#F5F7FA] [&_h3]:mt-7 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-[#F5F7FA] [&_hr]:my-8 [&_hr]:border-[#2A2E37] [&_img]:my-6 [&_img]:max-w-full [&_img]:rounded-lg [&_img]:border [&_img]:border-[#2A2E37] [&_li]:my-1.5 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-6 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:border [&_pre]:border-[#2A2E37] [&_pre]:bg-[#16181D] [&_pre]:p-4 [&_pre_code]:border-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_strong]:text-[#F5F7FA] [&_table]:w-full [&_table]:border-collapse [&_table]:overflow-hidden [&_table]:rounded-md [&_table]:border [&_table]:border-[#2A2E37] [&_table]:text-left [&_table]:text-sm [&_td]:border-t [&_td]:border-[#2A2E37] [&_td]:px-3 [&_td]:py-2.5 [&_th]:bg-[#191B1F] [&_th]:px-3 [&_th]:py-2.5 [&_th]:font-mono [&_th]:text-xs [&_th]:uppercase [&_th]:tracking-wider [&_th]:text-[#9AA3B2] [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6"
+            className="mt-8 space-y-5 text-[15px] leading-7 text-[#D6DCE6] [&_a]:text-[#FF784F] [&_a]:underline [&_a]:decoration-[#FF4F1F]/50 [&_a]:underline-offset-4 hover:[&_a]:text-[#FF4F1F] hover:[&_a]:decoration-[#FF4F1F] [&_blockquote]:my-6 [&_blockquote]:rounded-lg [&_blockquote]:border [&_blockquote]:border-[#2A2E37] [&_blockquote]:bg-[#16181D] [&_blockquote]:p-5 [&_blockquote]:space-y-2 [&_blockquote]:text-[#D1D7E2] [&_code]:rounded [&_code]:border [&_code]:border-[#2A2E37] [&_code]:bg-[#16181D] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs [&_code]:text-[#F5F7FA] [&_h1]:mt-10 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:tracking-tight [&_h1]:text-[#F5F7FA] [&_h2]:mt-10 [&_h2]:border-t [&_h2]:border-[#2A2E37] [&_h2]:pt-6 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-[#F5F7FA] [&_h3]:mt-7 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-[#F5F7FA] [&_hr]:my-8 [&_hr]:border-[#2A2E37] [&_img]:my-6 [&_img]:aspect-video [&_img]:w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-[#2A2E37] [&_img]:bg-[#16181D] [&_img]:object-cover [&_li]:my-1.5 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-6 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:border [&_pre]:border-[#2A2E37] [&_pre]:bg-[#16181D] [&_pre]:p-4 [&_pre_code]:border-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_strong]:text-[#F5F7FA] [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:border-collapse [&_table]:rounded-lg [&_table]:border [&_table]:border-[#2A2E37] [&_table]:text-left [&_table]:text-sm sm:[&_table]:table [&_td]:border-t [&_td]:border-[#2A2E37] [&_td]:px-3 [&_td]:py-2.5 [&_th]:bg-[#191B1F] [&_th]:px-3 [&_th]:py-2.5 [&_th]:font-mono [&_th]:text-xs [&_th]:uppercase [&_th]:tracking-wider [&_th]:text-[#9AA3B2] [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6"
             dangerouslySetInnerHTML={{ __html: cleanHtml }}
           />
         </article>

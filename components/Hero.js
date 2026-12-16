@@ -324,19 +324,19 @@ export default function Hero() {
               <div
                 ref={cardBack2Ref}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-7 bottom-0 h-10 rounded-xl bg-[#13151A] border border-[#22262E] will-change-transform"
+                className="pointer-events-none absolute inset-x-7 bottom-0 h-10 rounded-xl bg-[#13151A] border border-[#22262E]"
               />
               <div
                 ref={cardBack1Ref}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-3.5 bottom-2.5 h-10 rounded-xl bg-[#16181D] border border-[#2A2E37] will-change-transform"
+                className="pointer-events-none absolute inset-x-3.5 bottom-2.5 h-10 rounded-xl bg-[#16181D] border border-[#2A2E37]"
               />
 
               {/* Active Focus Triage broadcast monitor card */}
               <div
                 ref={cardFrontRef}
                 aria-label="Focus Triage interactive preview"
-                className="relative bg-[#191B1F] border border-[#2A2E37] rounded-xl overflow-hidden will-change-transform"
+                className="relative bg-[#191B1F] border border-[#2A2E37] rounded-xl overflow-hidden"
               >
                 {/* Specular pointer-tracking top edge glint */}
                 <div
@@ -371,7 +371,7 @@ export default function Hero() {
                           onClick={() => handleSelectIndex(idx)}
                           aria-label={`Preview video ${item.index}: ${item.title}`}
                           aria-current={idx === itemIndex ? 'true' : undefined}
-                          className={`inline-flex items-center justify-center min-w-[32px] min-h-[36px] sm:min-h-[32px] px-1.5 rounded font-mono text-[11px] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
+                          className={`inline-flex items-center justify-center min-w-[36px] min-h-[44px] sm:min-h-[32px] -my-1.5 sm:my-0 px-2 rounded font-mono text-[11px] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
                             idx === itemIndex
                               ? 'bg-[#2B1611] text-[#FF784F] border border-[#FF4F1F]/40'
                               : 'text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#232730]'

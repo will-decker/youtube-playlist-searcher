@@ -6,7 +6,7 @@ export default function Layout({ children, activePath = '/search' }) {
     <div className="min-h-screen bg-[#111214] text-[#F5F7FA] font-sans flex flex-col selection:bg-[#FF4F1F]/30 selection:text-[#F5F7FA]">
       <SiteHeader activePath={activePath} />
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <main id="main-content" className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {children}
       </main>
 

@@ -37,7 +37,7 @@ export default function Landing() {
 
       <SiteHeader activePath="/" />
 
-      <main>
+      <main id="main-content">
         <Hero />
         <TestimonialCard />
         <FeatureGrid />

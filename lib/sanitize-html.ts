@@ -457,6 +457,30 @@ export function countWords(html: string): number {
 }
 
 /**
+ * Extracts the first safe image (`src` and `alt`) from sanitized or raw editorial HTML
+ * for use as a guide listing thumbnail and OpenGraph / JSON-LD cover image.
+ */
+export function extractLeadImage(html: string): { src: string; alt: string } | null {
+  if (typeof html !== "string" || !html) return null;
+  const imgPattern = /<img\b([^>]*)>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = imgPattern.exec(html)) !== null) {
+    const attrs = parseAttributes(match[1] || "");
+    let src = "";
+    let alt = "";
+    for (const attr of attrs) {
+      const name = attr.name.toLowerCase();
+      if (name === "src") src = decodeHtmlEntities(attr.value).trim();
+      if (name === "alt") alt = decodeHtmlEntities(attr.value).trim();
+    }
+    if (src && isSafeUrl(src, "src")) {
+      return { src, alt };
+    }
+  }
+  return null;
+}
+
+/**
  * Serializes JSON-LD safely for embedding inside `<script type="application/ld+json">`.
  */
 export function safeJsonLd(data: unknown): string {

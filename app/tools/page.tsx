@@ -27,12 +27,9 @@ export default function ToolsDirectoryPage() {
     <div className="min-h-screen bg-[#111214] text-[#F5F7FA]">
       <SiteHeader activePath="/tools" />
 
-      <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+      <main id="main-content" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="max-w-3xl">
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#9AA3B2]">
-            FREE PLAYLIST UTILITIES · VIDLIST PRO
-          </p>
-          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-5xl">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-5xl">
             Free YouTube Playlist Tools
           </h1>
           <p className="mt-4 text-base leading-relaxed text-[#9AA3B2] sm:text-lg">
@@ -75,13 +72,10 @@ export default function ToolsDirectoryPage() {
           ))}
         </div>
 
-        <section className="mt-14 rounded-lg border border-[#2A2E37] bg-[#191B1F] p-6 sm:p-8">
+        <section className="mt-14 rounded-xl border border-[#2A2E37] bg-[#191B1F] p-6 sm:p-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="max-w-2xl">
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#FF4F1F]">
-                PRIVATE PLAYLISTS &amp; AI TRIAGE
-              </p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#F5F7FA]">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-[#F5F7FA]">
                 Have a 600-video private playlist to clean?
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#9AA3B2]">

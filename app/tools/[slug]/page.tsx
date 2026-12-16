@@ -114,7 +114,7 @@ export default async function ToolLandingPage({
 
       <SiteHeader activePath="/tools" />
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      <main id="main-content" className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
         <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-xs text-[#9AA3B2]">
           <Link href="/" className="inline-flex min-h-[44px] items-center hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
             Home
