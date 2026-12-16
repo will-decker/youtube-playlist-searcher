@@ -13,13 +13,48 @@ import { getPublishedGuideBySlug } from "@/server/harbor";
 
 export const dynamic = "force-dynamic";
 
+const GENERIC_TOOL_WORDS = new Set([
+  "youtube",
+  "playlist",
+  "playlists",
+  "video",
+  "videos",
+  "list",
+  "find",
+  "clean",
+  "check",
+  "from",
+  "with",
+  "your",
+  "for",
+  "the",
+  "and",
+]);
+
+function stemWord(word: string): string {
+  if (word.endsWith("ing") && word.length > 5) return word.slice(0, -3);
+  if (word.endsWith("ed") && word.length > 4) return word.slice(0, -2);
+  if (word.endsWith("s") && word.length > 4) return word.slice(0, -1);
+  return word;
+}
+
 function pickRelevantTools(title: string, slug: string): SeoToolDefinition[] {
-  const hay = `${title} ${slug}`.toLowerCase();
+  const hayTokens = `${title} ${slug}`
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 3 && !GENERIC_TOOL_WORDS.has(w));
+  const hayStems = new Set(hayTokens.flatMap((w) => [w, stemWord(w)]));
+
   const scored = SEO_TOOLS.map((tool) => {
     let score = 0;
-    for (const kw of tool.keywords) {
-      for (const word of kw.toLowerCase().split(/\s+/)) {
-        if (word.length > 3 && hay.includes(word)) score += 1;
+    const seen = new Set<string>();
+    for (const kw of [tool.slug.replace(/-/g, " "), tool.shortName, ...tool.keywords]) {
+      for (const word of kw.toLowerCase().split(/[^a-z0-9]+/)) {
+        if (word.length < 3 || GENERIC_TOOL_WORDS.has(word)) continue;
+        const stem = stemWord(word);
+        if (seen.has(stem)) continue;
+        seen.add(stem);
+        if (hayStems.has(word) || hayStems.has(stem)) score += 3;
       }
     }
     return { tool, score };
