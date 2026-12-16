@@ -2,13 +2,13 @@ import type { Assessment, AiSuggestion, ReviewReference } from "@/lib/ai-review"
 import { decisionLabels, type Decision, type ReviewItem } from "@/lib/library-review";
 
 export const buttonBase =
-  "inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#2A2E37] bg-[#1D2027] px-3.5 py-2 font-medium text-sm text-[#F5F7FA] hover:bg-[#232730] hover:border-[#3A404D] transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F1F]";
+  "inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-suite-hairline bg-suite-elevated px-3.5 py-2 font-medium text-sm text-ink-primary hover:bg-suite-raised hover:border-suite-strong transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal";
 
 export const buttonPrimary =
-  "inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#FF4F1F] bg-[#FF4F1F] px-4 py-2 font-semibold text-sm text-[#111214] hover:bg-[#E64519] hover:border-[#E64519] transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F1F]";
+  "inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-signal bg-signal px-4 py-2 font-semibold text-sm text-suite-canvas hover:bg-signal-hover hover:border-signal-hover transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal";
 
 export const controlBase =
-  "w-full min-w-0 min-h-[44px] sm:min-h-[38px] rounded-lg border border-[#2A2E37] bg-[#16181D] px-3 py-2 text-sm text-[#F5F7FA] placeholder:text-[#7A8496] hover:border-[#3A404D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4F1F] focus-visible:border-[#FF4F1F] transition-colors duration-150 disabled:opacity-50";
+  "w-full min-w-0 min-h-[44px] sm:min-h-[38px] rounded-lg border border-suite-hairline bg-suite-sidebar px-3 py-2 text-sm text-ink-primary placeholder:text-ink-muted hover:border-suite-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:border-signal transition-colors duration-150 disabled:opacity-50";
 
 export const decisionStyles: Record<
   Decision,
@@ -24,38 +24,38 @@ export const decisionStyles: Record<
   unreviewed: {
     label: decisionLabels.unreviewed,
     short: "Unreviewed",
-    badge: "bg-[#1D2027] text-[#9AA3B2] border border-[#2A2E37]",
-    stripe: "bg-[#3A404D]",
-    bar: "bg-[#3A404D]",
+    badge: "bg-suite-elevated text-ink-secondary border border-suite-hairline",
+    stripe: "bg-suite-strong",
+    bar: "bg-suite-strong",
     button:
-      "bg-[#1D2027] hover:bg-[#232730] text-[#F5F7FA] border-[#2A2E37] hover:border-[#3A404D]",
+      "bg-suite-elevated hover:bg-suite-raised text-ink-primary border-suite-hairline hover:border-suite-strong",
   },
   keep: {
     label: decisionLabels.keep,
     short: "Keep",
-    badge: "bg-[#0F291E] text-[#4ADE80] border border-[#22C55E]/40",
-    stripe: "bg-[#22C55E]",
-    bar: "bg-[#22C55E]",
+    badge: "bg-triage-keep-tint text-[#4ADE80] border border-triage-keep/40",
+    stripe: "bg-triage-keep",
+    bar: "bg-triage-keep",
     button:
-      "bg-[#0F291E] hover:bg-[#143929] text-[#F5F7FA] border-[#22C55E]/45 hover:border-[#22C55E]",
+      "bg-triage-keep-tint hover:bg-[#143929] text-ink-primary border-triage-keep/45 hover:border-triage-keep",
   },
   later: {
     label: decisionLabels.later,
     short: "Later",
-    badge: "bg-[#0E2433] text-[#7DD3FC] border border-[#38BDF8]/40",
-    stripe: "bg-[#38BDF8]",
-    bar: "bg-[#38BDF8]",
+    badge: "bg-triage-later-tint text-[#7DD3FC] border border-triage-later/40",
+    stripe: "bg-triage-later",
+    bar: "bg-triage-later",
     button:
-      "bg-[#0E2433] hover:bg-[#133247] text-[#F5F7FA] border-[#38BDF8]/45 hover:border-[#38BDF8]",
+      "bg-triage-later-tint hover:bg-[#133247] text-ink-primary border-triage-later/45 hover:border-triage-later",
   },
   remove: {
     label: decisionLabels.remove,
     short: "Remove",
-    badge: "bg-[#2E131A] text-[#FDA4AF] border border-[#F43F5E]/40",
-    stripe: "bg-[#F43F5E]",
-    bar: "bg-[#F43F5E]",
+    badge: "bg-triage-remove-tint text-[#FDA4AF] border border-triage-remove/40",
+    stripe: "bg-triage-remove",
+    bar: "bg-triage-remove",
     button:
-      "bg-[#2E131A] hover:bg-[#3F1923] text-[#F5F7FA] border-[#F43F5E]/45 hover:border-[#F43F5E]",
+      "bg-triage-remove-tint hover:bg-[#3F1923] text-ink-primary border-triage-remove/45 hover:border-triage-remove",
   },
 };
 

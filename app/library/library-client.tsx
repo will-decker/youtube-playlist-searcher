@@ -210,7 +210,7 @@ export default function Library() {
   }
 
   return (
-    <div className="min-h-screen bg-[#111214] text-[#F5F7FA] flex flex-col">
+    <div className="min-h-screen bg-suite-canvas text-ink-primary flex flex-col">
       {/* Top Broadcast Suite Header */}
       <SiteHeader
         activePath="/library"
@@ -218,11 +218,14 @@ export default function Library() {
         showWaitlistCta={!state?.user || state?.invited === false}
       />
 
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-5 sm:py-6">
+      <main
+        id="main-content"
+        className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-5 sm:py-6"
+      >
         {selected && state?.user ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-[#22262E]">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-suite-subtle">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display font-bold text-lg tracking-[-0.02em] text-[#F5F7FA] mr-2">
+              <h1 className="font-display font-bold text-lg tracking-[-0.02em] text-ink-primary mr-2">
                 Your library
               </h1>
               <button
@@ -257,44 +260,44 @@ export default function Library() {
               )}
             </div>
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <span className="font-semibold text-[#F5F7FA]">
+              <span className="font-semibold text-ink-primary">
                 {state.user.name}
               </span>
-              <span className="text-[#9AA3B2] hidden sm:inline">
+              <span className="text-ink-secondary hidden sm:inline">
                 {state.user.email}
               </span>
               <button
                 type="button"
                 onClick={() => setConfirmDisconnect(true)}
-                className="text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 transition-colors duration-150 min-h-[44px] sm:min-h-0 inline-flex items-center"
+                className="text-ink-secondary hover:text-ink-primary underline underline-offset-4 transition-colors duration-150 min-h-[44px] sm:min-h-0 inline-flex items-center"
               >
                 Disconnect &amp; delete
               </button>
             </div>
           </div>
         ) : (
-          <div className="flex flex-wrap items-start justify-between gap-5 mb-7 pb-6 border-b border-[#22262E]">
+          <div className="flex flex-wrap items-start justify-between gap-5 mb-7 pb-6 border-b border-suite-subtle">
             <div>
-              <h1 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em] text-[#F5F7FA]">
+              <h1 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em] text-ink-primary">
                 Your library
               </h1>
-              <p className="mt-2 text-sm sm:text-base text-[#9AA3B2] max-w-2xl leading-relaxed">
+              <p className="mt-2 text-sm sm:text-base text-ink-secondary max-w-2xl leading-relaxed">
                 Bring your playlists into one place. Import every entry, keep
                 its order, and visually review your saved library.
               </p>
             </div>
             {state?.user && (
               <div className="text-sm sm:text-right">
-                <p className="font-semibold text-[#F5F7FA]">
+                <p className="font-semibold text-ink-primary">
                   {state.user.name}
                 </p>
-                <p className="text-[#9AA3B2] break-all text-xs mt-0.5">
+                <p className="text-ink-secondary break-all text-xs mt-0.5">
                   {state.user.email}
                 </p>
                 <button
                   type="button"
                   onClick={() => setConfirmDisconnect(true)}
-                  className="text-xs text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 mt-2 min-h-[44px] sm:min-h-0 inline-flex items-center transition-colors duration-150"
+                  className="text-xs text-ink-secondary hover:text-ink-primary underline underline-offset-4 mt-2 min-h-[44px] sm:min-h-0 inline-flex items-center transition-colors duration-150"
                 >
                   Disconnect and delete saved data
                 </button>
@@ -306,13 +309,13 @@ export default function Library() {
         {error && (
           <div
             role="alert"
-            className="rounded-xl border border-[#F43F5E]/45 bg-[#2E131A] p-4 mb-5 text-sm text-[#FDA4AF] flex flex-wrap items-center justify-between gap-3"
+            className="rounded-xl border border-triage-remove/45 bg-triage-remove-tint p-4 mb-5 text-sm text-[#FDA4AF] flex flex-wrap items-center justify-between gap-3"
           >
             <span>{error}</span>
             {state?.user && (
               <button
                 type="button"
-                className="underline underline-offset-4 font-semibold text-[#F5F7FA] hover:text-white"
+                className="inline-flex items-center min-h-[44px] sm:min-h-0 underline underline-offset-4 font-semibold text-ink-primary hover:text-white"
                 onClick={connect}
                 disabled={busy}
               >
@@ -325,7 +328,7 @@ export default function Library() {
         {notice && (
           <p
             role="status"
-            className="rounded-xl border border-[#22C55E]/40 bg-[#0F291E] p-4 mb-5 text-sm text-[#4ADE80]"
+            className="rounded-xl border border-triage-keep/40 bg-triage-keep-tint p-4 mb-5 text-sm text-[#4ADE80]"
           >
             {notice}
           </p>
@@ -334,19 +337,19 @@ export default function Library() {
         {confirmDisconnect && (
           <section
             aria-label="Confirm disconnection"
-            className="rounded-xl border border-[#F43F5E]/45 bg-[#191B1F] p-5 mb-6 space-y-3"
+            className="rounded-xl border border-triage-remove/45 bg-suite-surface p-5 mb-6 space-y-3"
           >
-            <h2 className="font-display font-bold text-lg text-[#F5F7FA]">
+            <h2 className="font-display font-bold text-lg text-ink-primary">
               Delete this app’s saved library?
             </h2>
-            <p className="text-sm text-[#9AA3B2]">
+            <p className="text-sm text-ink-secondary">
               This removes imported data and the account connection. Your
               playlists on YouTube stay as they are.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
-                className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#F43F5E]/60 bg-[#2E131A] hover:bg-[#3F1923] px-4 py-2 text-sm font-semibold text-[#FDA4AF] transition-colors duration-150 disabled:opacity-40"
+                className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] rounded-lg border border-triage-remove/60 bg-triage-remove-tint hover:bg-[#3F1923] px-4 py-2 text-sm font-semibold text-[#FDA4AF] transition-colors duration-150 disabled:opacity-40"
                 disabled={busy}
                 onClick={() =>
                   perform(async () => {
@@ -375,7 +378,7 @@ export default function Library() {
                 Keep connection
               </button>
               <a
-                className="text-sm text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 transition-colors duration-150"
+                className="inline-flex items-center min-h-[44px] sm:min-h-0 text-sm text-ink-secondary hover:text-ink-primary underline underline-offset-4 transition-colors duration-150"
                 href="https://myaccount.google.com/permissions"
                 target="_blank"
                 rel="noreferrer"
@@ -387,17 +390,17 @@ export default function Library() {
         )}
 
         {!state ? (
-          <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-8 text-center">
-            <p role="status" className="text-sm text-[#9AA3B2]">
+          <div className="rounded-xl border border-suite-hairline bg-suite-surface p-8 text-center">
+            <p role="status" className="text-sm text-ink-secondary">
               Loading library…
             </p>
           </div>
         ) : !state.configured ? (
-          <section className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-6 sm:p-8 max-w-2xl">
-            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#F5F7FA]">
+          <section className="rounded-xl border border-suite-hairline bg-suite-surface p-6 sm:p-8 max-w-2xl">
+            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-ink-primary">
               Account connection is being set up
             </h2>
-            <p className="mt-3 text-sm text-[#9AA3B2] leading-relaxed">
+            <p className="mt-3 text-sm text-ink-secondary leading-relaxed">
               Your library will be available when the database and Google
               connection are ready.
             </p>
@@ -410,21 +413,21 @@ export default function Library() {
           </section>
         ) : !state.user ? (
           state.earlyAccessOnly ? (
-            <section className="rounded-xl border border-[#2A2E37] bg-[#191B1F] overflow-hidden max-w-2xl">
+            <section className="rounded-xl border border-suite-hairline bg-suite-surface overflow-hidden max-w-2xl">
               <div className="p-6 sm:p-8 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F5F7FA]">
+                  <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-ink-primary">
                     Private Library is in Early Access.
                   </h1>
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-[#2A2E37] bg-[#16181D] px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#FF784F]">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-suite-hairline bg-suite-sidebar px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#FF784F]">
                     <span
-                      className="w-1.5 h-1.5 rounded-full bg-[#FF4F1F]"
+                      className="w-1.5 h-1.5 rounded-full bg-signal"
                       aria-hidden="true"
                     />
                     Invite-Only Beta
                   </span>
                 </div>
-                <p className="text-sm sm:text-base text-[#9AA3B2] leading-relaxed">
+                <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
                   Private playlist snapshots, Focus Triage, AI criteria review,
                   and verified private playlist copying are currently open to
                   invited testers while Google OAuth verification and YouTube
@@ -440,26 +443,26 @@ export default function Library() {
                 </div>
               </div>
 
-              <div className="px-6 sm:px-8 py-4 border-t border-[#22262E] bg-[#16181D] flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-[#9AA3B2]">
+              <div className="px-6 sm:px-8 py-4 border-t border-suite-subtle bg-suite-sidebar flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-ink-secondary">
                   Already received a beta invite?
                 </p>
                 <button
                   type="button"
                   onClick={connect}
                   disabled={busy}
-                  className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg border border-[#2A2E37] bg-[#191B1F] hover:bg-[#232730] text-xs font-semibold text-[#F5F7FA] transition-colors duration-150 disabled:opacity-40"
+                  className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg border border-suite-hairline bg-suite-surface hover:bg-suite-raised text-xs font-semibold text-ink-primary transition-colors duration-150 disabled:opacity-40"
                 >
                   {busy ? "Connecting…" : "Sign in with Google"}
                 </button>
               </div>
             </section>
           ) : (
-            <section className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-6 sm:p-8 max-w-2xl">
-              <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#F5F7FA]">
+            <section className="rounded-xl border border-suite-hairline bg-suite-surface p-6 sm:p-8 max-w-2xl">
+              <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-ink-primary">
                 Connect your YouTube library
               </h2>
-              <p className="mt-3 text-sm text-[#9AA3B2] leading-relaxed">
+              <p className="mt-3 text-sm text-ink-secondary leading-relaxed">
                 Choose the Google account that owns your playlists. This
                 connection can read your playlists; it cannot edit or delete them.
               </p>
@@ -474,19 +477,19 @@ export default function Library() {
             </section>
           )
         ) : state.invited === false ? (
-          <section className="rounded-xl border border-[#2A2E37] bg-[#191B1F] overflow-hidden max-w-2xl">
+          <section className="rounded-xl border border-suite-hairline bg-suite-surface overflow-hidden max-w-2xl">
             <div className="p-6 sm:p-8 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F5F7FA]">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-ink-primary">
                   Your account isn&apos;t on the active beta list yet.
                 </h1>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-[#F59E0B]/40 bg-[#2B200E] px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#FCD34D]">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-triage-warn/40 bg-triage-warn-tint px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#FCD34D]">
                   Invite Required
                 </span>
               </div>
-              <p className="text-sm sm:text-base text-[#9AA3B2] leading-relaxed">
+              <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
                 Signed in as{" "}
-                <span className="font-mono text-[#F5F7FA]">
+                <span className="font-mono text-ink-primary">
                   {state.user.email}
                 </span>
                 . Join Early Access with this email to get notified as new
@@ -502,8 +505,8 @@ export default function Library() {
                 </a>
               </div>
             </div>
-            <div className="px-6 sm:px-8 py-4 border-t border-[#22262E] bg-[#16181D] flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-[#9AA3B2]">
+            <div className="px-6 sm:px-8 py-4 border-t border-suite-subtle bg-suite-sidebar flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-ink-secondary">
                 Remove your Google session and account record from this app:
               </p>
               <button
@@ -516,7 +519,7 @@ export default function Library() {
                     setNotice("Signed out and removed your account connection.");
                   })
                 }
-                className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg border border-[#F43F5E]/50 bg-[#2E131A] hover:bg-[#3F1923] text-xs font-semibold text-[#FDA4AF] transition-colors duration-150 disabled:opacity-40"
+                className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg border border-triage-remove/50 bg-triage-remove-tint hover:bg-[#3F1923] text-xs font-semibold text-[#FDA4AF] transition-colors duration-150 disabled:opacity-40"
               >
                 Disconnect &amp; delete account
               </button>
@@ -550,11 +553,11 @@ export default function Library() {
             )}
 
             {!state.playlists.length ? (
-              <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-6 sm:p-8 max-w-2xl">
-                <h2 className="font-display font-bold text-xl text-[#F5F7FA]">
+              <div className="rounded-xl border border-suite-hairline bg-suite-surface p-6 sm:p-8 max-w-2xl">
+                <h2 className="font-display font-bold text-xl text-ink-primary">
                   Start with a playlist you own
                 </h2>
-                <p className="mt-2 text-sm text-[#9AA3B2] leading-relaxed">
+                <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
                   Find your playlists, then choose one to import. Private
                   playlists are included when your account has access.
                 </p>
@@ -570,12 +573,12 @@ export default function Library() {
                 {sidebarOpen && (
                   <aside
                     aria-label="Playlists"
-                    className="rounded-xl border border-[#2A2E37] bg-[#16181D] overflow-hidden max-h-[34vh] lg:max-h-[calc(100vh-11rem)] lg:sticky lg:top-6 flex flex-col"
+                    className="rounded-xl border border-suite-hairline bg-suite-sidebar overflow-hidden max-h-[34vh] lg:max-h-[calc(100vh-11rem)] lg:sticky lg:top-6 flex flex-col"
                   >
-                    <h2 className="font-mono text-xs font-medium uppercase tracking-wider text-[#9AA3B2] px-4 py-3 border-b border-[#22262E] shrink-0">
+                    <h2 className="font-mono text-xs font-medium uppercase tracking-wider text-ink-secondary px-4 py-3 border-b border-suite-subtle shrink-0">
                       {state.playlists.length} playlists listed
                     </h2>
-                    <ul className="overflow-y-auto divide-y divide-[#22262E]">
+                    <ul className="overflow-y-auto divide-y divide-suite-subtle">
                       {state.playlists.map((item) => {
                         const isActive = selected === item.youtube_id;
                         return (
@@ -592,16 +595,16 @@ export default function Library() {
                                 setError("");
                               }}
                               aria-pressed={isActive}
-                              className={`text-left w-full px-4 py-3.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#FF4F1F] ${
+                              className={`text-left w-full px-4 py-3.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-signal ${
                                 isActive
-                                  ? "bg-[#1D2027]"
-                                  : "hover:bg-[#191B1F]"
+                                  ? "bg-suite-elevated"
+                                  : "hover:bg-suite-surface"
                               }`}
                             >
                               <span className="flex items-start gap-2.5">
                                 <span
                                   className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
-                                    isActive ? "bg-[#FF4F1F]" : "bg-[#3A404D]"
+                                    isActive ? "bg-signal" : "bg-suite-strong"
                                   }`}
                                   aria-hidden="true"
                                 />
@@ -609,25 +612,25 @@ export default function Library() {
                                   <span
                                     className={`font-semibold text-sm block break-words leading-snug ${
                                       isActive
-                                        ? "text-[#F5F7FA]"
+                                        ? "text-ink-primary"
                                         : "text-[#D4DAE4]"
                                     }`}
                                   >
                                     {item.title}
                                   </span>
-                                  <span className="text-xs text-[#9AA3B2] mt-1 block">
+                                  <span className="text-xs text-ink-secondary mt-1 block">
                                     {item.metadata_expired
                                       ? "Metadata expired · click Find my playlists"
                                       : `${item.source_item_count} on YouTube · ${item.privacy}`}
                                   </span>
                                   <span className="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs">
-                                    <span className="font-mono text-[11px] text-[#9AA3B2]">
+                                    <span className="font-mono text-[11px] text-ink-secondary">
                                       {item.active_import_id
                                         ? `${item.saved_count} saved`
                                         : "Not imported"}
                                     </span>
                                     {(item.saved_decision_count || 0) > 0 && (
-                                      <span className="px-1.5 py-0.5 rounded-md bg-[#0F291E] text-[#4ADE80] border border-[#22C55E]/35 font-mono text-[11px] font-medium">
+                                      <span className="px-1.5 py-0.5 rounded-md bg-triage-keep-tint text-[#4ADE80] border border-triage-keep/35 font-mono text-[11px] font-medium">
                                         {item.saved_decision_count} reviewed
                                       </span>
                                     )}
@@ -643,8 +646,8 @@ export default function Library() {
                 )}
 
                 {!playlist ? (
-                  <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-8 text-center">
-                    <p className="text-sm text-[#9AA3B2]">
+                  <div className="rounded-xl border border-suite-hairline bg-suite-surface p-8 text-center">
+                    <p className="text-sm text-ink-secondary">
                       Choose a playlist to view its saved entries.
                     </p>
                   </div>
@@ -657,11 +660,11 @@ export default function Library() {
                       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 min-w-0">
                         <h2
                           id="playlist-title"
-                          className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em] text-[#F5F7FA] break-words"
+                          className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em] text-ink-primary break-words"
                         >
                           {playlist.title}
                         </h2>
-                        <span className="font-mono text-xs text-[#9AA3B2]">
+                        <span className="font-mono text-xs text-ink-secondary">
                           {playlist.synced_at
                             ? `Verified · ${date(playlist.synced_at)}`
                             : "No saved snapshot yet"}
@@ -689,18 +692,18 @@ export default function Library() {
                     {job &&
                       ["queued", "running", "paused"].includes(job.state) && (
                         <div
-                          className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-4 mb-5 space-y-2.5"
+                          className="rounded-xl border border-suite-hairline bg-suite-surface p-4 mb-5 space-y-2.5"
                           role="status"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="font-semibold text-sm text-[#F5F7FA]">
+                            <p className="font-semibold text-sm text-ink-primary">
                               {job.state === "paused"
                                 ? "Import paused"
                                 : job.phase === "verify"
                                   ? "Verifying membership and order"
                                   : "Importing playlist"}
                             </p>
-                            <p className="font-mono text-xs text-[#9AA3B2] tabular-nums">
+                            <p className="font-mono text-xs text-ink-secondary tabular-nums">
                               {job.phase === "verify"
                                 ? job.verified_count
                                 : job.imported_count}{" "}
@@ -751,7 +754,7 @@ export default function Library() {
                               Cancel import
                             </button>
                           </div>
-                          <p className="text-xs text-[#9AA3B2]">
+                          <p className="text-xs text-ink-secondary">
                             Progress is saved. A refreshed snapshot appears
                             after verification completes.
                           </p>
@@ -770,14 +773,14 @@ export default function Library() {
                         }}
                       />
                     ) : (
-                      <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-6 text-sm text-[#9AA3B2] space-y-2.5">
+                      <div className="rounded-xl border border-suite-hairline bg-suite-surface p-6 text-sm text-ink-secondary space-y-2.5">
                         <p className="leading-relaxed">
                           {playlist.metadata_expired
                             ? "Cached YouTube metadata expired after 30 days, while your saved decisions and criteria were preserved. Refresh playlists or re-import to restore entries."
                             : "Import this playlist to save every entry and visually review the complete snapshot."}
                         </p>
                         {(playlist.saved_decision_count || 0) > 0 && (
-                          <p className="text-xs font-semibold text-[#F5F7FA]">
+                          <p className="text-xs font-semibold text-ink-primary">
                             {playlist.saved_decision_count} saved{" "}
                             {playlist.saved_decision_count === 1
                               ? "decision"

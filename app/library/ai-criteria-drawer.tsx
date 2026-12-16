@@ -97,21 +97,21 @@ export default function AiCriteriaDrawer({
 
   return (
     <section
-      className="rounded-xl border border-[#2A2E37] bg-[#191B1F] overflow-hidden"
+      className="rounded-xl border border-suite-hairline bg-suite-surface overflow-hidden"
       aria-label="AI review setup and status"
     >
       {/* Compact single-row status bar */}
       <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-md bg-[#232730] text-[#F5F7FA] border border-[#3A404D] shrink-0">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-md bg-suite-raised text-ink-primary border border-suite-strong shrink-0">
             AI Assist
           </span>
           {run ? (
-            <p className="text-sm text-[#9AA3B2] truncate">
+            <p className="text-sm text-ink-secondary truncate">
               {active ? (
                 <>
                   Analyzing{" "}
-                  <strong className="text-[#F5F7FA] font-mono tabular-nums">
+                  <strong className="text-ink-primary font-mono tabular-nums">
                     {run.total - run.pending}/{run.total}
                   </strong>
                   …
@@ -126,22 +126,22 @@ export default function AiCriteriaDrawer({
                 </span>
               ) : (
                 <>
-                  <strong className="text-[#F5F7FA] font-mono tabular-nums">
+                  <strong className="text-ink-primary font-mono tabular-nums">
                     {run.queues.attention}
                   </strong>{" "}
                   need attention ·{" "}
-                  <strong className="text-[#F5F7FA] font-mono tabular-nums">
+                  <strong className="text-ink-primary font-mono tabular-nums">
                     {run.queues.keep}
                   </strong>{" "}
                   likely keeps ·{" "}
-                  <span className="text-[#9AA3B2]">
+                  <span className="text-ink-secondary">
                     {run.approved + run.dismissed} reviewed
                   </span>
                 </>
               )}
             </p>
           ) : (
-            <p className="text-sm text-[#9AA3B2]">
+            <p className="text-sm text-ink-secondary">
               {aiState?.configured === false
                 ? "AI review is not configured on this server."
                 : "Set playlist criteria to prioritize attention & likely keeps."}
@@ -187,8 +187,8 @@ export default function AiCriteriaDrawer({
             onClick={onToggleOpen}
             className={`${buttonBase} text-xs px-3 py-1.5 font-mono ${
               open
-                ? "bg-[#232730] border-[#3A404D] text-[#F5F7FA]"
-                : "bg-[#16181D] text-[#F5F7FA]"
+                ? "bg-suite-raised border-suite-strong text-ink-primary"
+                : "bg-suite-sidebar text-ink-primary"
             }`}
           >
             {open ? "Hide AI setup" : "Criteria & AI setup"}
@@ -205,7 +205,7 @@ export default function AiCriteriaDrawer({
             max={Math.max(run.total, 1)}
             aria-label="AI review progress"
           />
-          <p className="text-xs text-[#9AA3B2]">
+          <p className="text-xs text-ink-secondary">
             Keep this tab open (or run the worker) while batches finish. You can
             already triage completed cards below.
           </p>
@@ -224,12 +224,12 @@ export default function AiCriteriaDrawer({
       {open && (
         <div
           id="ai-criteria-drawer-body"
-          className="border-t border-[#22262E] bg-[#16181D] p-4 sm:p-5 space-y-4"
+          className="border-t border-suite-subtle bg-suite-sidebar p-4 sm:p-5 space-y-4"
         >
           {error && (
             <div
               role="alert"
-              className="rounded-lg border border-[#F43F5E]/45 bg-[#2E131A] p-3 text-sm text-[#FDA4AF]"
+              className="rounded-lg border border-triage-remove/45 bg-triage-remove-tint p-3 text-sm text-[#FDA4AF]"
             >
               {error}
             </div>
@@ -237,7 +237,7 @@ export default function AiCriteriaDrawer({
           {notice && (
             <p
               role="status"
-              className="rounded-lg border border-[#22C55E]/40 bg-[#0F291E] p-3 text-sm text-[#4ADE80]"
+              className="rounded-lg border border-triage-keep/40 bg-triage-keep-tint p-3 text-sm text-[#4ADE80]"
             >
               {notice}
             </p>
@@ -245,14 +245,14 @@ export default function AiCriteriaDrawer({
           {differentCriteria && (
             <div
               role="status"
-              className="rounded-lg border border-[#F59E0B]/45 bg-[#2B200E] p-3 text-sm space-y-1"
+              className="rounded-lg border border-triage-warn/45 bg-triage-warn-tint p-3 text-sm space-y-1"
             >
               <p className="font-semibold text-[#FBBF24]">
                 {run?.legacy_scope
                   ? "Earlier results used outdated review rules."
                   : "These suggestions were generated with different criteria."}
               </p>
-              <p className="text-xs text-[#F5F7FA]/85">
+              <p className="text-xs text-ink-primary/85">
                 Save your criteria and start a new review to apply changes. Bulk
                 approval of stale suggestions is disabled; your manual decisions
                 stay intact.
@@ -263,11 +263,11 @@ export default function AiCriteriaDrawer({
           <div className="grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-5">
             {/* Left column: playlist purpose & scanner */}
             <div className="space-y-3">
-              <label className="block text-sm font-semibold text-[#F5F7FA]">
+              <label className="block text-sm font-semibold text-ink-primary">
                 Playlist purpose
                 {aiState?.criteria.title ? ` · ${aiState.criteria.title}` : ""}
                 <textarea
-                  className={`${controlBase} mt-2 font-normal bg-[#111214]`}
+                  className={`${controlBase} mt-2 font-normal bg-suite-canvas`}
                   rows={3}
                   maxLength={1500}
                   value={purpose}
@@ -331,7 +331,7 @@ export default function AiCriteriaDrawer({
                 {aiState && purpose.trim() !== aiState.criteria.purpose && (
                   <button
                     type="button"
-                    className="text-xs font-medium text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 px-2 min-h-[44px] sm:min-h-[36px] transition-colors duration-150"
+                    className="text-xs font-medium text-ink-secondary hover:text-ink-primary underline underline-offset-4 px-2 min-h-[44px] sm:min-h-[36px] transition-colors duration-150"
                     disabled={busy}
                     onClick={onPurposeReset}
                   >
@@ -339,7 +339,7 @@ export default function AiCriteriaDrawer({
                   </button>
                 )}
               </div>
-              <p className="text-xs text-[#9AA3B2] leading-relaxed">
+              <p className="text-xs text-ink-secondary leading-relaxed">
                 Optional scan samples up to 24 unprotected entries (1 API
                 request). Starting a review sends unprotected titles,
                 descriptions (up to 1,600 chars), creators, dates, and durations
@@ -348,14 +348,14 @@ export default function AiCriteriaDrawer({
             </div>
 
             {/* Right column: start run & run history */}
-            <div className="space-y-3 border-t lg:border-t-0 lg:border-l border-[#22262E] pt-4 lg:pt-0 lg:pl-5">
-              <p className="text-sm font-semibold text-[#F5F7FA]">
+            <div className="space-y-3 border-t lg:border-t-0 lg:border-l border-suite-subtle pt-4 lg:pt-0 lg:pl-5">
+              <p className="text-sm font-semibold text-ink-primary">
                 Run AI triage
               </p>
               {!aiState?.configured && (
-                <p role="status" className="text-xs text-[#9AA3B2]">
+                <p role="status" className="text-xs text-ink-secondary">
                   Configure{" "}
-                  <code className="font-mono text-[#F5F7FA] bg-[#1D2027] px-1.5 py-0.5 rounded">
+                  <code className="font-mono text-ink-primary bg-suite-elevated px-1.5 py-0.5 rounded">
                     OPENAI_API_KEY
                   </code>{" "}
                   on the server to enable AI review runs.
@@ -392,10 +392,10 @@ export default function AiCriteriaDrawer({
               </div>
 
               {aiState && aiState.runs.length > 0 && (
-                <label className="block text-xs font-medium text-[#9AA3B2] pt-1">
+                <label className="block text-xs font-medium text-ink-secondary pt-1">
                   Review run history
                   <select
-                    className={`${controlBase} mt-1.5 text-xs bg-[#111214]`}
+                    className={`${controlBase} mt-1.5 text-xs bg-suite-canvas`}
                     value={runChoice || run?.id || ""}
                     disabled={busy}
                     onChange={(e) => onRunChoiceChange(e.target.value)}
@@ -410,8 +410,8 @@ export default function AiCriteriaDrawer({
               )}
 
               {run && (
-                <details className="text-xs text-[#9AA3B2] pt-1">
-                  <summary className="cursor-pointer font-medium text-[#F5F7FA]">
+                <details className="text-xs text-ink-secondary pt-1">
+                  <summary className="cursor-pointer font-medium text-ink-primary">
                     Run stats &amp; safety notes
                   </summary>
                   <div className="mt-2 space-y-1.5 font-mono text-[11px]">
@@ -425,7 +425,7 @@ export default function AiCriteriaDrawer({
                       {run.dismissed} dismissed · {run.skipped} skipped ·{" "}
                       {run.pending} pending
                     </p>
-                    <p className="font-sans text-xs text-[#9AA3B2]">
+                    <p className="font-sans text-xs text-ink-secondary">
                       Protected (Keep) entries are skipped. Age alone never
                       triggers removal; YouTube is never modified here.
                     </p>
@@ -443,28 +443,28 @@ export default function AiCriteriaDrawer({
 
           {scan && (
             <div
-              className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-4 space-y-3"
+              className="rounded-xl border border-suite-hairline bg-suite-surface p-4 space-y-3"
               aria-label="Suggested playlist criteria"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-semibold text-sm text-[#F5F7FA]">
+                <p className="font-semibold text-sm text-ink-primary">
                   Choose a direction for this playlist
                 </p>
-                <span className="font-mono text-xs text-[#9AA3B2]">
+                <span className="font-mono text-xs text-ink-secondary">
                   Sampled {scan.sampled} of {scan.eligible} eligible entries
                 </span>
               </div>
-              <p className="text-sm text-[#9AA3B2]">{scan.summary}</p>
+              <p className="text-sm text-ink-secondary">{scan.summary}</p>
               <div className="grid lg:grid-cols-3 gap-3">
                 {scan.proposals.map((p) => (
                   <div
                     key={p.label}
-                    className="rounded-lg border border-[#2A2E37] bg-[#16181D] p-3.5 flex flex-col gap-2"
+                    className="rounded-lg border border-suite-hairline bg-suite-sidebar p-3.5 flex flex-col gap-2"
                   >
-                    <h4 className="font-semibold text-sm text-[#F5F7FA]">
+                    <h4 className="font-semibold text-sm text-ink-primary">
                       {p.label}
                     </h4>
-                    <p className="text-xs text-[#9AA3B2]">{p.reason}</p>
+                    <p className="text-xs text-ink-secondary">{p.reason}</p>
                     <p className="text-xs text-[#D4DAE4] grow leading-relaxed">
                       {p.purpose}
                     </p>

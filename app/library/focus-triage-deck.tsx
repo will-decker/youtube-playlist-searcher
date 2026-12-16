@@ -526,13 +526,13 @@ export default function FocusTriageDeck({
                 }}
                 className={`min-h-[44px] sm:min-h-[34px] rounded-lg border px-3 py-1.5 text-xs sm:text-sm font-medium flex items-center gap-2 transition-colors duration-150 ${
                   active
-                    ? "border-[#3A404D] bg-[#232730] text-[#F5F7FA]"
-                    : "border-[#22262E] bg-[#16181D] text-[#9AA3B2] hover:text-[#F5F7FA] hover:border-[#2A2E37]"
+                    ? "border-suite-strong bg-suite-raised text-ink-primary"
+                    : "border-suite-subtle bg-suite-sidebar text-ink-secondary hover:text-ink-primary hover:border-suite-hairline"
                 }`}
               >
                 {active && (
                   <span
-                    className="w-1.5 h-1.5 rounded-full bg-[#FF4F1F] shrink-0"
+                    className="w-1.5 h-1.5 rounded-full bg-signal shrink-0"
                     aria-hidden="true"
                   />
                 )}
@@ -540,8 +540,8 @@ export default function FocusTriageDeck({
                 <span
                   className={`px-1.5 py-0.5 rounded font-mono text-xs tabular-nums ${
                     active
-                      ? "bg-[#111214] text-[#F5F7FA]"
-                      : "bg-[#191B1F] text-[#9AA3B2]"
+                      ? "bg-suite-canvas text-ink-primary"
+                      : "bg-suite-surface text-ink-secondary"
                   }`}
                 >
                   {q.count}
@@ -554,7 +554,7 @@ export default function FocusTriageDeck({
         {activeQueue.id === "ai:keep" && activeQueue.count > 4 && (
           <button
             type="button"
-            className="text-xs font-medium text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 transition-colors duration-150"
+            className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs font-medium text-ink-secondary hover:text-ink-primary underline underline-offset-4 transition-colors duration-150"
             onClick={() => onSwitchToGrid({ source: "ai", aiFilter: "keep" })}
           >
             Batch-approve in Visual Grid →
@@ -577,53 +577,53 @@ export default function FocusTriageDeck({
               <span
                 key={i}
                 className={`h-1.5 w-4 sm:w-5 rounded-full transition-colors duration-150 ${
-                  i < sprintTotal ? "bg-[#FF4F1F]" : "bg-[#2A2E37]"
+                  i < sprintTotal ? "bg-signal" : "bg-suite-hairline"
                 }`}
               />
             ))}
           </div>
-          <span className="font-mono text-xs text-[#9AA3B2] tabular-nums shrink-0">
+          <span className="font-mono text-xs text-ink-secondary tabular-nums shrink-0">
             Sprint {Math.min(sprintTotal, SPRINT_GOAL)} / {SPRINT_GOAL}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[#9AA3B2]">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-ink-secondary">
           {total > 0 && !sprintComplete && (
-            <span className="font-mono font-medium text-[#F5F7FA] tabular-nums">
+            <span className="font-mono font-medium text-ink-primary tabular-nums">
               Card {Math.min(globalPosition, total)} of {total}
             </span>
           )}
-          <span className="hidden lg:inline-flex items-center gap-2 font-mono text-[11px] text-[#9AA3B2]">
+          <span className="hidden lg:inline-flex items-center gap-2 font-mono text-[11px] text-ink-secondary">
             <span>
-              <kbd className="px-1.5 py-0.5 rounded bg-[#1D2027] border border-[#2A2E37] text-[#F5F7FA]">
+              <kbd className="px-1.5 py-0.5 rounded bg-suite-elevated border border-suite-hairline text-ink-primary">
                 K
               </kbd>{" "}
               Keep
             </span>
             <span>·</span>
             <span>
-              <kbd className="px-1.5 py-0.5 rounded bg-[#1D2027] border border-[#2A2E37] text-[#F5F7FA]">
+              <kbd className="px-1.5 py-0.5 rounded bg-suite-elevated border border-suite-hairline text-ink-primary">
                 L
               </kbd>{" "}
               Later
             </span>
             <span>·</span>
             <span>
-              <kbd className="px-1.5 py-0.5 rounded bg-[#1D2027] border border-[#2A2E37] text-[#F5F7FA]">
+              <kbd className="px-1.5 py-0.5 rounded bg-suite-elevated border border-suite-hairline text-ink-primary">
                 R
               </kbd>{" "}
               Remove
             </span>
             <span>·</span>
             <span>
-              <kbd className="px-1.5 py-0.5 rounded bg-[#1D2027] border border-[#2A2E37] text-[#F5F7FA]">
+              <kbd className="px-1.5 py-0.5 rounded bg-suite-elevated border border-suite-hairline text-ink-primary">
                 Space
               </kbd>{" "}
               Play
             </span>
             <span>·</span>
             <span>
-              <kbd className="px-1.5 py-0.5 rounded bg-[#1D2027] border border-[#2A2E37] text-[#F5F7FA]">
+              <kbd className="px-1.5 py-0.5 rounded bg-suite-elevated border border-suite-hairline text-ink-primary">
                 Z
               </kbd>{" "}
               Undo
@@ -635,7 +635,7 @@ export default function FocusTriageDeck({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-[#F43F5E]/45 bg-[#2E131A] p-3.5 text-sm text-[#FDA4AF]"
+          className="rounded-xl border border-triage-remove/45 bg-triage-remove-tint p-3.5 text-sm text-[#FDA4AF]"
         >
           {error}
         </div>
@@ -645,7 +645,7 @@ export default function FocusTriageDeck({
       {undoRecord && (
         <div
           role="status"
-          className="rounded-xl border border-[#22C55E]/40 bg-[#0F291E] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-sm text-[#F5F7FA]"
+          className="rounded-xl border border-triage-keep/40 bg-triage-keep-tint px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-primary"
         >
           <span className="truncate">
             {undoRecord.savedDecision === "dismissed" ? (
@@ -675,31 +675,31 @@ export default function FocusTriageDeck({
 
       {/* Sprint checkpoint celebration */}
       {sprintComplete ? (
-        <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-6 sm:p-8 space-y-5 text-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FF4F1F]/40 bg-[#2B1611] px-3 py-1 font-mono text-xs font-medium uppercase tracking-wider text-[#FF7A56]">
+        <div className="rounded-xl border border-suite-hairline bg-suite-surface p-6 sm:p-8 space-y-5 text-center">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-signal/40 bg-signal-tint px-3 py-1 font-mono text-xs font-medium uppercase tracking-wider text-[#FF7A56]">
             Sprint Complete
           </div>
           <div>
-            <h3 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em] text-[#F5F7FA]">
+            <h3 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em] text-ink-primary">
               {SPRINT_GOAL} decisions done — great pace.
             </h3>
-            <p className="text-sm text-[#9AA3B2] mt-2 max-w-lg mx-auto">
+            <p className="text-sm text-ink-secondary mt-2 max-w-lg mx-auto">
               Everything is saved to your library (YouTube untouched). Good
               place to pause or roll into the next 10.
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-2.5 text-xs font-mono font-medium">
-            <span className="px-3 py-1.5 rounded-lg bg-[#0F291E] text-[#4ADE80] border border-[#22C55E]/40">
+            <span className="px-3 py-1.5 rounded-lg bg-triage-keep-tint text-[#4ADE80] border border-triage-keep/40">
               {sprint.keep} Keep
             </span>
-            <span className="px-3 py-1.5 rounded-lg bg-[#0E2433] text-[#7DD3FC] border border-[#38BDF8]/40">
+            <span className="px-3 py-1.5 rounded-lg bg-triage-later-tint text-[#7DD3FC] border border-triage-later/40">
               {sprint.later} Later
             </span>
-            <span className="px-3 py-1.5 rounded-lg bg-[#2E131A] text-[#FDA4AF] border border-[#F43F5E]/40">
+            <span className="px-3 py-1.5 rounded-lg bg-triage-remove-tint text-[#FDA4AF] border border-triage-remove/40">
               {sprint.remove} Removal
             </span>
             {sprint.dismissed > 0 && (
-              <span className="px-3 py-1.5 rounded-lg bg-[#1D2027] text-[#9AA3B2] border border-[#2A2E37]">
+              <span className="px-3 py-1.5 rounded-lg bg-suite-elevated text-ink-secondary border border-suite-hairline">
                 {sprint.dismissed} Dismissed
               </span>
             )}
@@ -724,17 +724,17 @@ export default function FocusTriageDeck({
           </div>
         </div>
       ) : loading && !current ? (
-        <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-10 text-center">
-          <p role="status" className="text-sm text-[#9AA3B2]">
+        <div className="rounded-xl border border-suite-hairline bg-suite-surface p-10 text-center">
+          <p role="status" className="text-sm text-ink-secondary">
             Loading visual triage deck…
           </p>
         </div>
       ) : !current ? (
-        <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-6 sm:p-8 text-center space-y-4">
-          <h3 className="font-display font-bold text-xl tracking-[-0.02em] text-[#F5F7FA]">
+        <div className="rounded-xl border border-suite-hairline bg-suite-surface p-6 sm:p-8 text-center space-y-4">
+          <h3 className="font-display font-bold text-xl tracking-[-0.02em] text-ink-primary">
             {activeQueue.label} queue is clear
           </h3>
-          <p className="text-sm text-[#9AA3B2] max-w-md mx-auto">
+          <p className="text-sm text-ink-secondary max-w-md mx-auto">
             {activeQueue.source === "ai" && run?.pending
               ? "AI analysis is still processing remaining entries. Check back in a few seconds."
               : "Pick another queue above, switch to the Visual Grid to scan the whole playlist, or run an AI review."}
@@ -779,13 +779,13 @@ export default function FocusTriageDeck({
       ) : (
         /* Hero Visual Triage Card */
         <article
-          className="rounded-xl border border-[#2A2E37] bg-[#191B1F] overflow-hidden"
+          className="rounded-xl border border-suite-hairline bg-suite-surface overflow-hidden"
           aria-label={`Triage card for entry ${current.position + 1}`}
         >
           <div className="grid lg:grid-cols-[minmax(0,1.18fr)_minmax(0,1fr)]">
             {/* Media stage */}
             <div className="bg-[#0B0C0E] flex flex-col p-4 sm:p-5 gap-3">
-              <div className="aspect-video w-full relative overflow-hidden rounded-lg bg-[#111214] border border-[#22262E]">
+              <div className="aspect-video w-full relative overflow-hidden rounded-lg bg-suite-canvas border border-suite-subtle">
                 {playing && current.video_id ? (
                   <iframe
                     key={current.video_id}
@@ -804,11 +804,11 @@ export default function FocusTriageDeck({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center text-[#9AA3B2] p-6 text-center bg-[#16181D]">
-                        <span className="font-display font-semibold text-base text-[#F5F7FA]">
+                      <div className="w-full h-full flex flex-col items-center justify-center text-ink-secondary p-6 text-center bg-suite-sidebar">
+                        <span className="font-display font-semibold text-base text-ink-primary">
                           No thumbnail available
                         </span>
-                        <span className="text-xs mt-1 text-[#9AA3B2]">
+                        <span className="text-xs mt-1 text-ink-secondary">
                           {current.availability !== "available"
                             ? "Video metadata was unavailable during import."
                             : "Preview video or inspect title/metadata."}
@@ -818,16 +818,16 @@ export default function FocusTriageDeck({
 
                     {/* Top-left overlays */}
                     <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                      <span className="px-2 py-0.5 rounded-md bg-[#111214]/90 text-[#F5F7FA] font-mono text-xs font-medium border border-[#2A2E37]">
+                      <span className="px-2 py-0.5 rounded-md bg-suite-canvas/90 text-ink-primary font-mono text-xs font-medium border border-suite-hairline">
                         #{current.position + 1}
                       </span>
                       {current.availability !== "available" && (
-                        <span className="px-2 py-0.5 rounded-md bg-[#2B200E]/95 text-[#FBBF24] text-xs font-medium border border-[#F59E0B]/45">
+                        <span className="px-2 py-0.5 rounded-md bg-triage-warn-tint/95 text-[#FBBF24] text-xs font-medium border border-triage-warn/45">
                           Unavailable
                         </span>
                       )}
                       {(current.duplicate_count || 0) > 1 && (
-                        <span className="px-2 py-0.5 rounded-md bg-[#1D2027]/95 text-[#F5F7FA] font-mono text-xs font-medium border border-[#3A404D]">
+                        <span className="px-2 py-0.5 rounded-md bg-suite-elevated/95 text-ink-primary font-mono text-xs font-medium border border-suite-strong">
                           {current.duplicate_count}× in playlist
                         </span>
                       )}
@@ -835,7 +835,7 @@ export default function FocusTriageDeck({
 
                     {/* Bottom-right duration badge */}
                     {durationLabel && (
-                      <span className="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-[#111214]/90 text-[#F5F7FA] font-mono text-xs font-medium border border-[#2A2E37]">
+                      <span className="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-suite-canvas/90 text-ink-primary font-mono text-xs font-medium border border-suite-hairline">
                         {durationLabel}
                       </span>
                     )}
@@ -848,7 +848,7 @@ export default function FocusTriageDeck({
                         aria-label={`Play preview of ${current.title}`}
                         className="absolute inset-0 flex items-center justify-center bg-black/25 hover:bg-black/40 transition-colors duration-150 group"
                       >
-                        <span className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#191B1F]/90 group-hover:bg-[#232730] border border-[#3A404D] group-hover:border-[#FF4F1F] text-[#FF4F1F] transition-colors duration-150">
+                        <span className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-suite-surface/90 group-hover:bg-suite-raised border border-suite-strong group-hover:border-signal text-signal transition-colors duration-150">
                           <svg
                             viewBox="0 0 24 24"
                             fill="currentColor"
@@ -865,10 +865,10 @@ export default function FocusTriageDeck({
               </div>
 
               {/* Compact meta strip below video */}
-              <div className="text-xs text-[#9AA3B2] flex flex-wrap items-center justify-between gap-2 px-1">
+              <div className="text-xs text-ink-secondary flex flex-wrap items-center justify-between gap-2 px-1">
                 <span>
                   Published{" "}
-                  <strong className="text-[#F5F7FA] font-medium">
+                  <strong className="text-ink-primary font-medium">
                     {formatDate(current.published_at)}
                   </strong>{" "}
                   · Added {formatDate(current.added_at)}
@@ -877,7 +877,7 @@ export default function FocusTriageDeck({
                   {playing && (
                     <button
                       type="button"
-                      className="underline underline-offset-4 text-[#FF7A56] hover:text-[#FF4F1F] font-medium"
+                      className="inline-flex items-center min-h-[44px] sm:min-h-0 underline underline-offset-4 text-[#FF7A56] hover:text-signal font-medium"
                       onClick={() => setPlaying(false)}
                     >
                       Show thumbnail
@@ -888,7 +888,7 @@ export default function FocusTriageDeck({
                       href={youtubeWatchUrl(current.video_id)}
                       target="_blank"
                       rel="noreferrer"
-                      className="underline underline-offset-4 text-[#9AA3B2] hover:text-[#F5F7FA] font-medium transition-colors duration-150"
+                      className="inline-flex items-center min-h-[44px] sm:min-h-0 underline underline-offset-4 text-ink-secondary hover:text-ink-primary font-medium transition-colors duration-150"
                     >
                       YouTube ↗
                     </a>
@@ -898,7 +898,7 @@ export default function FocusTriageDeck({
             </div>
 
             {/* Right column: title, AI verdict & context */}
-            <div className="p-5 sm:p-6 flex flex-col justify-between gap-4 border-t lg:border-t-0 lg:border-l border-[#22262E]">
+            <div className="p-5 sm:p-6 flex flex-col justify-between gap-4 border-t lg:border-t-0 lg:border-l border-suite-subtle">
               <div className="space-y-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-2.5">
@@ -908,12 +908,12 @@ export default function FocusTriageDeck({
                       Saved: {decisionStyles[current.decision].label}
                     </span>
                     {durationLabel && (
-                      <span className="text-xs font-mono text-[#9AA3B2]">
+                      <span className="text-xs font-mono text-ink-secondary">
                         {durationLabel}
                       </span>
                     )}
                   </div>
-                  <h3 className="font-display font-bold text-xl sm:text-2xl tracking-[-0.02em] leading-snug text-[#F5F7FA] break-words">
+                  <h3 className="font-display font-bold text-xl sm:text-2xl tracking-[-0.02em] leading-snug text-ink-primary break-words">
                     {current.video_id ? (
                       <a
                         href={youtubeWatchUrl(current.video_id)}
@@ -927,37 +927,37 @@ export default function FocusTriageDeck({
                       current.title
                     )}
                   </h3>
-                  <p className="text-sm text-[#9AA3B2] mt-1.5">
+                  <p className="text-sm text-ink-secondary mt-1.5">
                     {current.uploader || "Creator unknown"}
                   </p>
                 </div>
 
                 {/* AI Take box */}
                 {current.assessment && (
-                  <div className="rounded-lg border border-[#2A2E37] bg-[#16181D] p-4 space-y-2.5">
+                  <div className="rounded-lg border border-suite-hairline bg-suite-sidebar p-4 space-y-2.5">
                     <div className="flex flex-wrap items-center gap-1.5 text-xs">
                       <span
                         className={`font-medium px-2 py-0.5 rounded-md border ${
                           current.assessment.flag === "relevant"
-                            ? "bg-[#0F291E] text-[#4ADE80] border-[#22C55E]/40"
-                            : "bg-[#2B200E] text-[#FBBF24] border-[#F59E0B]/45"
+                            ? "bg-triage-keep-tint text-[#4ADE80] border-triage-keep/40"
+                            : "bg-triage-warn-tint text-[#FBBF24] border-triage-warn/45"
                         }`}
                       >
                         {aiFlags[current.assessment.flag]}
                       </span>
-                      <span className="px-2 py-0.5 rounded-md bg-[#1D2027] border border-[#2A2E37] text-[#F5F7FA] font-medium">
+                      <span className="px-2 py-0.5 rounded-md bg-suite-elevated border border-suite-hairline text-ink-primary font-medium">
                         AI pick:{" "}
                         {decisionLabels[current.assessment.suggestedDecision]}
                       </span>
-                      <span className="px-2 py-0.5 rounded-md bg-[#191B1F] text-[#9AA3B2] font-mono text-[11px]">
+                      <span className="px-2 py-0.5 rounded-md bg-suite-surface text-ink-secondary font-mono text-[11px]">
                         {current.assessment.confidence} confidence
                       </span>
                     </div>
                     <p className="text-sm leading-relaxed text-[#D4DAE4]">
                       {current.assessment.explanation}
                     </p>
-                    <details className="text-xs text-[#9AA3B2] pt-1 border-t border-[#22262E]">
-                      <summary className="cursor-pointer font-medium text-[#F5F7FA] pt-2">
+                    <details className="text-xs text-ink-secondary pt-1 border-t border-suite-subtle">
+                      <summary className="cursor-pointer font-medium text-ink-primary pt-2">
                         Evidence &amp; notes (
                         {current.assessment.evidence.length})
                       </summary>
@@ -965,9 +965,9 @@ export default function FocusTriageDeck({
                         {current.assessment.evidence.map((ev, i) => (
                           <blockquote
                             key={i}
-                            className="border-l border-[#3A404D] pl-3 break-words text-[#D4DAE4]"
+                            className="border-l border-suite-strong pl-3 break-words text-[#D4DAE4]"
                           >
-                            <span className="font-semibold capitalize text-[#F5F7FA]">
+                            <span className="font-semibold capitalize text-ink-primary">
                               {ev.field}:
                             </span>{" "}
                             “{ev.quote}”
@@ -983,7 +983,7 @@ export default function FocusTriageDeck({
                                 href={ref.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="underline underline-offset-4 font-medium text-[#F5F7FA]"
+                                className="underline underline-offset-4 font-medium text-ink-primary"
                               >
                                 {ref.title}
                               </a>{" "}
@@ -991,7 +991,7 @@ export default function FocusTriageDeck({
                             </p>
                           ) : null;
                         })}
-                        <p className="text-[#9AA3B2]">
+                        <p className="text-ink-secondary">
                           Based on metadata only; video was not watched. Age
                           alone does not prove obsolescence.
                         </p>
@@ -1004,7 +1004,7 @@ export default function FocusTriageDeck({
                 {current.description && (
                   <div className="space-y-1.5">
                     <p
-                      className={`text-xs text-[#9AA3B2] leading-relaxed break-words whitespace-pre-line ${
+                      className={`text-xs text-ink-secondary leading-relaxed break-words whitespace-pre-line ${
                         showFullDesc ? "max-h-40 overflow-y-auto" : "line-clamp-3"
                       }`}
                     >
@@ -1013,7 +1013,7 @@ export default function FocusTriageDeck({
                     {current.description.length > 160 && (
                       <button
                         type="button"
-                        className="text-xs font-medium underline underline-offset-4 text-[#9AA3B2] hover:text-[#F5F7FA] transition-colors duration-150"
+                        className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs font-medium underline underline-offset-4 text-ink-secondary hover:text-ink-primary transition-colors duration-150"
                         onClick={() => setShowFullDesc((v) => !v)}
                       >
                         {showFullDesc ? "Show less" : "Read more"}
@@ -1026,7 +1026,7 @@ export default function FocusTriageDeck({
           </div>
 
           {/* Tactile bottom action dock */}
-          <div className="border-t border-[#22262E] bg-[#16181D] p-4 space-y-3">
+          <div className="border-t border-suite-subtle bg-suite-sidebar p-4 space-y-3">
             {current.decision === "keep" ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 {confirmUnprotect ? (
@@ -1038,7 +1038,7 @@ export default function FocusTriageDeck({
                       <button
                         type="button"
                         disabled={busy}
-                        className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#F59E0B]/50 bg-[#2B200E] hover:bg-[#3A2B12] px-3.5 py-2 text-sm font-semibold text-[#FBBF24] transition-colors duration-150"
+                        className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] rounded-lg border border-triage-warn/50 bg-triage-warn-tint hover:bg-[#3A2B12] px-3.5 py-2 text-sm font-semibold text-[#FBBF24] transition-colors duration-150"
                         onClick={() => applyDecision("unreviewed")}
                       >
                         Confirm unprotect
@@ -1099,12 +1099,12 @@ export default function FocusTriageDeck({
                     <span className="flex items-center gap-2">
                       <span className="text-[#4ADE80]">Keep / protect</span>
                       {aiPick === "keep" && (
-                        <span className="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#22C55E]/20 text-[#4ADE80] border border-[#22C55E]/40">
+                        <span className="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-triage-keep/20 text-[#4ADE80] border border-triage-keep/40">
                           AI pick
                         </span>
                       )}
                     </span>
-                    <kbd className="hidden sm:inline text-xs font-mono px-1.5 py-0.5 rounded bg-[#111214]/70 border border-[#22C55E]/40 text-[#4ADE80]">
+                    <kbd className="hidden sm:inline text-xs font-mono px-1.5 py-0.5 rounded bg-suite-canvas/70 border border-triage-keep/40 text-[#4ADE80]">
                       K
                     </kbd>
                   </button>
@@ -1118,12 +1118,12 @@ export default function FocusTriageDeck({
                     <span className="flex items-center gap-2">
                       <span className="text-[#7DD3FC]">Review later</span>
                       {aiPick === "later" && (
-                        <span className="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#38BDF8]/20 text-[#7DD3FC] border border-[#38BDF8]/40">
+                        <span className="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-triage-later/20 text-[#7DD3FC] border border-triage-later/40">
                           AI pick
                         </span>
                       )}
                     </span>
-                    <kbd className="hidden sm:inline text-xs font-mono px-1.5 py-0.5 rounded bg-[#111214]/70 border border-[#38BDF8]/40 text-[#7DD3FC]">
+                    <kbd className="hidden sm:inline text-xs font-mono px-1.5 py-0.5 rounded bg-suite-canvas/70 border border-triage-later/40 text-[#7DD3FC]">
                       L
                     </kbd>
                   </button>
@@ -1137,19 +1137,19 @@ export default function FocusTriageDeck({
                     <span className="flex items-center gap-2">
                       <span className="text-[#FDA4AF]">Removal candidate</span>
                       {aiPick === "remove" && (
-                        <span className="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F43F5E]/20 text-[#FDA4AF] border border-[#F43F5E]/40">
+                        <span className="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-triage-remove/20 text-[#FDA4AF] border border-triage-remove/40">
                           AI pick
                         </span>
                       )}
                     </span>
-                    <kbd className="hidden sm:inline text-xs font-mono px-1.5 py-0.5 rounded bg-[#111214]/70 border border-[#F43F5E]/40 text-[#FDA4AF]">
+                    <kbd className="hidden sm:inline text-xs font-mono px-1.5 py-0.5 rounded bg-suite-canvas/70 border border-triage-remove/40 text-[#FDA4AF]">
                       R
                     </kbd>
                   </button>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                  <span className="text-[#9AA3B2]">
+                  <span className="text-ink-secondary">
                     Saves to your library only — YouTube is not modified.
                   </span>
                   <div className="flex flex-wrap items-center gap-3">
@@ -1157,7 +1157,7 @@ export default function FocusTriageDeck({
                       <button
                         type="button"
                         disabled={busy}
-                        className="font-medium text-[#9AA3B2] hover:text-[#F5F7FA] underline underline-offset-4 min-h-[44px] sm:min-h-0 inline-flex items-center transition-colors duration-150"
+                        className="font-medium text-ink-secondary hover:text-ink-primary underline underline-offset-4 min-h-[44px] sm:min-h-0 inline-flex items-center transition-colors duration-150"
                         onClick={() => applyDecision("dismiss")}
                       >
                         Dismiss AI suggestion
@@ -1166,7 +1166,7 @@ export default function FocusTriageDeck({
                     <button
                       type="button"
                       disabled={busy || (index === 0 && page === 1)}
-                      className="font-medium text-[#9AA3B2] hover:text-[#F5F7FA] disabled:opacity-40 min-h-[44px] sm:min-h-0 inline-flex items-center transition-colors duration-150"
+                      className="font-medium text-ink-secondary hover:text-ink-primary disabled:opacity-40 min-h-[44px] sm:min-h-0 inline-flex items-center transition-colors duration-150"
                       onClick={stepPrev}
                     >
                       ← Previous
@@ -1174,7 +1174,7 @@ export default function FocusTriageDeck({
                     <button
                       type="button"
                       disabled={busy || globalPosition >= total}
-                      className="font-medium text-[#F5F7FA] hover:text-[#FF7A56] disabled:opacity-40 min-h-[44px] sm:min-h-0 inline-flex items-center transition-colors duration-150"
+                      className="font-medium text-ink-primary hover:text-[#FF7A56] disabled:opacity-40 min-h-[44px] sm:min-h-0 inline-flex items-center transition-colors duration-150"
                       onClick={stepNext}
                     >
                       Skip for now →

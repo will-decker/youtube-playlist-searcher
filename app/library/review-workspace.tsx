@@ -228,12 +228,12 @@ export default function ReviewWorkspace({
       {/* Compact Visual Progress Overview */}
       {summary && (
         <div
-          className="rounded-xl border border-[#2A2E37] bg-[#191B1F] px-4 py-3 space-y-2.5"
+          className="rounded-xl border border-suite-hairline bg-suite-surface px-4 py-3 space-y-2.5"
           aria-label="Review progress"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs sm:text-sm font-medium text-[#F5F7FA] tabular-nums">
+              <span className="font-mono text-xs sm:text-sm font-medium text-ink-primary tabular-nums">
                 {reviewedCount} / {total} triaged ({reviewedPct}%)
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -246,7 +246,7 @@ export default function ReviewWorkspace({
                         setBrowseDecisionFilter(key);
                         setMode("browse");
                       }}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium hover:brightness-110 transition-colors duration-150 ${decisionStyles[key].badge}`}
+                      className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 rounded-md px-2.5 sm:px-2 py-1 text-xs font-medium hover:brightness-110 transition-colors duration-150 ${decisionStyles[key].badge}`}
                     >
                       <span>{label}</span>
                       <span className="tabular-nums font-mono font-semibold">
@@ -257,13 +257,13 @@ export default function ReviewWorkspace({
                 )}
               </div>
             </div>
-            <span className="text-xs text-[#9AA3B2] hidden xl:inline">
+            <span className="text-xs text-ink-secondary hidden xl:inline">
               Saved locally · YouTube unchanged
             </span>
           </div>
 
           {/* Segmented progress bar */}
-          <div className="h-1.5 w-full rounded-full bg-[#22262E] flex overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-suite-subtle flex overflow-hidden">
             {total > 0 &&
               (["keep", "later", "remove"] as const).map((key) => {
                 const count = summary[key];
@@ -272,7 +272,7 @@ export default function ReviewWorkspace({
                   <div
                     key={key}
                     style={{ width: `${(count / total) * 100}%` }}
-                    className={`${decisionStyles[key].bar} h-full border-r border-[#111214]/60 last:border-r-0 transition-[width] duration-200`}
+                    className={`${decisionStyles[key].bar} h-full border-r border-suite-canvas/60 last:border-r-0 transition-[width] duration-200`}
                     title={`${decisionLabels[key]}: ${count}`}
                   />
                 );
@@ -334,7 +334,7 @@ export default function ReviewWorkspace({
 
       {/* Clean Underline Mode Tabs */}
       <div
-        className="flex flex-wrap items-center gap-1 sm:gap-2 border-b border-[#2A2E37]"
+        className="flex flex-wrap items-center gap-1 sm:gap-2 border-b border-suite-hairline"
         role="tablist"
         aria-label="Review workspace views"
       >
@@ -345,8 +345,8 @@ export default function ReviewWorkspace({
           onClick={() => setMode("triage")}
           className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm border-b-2 -mb-px transition-colors duration-150 ${
             mode === "triage"
-              ? "border-[#FF4F1F] text-[#F5F7FA] font-semibold"
-              : "border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] hover:border-[#3A404D] font-medium"
+              ? "border-signal text-ink-primary font-semibold"
+              : "border-transparent text-ink-secondary hover:text-ink-primary hover:border-suite-strong font-medium"
           }`}
         >
           Focus Triage
@@ -359,8 +359,8 @@ export default function ReviewWorkspace({
           onClick={() => setMode("browse")}
           className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm border-b-2 -mb-px transition-colors duration-150 ${
             mode === "browse"
-              ? "border-[#FF4F1F] text-[#F5F7FA] font-semibold"
-              : "border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] hover:border-[#3A404D] font-medium"
+              ? "border-signal text-ink-primary font-semibold"
+              : "border-transparent text-ink-secondary hover:text-ink-primary hover:border-suite-strong font-medium"
           }`}
         >
           Visual Browse
@@ -374,13 +374,13 @@ export default function ReviewWorkspace({
             onClick={() => setMode("ai-grid")}
             className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm border-b-2 -mb-px flex items-center gap-2 transition-colors duration-150 ${
               mode === "ai-grid"
-                ? "border-[#FF4F1F] text-[#F5F7FA] font-semibold"
-                : "border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] hover:border-[#3A404D] font-medium"
+                ? "border-signal text-ink-primary font-semibold"
+                : "border-transparent text-ink-secondary hover:text-ink-primary hover:border-suite-strong font-medium"
             }`}
           >
             <span>AI Batch Grid</span>
             {run.ready > 0 && (
-              <span className="px-1.5 py-0.5 rounded-md font-mono text-xs bg-[#232730] text-[#F5F7FA] border border-[#3A404D] tabular-nums">
+              <span className="px-1.5 py-0.5 rounded-md font-mono text-xs bg-suite-raised text-ink-primary border border-suite-strong tabular-nums">
                 {run.ready}
               </span>
             )}
@@ -394,13 +394,13 @@ export default function ReviewWorkspace({
           onClick={() => setMode("copy")}
           className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm border-b-2 -mb-px flex items-center gap-2 sm:ml-auto transition-colors duration-150 ${
             mode === "copy"
-              ? "border-[#FF4F1F] text-[#F5F7FA] font-semibold"
-              : "border-transparent text-[#9AA3B2] hover:text-[#F5F7FA] hover:border-[#3A404D] font-medium"
+              ? "border-signal text-ink-primary font-semibold"
+              : "border-transparent text-ink-secondary hover:text-ink-primary hover:border-suite-strong font-medium"
           }`}
         >
           <span>Apply / Copy</span>
           {(summary?.keep ?? 0) > 0 && (
-            <span className="px-1.5 py-0.5 rounded-md font-mono text-xs tabular-nums bg-[#0F291E] text-[#4ADE80] border border-[#22C55E]/40">
+            <span className="px-1.5 py-0.5 rounded-md font-mono text-xs tabular-nums bg-triage-keep-tint text-[#4ADE80] border border-triage-keep/40">
               {summary?.keep}
             </span>
           )}
