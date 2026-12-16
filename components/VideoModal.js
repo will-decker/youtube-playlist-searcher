@@ -178,7 +178,7 @@ export default function VideoModal({ video, onClose }) {
       part.toLowerCase() === normalizedSearch ? (
         <mark
           key={index}
-          className="rounded bg-[#FF4F1F]/25 px-0.5 font-medium text-[#F5F7FA]"
+          className="rounded bg-signal/25 px-0.5 font-medium text-ink-primary"
         >
           {part}
         </mark>
@@ -204,7 +204,7 @@ export default function VideoModal({ video, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111214]/85 p-3 sm:p-6 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-suite-canvas/85 p-3 sm:p-6 backdrop-blur-sm"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose?.();
@@ -216,17 +216,17 @@ export default function VideoModal({ video, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[#2A2E37] bg-[#191B1F] text-[#F5F7FA] shadow-2xl"
+        className="relative flex h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-suite-hairline bg-suite-surface text-ink-primary shadow-2xl"
       >
         {/* Top bar */}
-        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[#2A2E37] bg-[#191B1F] px-4 py-3 sm:px-6">
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-suite-hairline bg-suite-surface px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#FF4F1F]" aria-hidden="true" />
-            <span className="truncate font-mono text-xs uppercase tracking-wider text-[#9AA3B2]">
+            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-signal" aria-hidden="true" />
+            <span className="truncate font-mono text-xs uppercase tracking-wider text-ink-secondary">
               Video Inspector {metadata.videoId ? `· ${metadata.videoId}` : '· Unavailable'}
             </span>
             {formattedDuration && (
-              <span className="rounded border border-[#2A2E37] bg-[#22262E] px-2 py-0.5 font-mono text-xs text-[#F5F7FA]">
+              <span className="rounded border border-suite-hairline bg-suite-subtle px-2 py-0.5 font-mono text-xs text-ink-primary">
                 {formattedDuration}
               </span>
             )}
@@ -238,7 +238,7 @@ export default function VideoModal({ video, onClose }) {
                 href={`https://www.youtube.com/watch?v=${encodeURIComponent(metadata.videoId)}${seekSeconds !== null ? `&t=${seekSeconds}s` : ''}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center rounded-lg border border-[#2A2E37] bg-[#22262E] px-3 text-xs font-medium text-[#F5F7FA] transition-colors hover:border-[#9AA3B2] hover:bg-[#2A2E37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                className="inline-flex min-h-[44px] items-center rounded-lg border border-suite-hairline bg-suite-subtle px-3 text-xs font-medium text-ink-primary transition-colors hover:border-ink-secondary hover:bg-suite-hairline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
               >
                 YouTube ↗
               </a>
@@ -248,7 +248,7 @@ export default function VideoModal({ video, onClose }) {
               type="button"
               onClick={onClose}
               aria-label="Close video modal"
-              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#2A2E37] bg-[#22262E] text-[#F5F7FA] transition-colors hover:border-[#FF4F1F] hover:bg-[#FF4F1F] hover:text-[#111214] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F]"
+              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-suite-hairline bg-suite-subtle text-ink-primary transition-colors hover:border-signal hover:bg-signal hover:text-suite-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-suite-surface"
             >
               <svg
                 className="h-5 w-5"
@@ -266,8 +266,8 @@ export default function VideoModal({ video, onClose }) {
 
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
           {/* Left: Video Player & Metadata */}
-          <div className="h-[44%] w-full shrink-0 overflow-y-auto border-b border-[#2A2E37] bg-[#111214] p-4 sm:p-6 md:h-auto md:w-1/2 md:min-h-0 md:shrink md:border-b-0 md:border-r">
-            <div className="mb-4 aspect-video overflow-hidden rounded-lg border border-[#2A2E37] bg-[#191B1F]">
+          <div className="h-[44%] w-full shrink-0 overflow-y-auto border-b border-suite-hairline bg-suite-canvas p-4 sm:p-6 md:h-auto md:w-1/2 md:min-h-0 md:shrink md:border-b-0 md:border-r">
+            <div className="mb-4 aspect-video overflow-hidden rounded-lg border border-suite-hairline bg-suite-surface">
               {iframeSrc ? (
                 <iframe
                   key={`${metadata.videoId}-${seekCount}`}
@@ -281,10 +281,10 @@ export default function VideoModal({ video, onClose }) {
                 />
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center">
-                  <span className="rounded-full border border-[#F43F5E]/40 bg-[#F43F5E]/15 px-3 py-1 font-mono text-xs uppercase text-[#F43F5E]">
+                  <span className="rounded-full border border-triage-remove/40 bg-triage-remove/15 px-3 py-1 font-mono text-xs uppercase text-triage-remove">
                     Unavailable
                   </span>
-                  <p className="text-sm text-[#9AA3B2]">
+                  <p className="text-sm text-ink-secondary">
                     This video is private or has been removed from YouTube.
                   </p>
                 </div>
@@ -293,62 +293,62 @@ export default function VideoModal({ video, onClose }) {
 
             <h2
               id={titleId}
-              className="mb-2 font-display text-xl font-bold leading-snug tracking-tight text-[#F5F7FA] sm:text-2xl"
+              className="mb-2 font-display text-xl font-bold leading-snug tracking-tight text-ink-primary sm:text-2xl"
             >
               {metadata.title}
             </h2>
 
             {metadata.uploader && (
-              <p className="mb-3 text-sm font-medium text-[#F5F7FA]/90">
+              <p className="mb-3 text-sm font-medium text-ink-primary/90">
                 {metadata.uploader}
               </p>
             )}
 
-            <div className="mb-4 flex flex-wrap gap-2 font-mono text-xs text-[#9AA3B2]">
-              <span className="rounded-md border border-[#2A2E37] bg-[#191B1F] px-2.5 py-1">
+            <div className="mb-4 flex flex-wrap gap-2 font-mono text-xs text-ink-secondary">
+              <span className="rounded-md border border-suite-hairline bg-suite-surface px-2.5 py-1">
                 Published:{' '}
                 {metadata.publishedAt
                   ? new Date(metadata.publishedAt).toLocaleDateString()
                   : 'Unknown'}
               </span>
-              <span className="rounded-md border border-[#2A2E37] bg-[#191B1F] px-2.5 py-1">
+              <span className="rounded-md border border-suite-hairline bg-suite-surface px-2.5 py-1">
                 Added:{' '}
                 {metadata.addedAt
                   ? new Date(metadata.addedAt).toLocaleDateString()
                   : 'Unknown'}
               </span>
               {seekSeconds !== null && (
-                <span className="rounded-md border border-[#FF4F1F]/50 bg-[#FF4F1F]/15 px-2.5 py-1 text-[#FF4F1F]">
+                <span className="rounded-md border border-signal/50 bg-signal/15 px-2.5 py-1 text-signal">
                   Playing from {formatVideoDuration(seekSeconds) || '0:00'}
                 </span>
               )}
             </div>
 
             {metadata.description ? (
-              <div className="rounded-lg border border-[#2A2E37] bg-[#191B1F] p-4">
-                <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#9AA3B2]">
+              <div className="rounded-lg border border-suite-hairline bg-suite-surface p-4">
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink-secondary">
                   {metadata.description}
                 </p>
               </div>
             ) : (
-              <p className="text-sm italic text-[#9AA3B2]">No description available.</p>
+              <p className="text-sm italic text-ink-secondary">No description available.</p>
             )}
           </div>
 
           {/* Right: Transcript Search & Click-to-Seek */}
-          <div className="flex min-h-0 flex-1 flex-col bg-[#191B1F] md:w-1/2">
-            <div className="shrink-0 border-b border-[#2A2E37] p-4 sm:p-6">
+          <div className="flex min-h-0 flex-1 flex-col bg-suite-surface md:w-1/2">
+            <div className="shrink-0 border-b border-suite-hairline p-4 sm:p-6">
               <div className="mb-3 flex items-center justify-between gap-2">
-                <h3 className="font-display text-lg font-semibold tracking-tight text-[#F5F7FA]">
+                <h3 className="font-display text-lg font-semibold tracking-tight text-ink-primary">
                   Transcript Search
                 </h3>
                 <span
                   className={`rounded-md border px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide ${
                     transcriptStatus?.source === 'openai'
-                      ? 'border-[#F59E0B]/40 bg-[#F59E0B]/15 text-[#F59E0B]'
+                      ? 'border-triage-warn/40 bg-triage-warn/15 text-triage-warn'
                       : transcriptStatus?.status === 'ready'
-                        ? 'border-[#22C55E]/40 bg-[#22C55E]/15 text-[#22C55E]'
-                        : 'border-[#2A2E37] bg-[#22262E] text-[#9AA3B2]'
+                        ? 'border-triage-keep/40 bg-triage-keep/15 text-triage-keep'
+                        : 'border-suite-hairline bg-suite-subtle text-ink-secondary'
                   }`}
                 >
                   {transcriptStatus?.source === 'openai'
@@ -360,7 +360,7 @@ export default function VideoModal({ video, onClose }) {
               </div>
 
               {!loading && transcriptStatus?.message && (
-                <p className="mb-3 text-xs text-[#9AA3B2]">
+                <p className="mb-3 text-xs text-ink-secondary">
                   {transcriptStatus.message}
                 </p>
               )}
@@ -375,7 +375,7 @@ export default function VideoModal({ video, onClose }) {
                   placeholder="Search inside video transcript..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="min-h-[44px] w-full rounded-lg border border-[#2A2E37] bg-[#111214] px-3.5 py-2.5 text-sm text-[#F5F7FA] placeholder:text-[#9AA3B2] transition-colors focus:border-[#FF4F1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                  className="min-h-[44px] w-full rounded-lg border border-suite-hairline bg-suite-canvas px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-secondary transition-colors focus:border-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                 />
               </div>
             </div>
@@ -384,9 +384,9 @@ export default function VideoModal({ video, onClose }) {
               {loading && (
                 <div
                   role="status"
-                  className="flex items-center justify-center gap-2 py-10 font-mono text-xs uppercase tracking-wider text-[#9AA3B2]"
+                  className="flex items-center justify-center gap-2 py-10 font-mono text-xs uppercase tracking-wider text-ink-secondary"
                 >
-                  <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[#FF4F1F]" />
+                  <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-signal" />
                   Fetching transcript...
                 </div>
               )}
@@ -394,23 +394,23 @@ export default function VideoModal({ video, onClose }) {
               {error && (
                 <div
                   role="alert"
-                  className="rounded-lg border border-[#F43F5E]/40 bg-[#F43F5E]/10 p-5 text-center"
+                  className="rounded-lg border border-triage-remove/40 bg-triage-remove/10 p-5 text-center"
                 >
-                  <p className="mb-1 text-sm font-semibold text-[#F43F5E]">
+                  <p className="mb-1 text-sm font-semibold text-triage-remove">
                     Transcript Unavailable
                   </p>
-                  <p className="text-xs text-[#9AA3B2]">{error}</p>
+                  <p className="text-xs text-ink-secondary">{error}</p>
                 </div>
               )}
 
               {!loading && !error && transcript.length === 0 && transcriptStatus && (
-                <div className="rounded-lg border border-[#2A2E37] bg-[#111214] p-6 text-center">
-                  <p className="mb-1.5 text-sm font-semibold text-[#F5F7FA]">
+                <div className="rounded-lg border border-suite-hairline bg-suite-canvas p-6 text-center">
+                  <p className="mb-1.5 text-sm font-semibold text-ink-primary">
                     {transcriptStatus.status === 'fallback_unconfigured'
                       ? 'No Public Captions Available'
                       : 'Transcript Unavailable'}
                   </p>
-                  <p className="text-xs leading-relaxed text-[#9AA3B2]">
+                  <p className="text-xs leading-relaxed text-ink-secondary">
                     {transcriptStatus.message ||
                       'No searchable transcript could be loaded for this video.'}
                   </p>
@@ -431,29 +431,29 @@ export default function VideoModal({ video, onClose }) {
                         type="button"
                         onClick={() => handleSeek(line.offset)}
                         aria-label={`Seek to ${timestamp}: ${line.text}`}
-                        className={`group flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
+                        className={`group flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
                           isActive
-                            ? 'border-[#FF4F1F]/60 bg-[#22262E]'
-                            : 'border-transparent hover:border-[#2A2E37] hover:bg-[#22262E]'
+                            ? 'border-signal/60 bg-suite-subtle'
+                            : 'border-transparent hover:border-suite-hairline hover:bg-suite-subtle'
                         }`}
                       >
                         <span
                           className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-xs tabular-nums transition-colors ${
                             isActive
-                              ? 'bg-[#FF4F1F] font-semibold text-[#111214]'
-                              : 'bg-[#111214] text-[#9AA3B2] group-hover:text-[#FF4F1F]'
+                              ? 'bg-signal font-semibold text-suite-canvas'
+                              : 'bg-suite-canvas text-ink-secondary group-hover:text-signal'
                           }`}
                         >
                           {timestamp}
                         </span>
-                        <span className="text-sm leading-relaxed text-[#F5F7FA]/95">
+                        <span className="text-sm leading-relaxed text-ink-primary/95">
                           {renderHighlightedText(line.text)}
                         </span>
                       </button>
                     );
                   })
                 ) : (
-                  <div className="rounded-lg border border-[#2A2E37] bg-[#111214] p-6 text-center text-sm text-[#9AA3B2]">
+                  <div className="rounded-lg border border-suite-hairline bg-suite-canvas p-6 text-center text-sm text-ink-secondary">
                     No transcript lines match &ldquo;{trimmedSearch}&rdquo;.
                   </div>
                 ))}

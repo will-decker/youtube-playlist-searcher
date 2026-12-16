@@ -241,7 +241,7 @@ function highlightMatch(text: string, query: string): React.ReactNode {
     part.toLowerCase() === trimmed.toLowerCase() ? (
       <mark
         key={idx}
-        className="rounded-sm bg-[#FF4F1F]/25 px-0.5 text-[#F5F7FA]"
+        className="rounded-sm bg-signal/25 px-0.5 text-ink-primary"
       >
         {part}
       </mark>
@@ -618,33 +618,33 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
   return (
     <section
       aria-label={tool.widgetHeading}
-      className="rounded-lg border border-[#2A2E37] bg-[#191B1F] p-5 sm:p-6"
+      className="rounded-lg border border-suite-hairline bg-suite-surface p-5 sm:p-6"
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#9AA3B2]">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary">
             {tool.badge}
           </p>
-          <h2 className="mt-1 text-lg font-semibold text-[#F5F7FA] sm:text-xl">
+          <h2 className="mt-1 text-lg font-semibold text-ink-primary sm:text-xl">
             {tool.widgetHeading}
           </h2>
         </div>
-        <span className="inline-flex w-fit items-center gap-1.5 rounded border border-[#2A2E37] bg-[#16181D] px-2.5 py-1 font-mono text-xs text-[#9AA3B2]">
+        <span className="inline-flex w-fit items-center gap-1.5 rounded border border-suite-hairline bg-suite-sidebar px-2.5 py-1 font-mono text-xs text-ink-secondary">
           <span
-            className="h-1.5 w-1.5 rounded-full bg-[#22C55E]"
+            className="h-1.5 w-1.5 rounded-full bg-triage-keep"
             aria-hidden="true"
           />
           READ-ONLY · NO SIGN-IN
         </span>
       </div>
 
-      <p className="mt-2 text-sm leading-relaxed text-[#9AA3B2]">{tool.widgetHint}</p>
+      <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{tool.widgetHint}</p>
 
       <form onSubmit={handleAnalyze} className="mt-4 flex flex-col gap-3 sm:flex-row">
         <div className="min-w-0 flex-1">
           <label
             htmlFor="tool-playlist-input"
-            className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#9AA3B2]"
+            className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-secondary"
           >
             Public YouTube Playlist URL or ID
           </label>
@@ -659,14 +659,14 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
             spellCheck={false}
             aria-describedby={error ? "tool-playlist-error" : undefined}
             aria-invalid={error ? true : undefined}
-            className="min-h-[44px] w-full rounded-md border border-[#2A2E37] bg-[#16181D] px-3.5 py-2.5 text-sm text-[#F5F7FA] placeholder:text-[#9AA3B2]/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F]"
+            className="min-h-[44px] w-full rounded-md border border-suite-hairline bg-suite-sidebar px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-secondary/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-suite-surface"
           />
         </div>
         <div className="flex items-end gap-2">
           <button
             type="submit"
             disabled={isLoading}
-            className="min-h-[44px] w-full cursor-pointer rounded-md bg-[#FF4F1F] px-5 py-2.5 text-sm font-semibold text-[#111214] transition-colors hover:bg-[#E64519] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F] sm:w-auto"
+            className="min-h-[44px] w-full cursor-pointer rounded-md bg-signal px-5 py-2.5 text-sm font-semibold text-suite-canvas transition-colors hover:bg-signal-hover disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-suite-surface sm:w-auto"
           >
             {isLoading ? "Loading..." : primaryButtonLabel(tool.mode)}
           </button>
@@ -674,7 +674,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
             <button
               type="button"
               onClick={handleCancel}
-              className="min-h-[44px] cursor-pointer rounded-md border border-[#2A2E37] bg-[#16181D] px-3.5 py-2.5 text-sm font-medium text-[#F5F7FA] hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              className="min-h-[44px] cursor-pointer rounded-md border border-suite-hairline bg-suite-sidebar px-3.5 py-2.5 text-sm font-medium text-ink-primary hover:bg-suite-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             >
               Cancel
             </button>
@@ -686,7 +686,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
         <p
           role="status"
           aria-live="polite"
-          className="mt-3 font-mono text-xs text-[#9AA3B2]"
+          className="mt-3 font-mono text-xs text-ink-secondary"
         >
           {loadingStatus}
         </p>
@@ -696,24 +696,24 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
         <div
           id="tool-playlist-error"
           role="alert"
-          className="mt-4 rounded-md border border-[#F59E0B]/40 bg-[#2B200E]/40 p-4 text-sm text-[#F5F7FA]"
+          className="mt-4 rounded-md border border-triage-warn/40 bg-triage-warn-tint/40 p-4 text-sm text-ink-primary"
         >
-          <p className="font-medium text-[#F59E0B]">{error}</p>
-          <p className="mt-1.5 text-xs leading-relaxed text-[#9AA3B2]">
+          <p className="font-medium text-triage-warn">{error}</p>
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
             {isRateLimited ? (
               <>
                 Public playlist lookups are rate-limited to protect shared YouTube API
                 quota. Wait a moment before retrying, or{" "}
                 <Link
                   href="/#waitlist"
-                  className="font-medium text-[#F5F7FA] underline decoration-[#FF4F1F] underline-offset-4 hover:text-[#FF4F1F]"
+                  className="font-medium text-ink-primary underline decoration-signal underline-offset-4 hover:text-signal"
                 >
                   Join Early Access
                 </Link>{" "}
                 for full saved snapshots in{" "}
                 <Link
                   href="/library"
-                  className="font-medium text-[#F5F7FA] underline decoration-[#2A2E37] underline-offset-4 hover:text-[#FF4F1F]"
+                  className="font-medium text-ink-primary underline decoration-suite-hairline underline-offset-4 hover:text-signal"
                 >
                   VidList Pro Library
                 </Link>
@@ -725,14 +725,14 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                 signed-in read-only OAuth session.{" "}
                 <Link
                   href="/#waitlist"
-                  className="font-medium text-[#F5F7FA] underline decoration-[#FF4F1F] underline-offset-4 hover:text-[#FF4F1F]"
+                  className="font-medium text-ink-primary underline decoration-signal underline-offset-4 hover:text-signal"
                 >
                   Join Early Access
                 </Link>{" "}
                 or open{" "}
                 <Link
                   href="/library"
-                  className="font-medium text-[#F5F7FA] underline decoration-[#2A2E37] underline-offset-4 hover:text-[#FF4F1F]"
+                  className="font-medium text-ink-primary underline decoration-suite-hairline underline-offset-4 hover:text-signal"
                 >
                   VidList Pro Library
                 </Link>
@@ -747,48 +747,48 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
         <div className="mt-6 space-y-5">
           {/* Core Stats Strip */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-md border border-[#2A2E37] bg-[#16181D] p-3">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+            <div className="rounded-md border border-suite-hairline bg-suite-sidebar p-3">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-ink-secondary">
                 Loaded Videos
               </p>
-              <p className="mt-1 font-mono text-xl font-semibold text-[#F5F7FA]">
+              <p className="mt-1 font-mono text-xl font-semibold text-ink-primary">
                 {stats.totalCount}
                 {totalResults !== null && totalResults > stats.totalCount ? (
-                  <span className="ml-1 text-xs font-normal text-[#9AA3B2]">
+                  <span className="ml-1 text-xs font-normal text-ink-secondary">
                     / {totalResults}
                   </span>
                 ) : null}
               </p>
             </div>
-            <div className="rounded-md border border-[#2A2E37] bg-[#16181D] p-3">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+            <div className="rounded-md border border-suite-hairline bg-suite-sidebar p-3">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-ink-secondary">
                 Total Runtime
               </p>
-              <p className="mt-1 font-mono text-xl font-semibold text-[#F5F7FA]">
+              <p className="mt-1 font-mono text-xl font-semibold text-ink-primary">
                 {stats.knownDurationCount > 0
                   ? formatDurationHuman(stats.totalSeconds)
                   : "N/A"}
               </p>
             </div>
-            <div className="rounded-md border border-[#2A2E37] bg-[#16181D] p-3">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+            <div className="rounded-md border border-suite-hairline bg-suite-sidebar p-3">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-ink-secondary">
                 Duplicates
               </p>
               <p
                 className={`mt-1 font-mono text-xl font-semibold ${
-                  stats.duplicateExtraCount > 0 ? "text-[#F59E0B]" : "text-[#22C55E]"
+                  stats.duplicateExtraCount > 0 ? "text-triage-warn" : "text-triage-keep"
                 }`}
               >
                 {stats.duplicateExtraCount}
               </p>
             </div>
-            <div className="rounded-md border border-[#2A2E37] bg-[#16181D] p-3">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+            <div className="rounded-md border border-suite-hairline bg-suite-sidebar p-3">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-ink-secondary">
                 Unavailable
               </p>
               <p
                 className={`mt-1 font-mono text-xl font-semibold ${
-                  stats.unavailableCount > 0 ? "text-[#F59E0B]" : "text-[#22C55E]"
+                  stats.unavailableCount > 0 ? "text-triage-warn" : "text-triage-keep"
                 }`}
               >
                 {stats.unavailableCount}
@@ -798,12 +798,12 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
 
           {/* Mode-Specific Highlight Panel */}
           {tool.mode === "length" && (
-            <div className="rounded-md border border-[#2A2E37] bg-[#16181D] p-4">
+            <div className="rounded-md border border-suite-hairline bg-suite-sidebar p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-[#F5F7FA]">
+                <h3 className="text-sm font-semibold text-ink-primary">
                   Playback Speed Breakdown
                 </h3>
-                <span className="font-mono text-xs text-[#9AA3B2]">
+                <span className="font-mono text-xs text-ink-secondary">
                   {stats.knownDurationCount > 0
                     ? `Avg ${formatDurationClock(stats.avgSeconds)} across ${stats.knownDurationCount} videos`
                     : "Duration metadata unavailable for this response"}
@@ -814,17 +814,17 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                   {[1, 1.25, 1.5, 1.75, 2].map((speed) => (
                     <div
                       key={speed}
-                      className="rounded border border-[#2A2E37] bg-[#191B1F] px-3 py-2"
+                      className="rounded border border-suite-hairline bg-suite-surface px-3 py-2"
                     >
-                      <p className="font-mono text-xs text-[#9AA3B2]">{speed}x speed</p>
-                      <p className="mt-0.5 font-mono text-base font-semibold text-[#F5F7FA]">
+                      <p className="font-mono text-xs text-ink-secondary">{speed}x speed</p>
+                      <p className="mt-0.5 font-mono text-base font-semibold text-ink-primary">
                         {formatDurationHuman(stats.totalSeconds / speed)}
                       </p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="mt-2 text-xs text-[#9AA3B2]">
+                <p className="mt-2 text-xs text-ink-secondary">
                   Durations appear automatically when YouTube video duration metadata is
                   returned for this playlist.
                 </p>
@@ -833,18 +833,18 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
           )}
 
           {tool.mode === "duplicates" && (
-            <div className="rounded-md border border-[#2A2E37] bg-[#16181D] p-4">
+            <div className="rounded-md border border-suite-hairline bg-suite-sidebar p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-[#F5F7FA]">
+                <h3 className="text-sm font-semibold text-ink-primary">
                   Duplicate Video Audit
                 </h3>
-                <span className="font-mono text-xs text-[#9AA3B2]">
+                <span className="font-mono text-xs text-ink-secondary">
                   {stats.duplicateGroups.length} repeated video ID
                   {stats.duplicateGroups.length === 1 ? "" : "s"}
                 </span>
               </div>
               {stats.duplicateGroups.length === 0 ? (
-                <p className="mt-2 text-sm text-[#22C55E]">
+                <p className="mt-2 text-sm text-triage-keep">
                   No duplicate video IDs found in the {stats.totalCount} loaded items.
                 </p>
               ) : (
@@ -852,12 +852,12 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                   {stats.duplicateGroups.slice(0, 8).map((group) => (
                     <li
                       key={group.videoId}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#2A2E37] bg-[#191B1F] px-3 py-2 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-suite-hairline bg-suite-surface px-3 py-2 text-xs"
                     >
-                      <span className="min-w-0 truncate font-medium text-[#F5F7FA]">
+                      <span className="min-w-0 truncate font-medium text-ink-primary">
                         {group.title}
                       </span>
-                      <span className="font-mono text-[#F59E0B]">
+                      <span className="font-mono text-triage-warn">
                         Positions {group.positions.map((p) => `#${p}`).join(", ")}
                       </span>
                     </li>
@@ -868,16 +868,16 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
           )}
 
           {tool.mode === "unavailable" && (
-            <div className="rounded-md border border-[#2A2E37] bg-[#16181D] p-4">
-              <h3 className="text-sm font-semibold text-[#F5F7FA]">
+            <div className="rounded-md border border-suite-hairline bg-suite-sidebar p-4">
+              <h3 className="text-sm font-semibold text-ink-primary">
                 Deleted &amp; Private Slot Summary
               </h3>
               {stats.unavailableCount === 0 ? (
-                <p className="mt-2 text-sm text-[#22C55E]">
+                <p className="mt-2 text-sm text-triage-keep">
                   Every loaded entry ({stats.totalCount}) appears available.
                 </p>
               ) : (
-                <p className="mt-2 text-sm text-[#F59E0B]">
+                <p className="mt-2 text-sm text-triage-warn">
                   Found {stats.unavailableCount} unavailable or private slot
                   {stats.unavailableCount === 1 ? "" : "s"} across the {stats.totalCount}{" "}
                   loaded items. Use the table below or export to CSV to track every dead
@@ -889,25 +889,25 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
 
           {tool.mode === "sort-duration" && stats.knownDurationCount > 0 && (
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-md border border-[#2A2E37] bg-[#16181D] p-3.5">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+              <div className="rounded-md border border-suite-hairline bg-suite-sidebar p-3.5">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-ink-secondary">
                   Longest Video
                 </p>
-                <p className="mt-1 truncate text-sm font-medium text-[#F5F7FA]">
+                <p className="mt-1 truncate text-sm font-medium text-ink-primary">
                   {stats.longest?.title}
                 </p>
-                <p className="mt-0.5 font-mono text-xs text-[#FF4F1F]">
+                <p className="mt-0.5 font-mono text-xs text-signal">
                   {formatDurationClock(stats.longest?.durationSeconds ?? null)}
                 </p>
               </div>
-              <div className="rounded-md border border-[#2A2E37] bg-[#16181D] p-3.5">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+              <div className="rounded-md border border-suite-hairline bg-suite-sidebar p-3.5">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-ink-secondary">
                   Shortest Video
                 </p>
-                <p className="mt-1 truncate text-sm font-medium text-[#F5F7FA]">
+                <p className="mt-1 truncate text-sm font-medium text-ink-primary">
                   {stats.shortest?.title}
                 </p>
-                <p className="mt-0.5 font-mono text-xs text-[#22C55E]">
+                <p className="mt-0.5 font-mono text-xs text-triage-keep">
                   {formatDurationClock(stats.shortest?.durationSeconds ?? null)}
                 </p>
               </div>
@@ -915,13 +915,13 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
           )}
 
           {tool.mode === "export-csv" && (
-            <div className="flex flex-col gap-3 rounded-md border border-[#2A2E37] bg-[#16181D] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-md border border-suite-hairline bg-suite-sidebar p-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-[#F5F7FA]">
+                <h3 className="text-sm font-semibold text-ink-primary">
                   Ready to export {visibleVideos.length} row
                   {visibleVideos.length === 1 ? "" : "s"}
                 </h3>
-                <p className="mt-0.5 text-xs text-[#9AA3B2]">
+                <p className="mt-0.5 text-xs text-ink-secondary">
                   Columns: Position, Title, Channel, Video ID, URL, Duration, Dates, Status.
                 </p>
               </div>
@@ -929,14 +929,14 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="min-h-[44px] cursor-pointer rounded-md bg-[#FF4F1F] px-4 py-2 text-sm font-semibold text-[#111214] hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                  className="min-h-[44px] cursor-pointer rounded-md bg-signal px-4 py-2 text-sm font-semibold text-suite-canvas hover:bg-signal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                 >
                   Download CSV
                 </button>
                 <button
                   type="button"
                   onClick={handleExportMarkdown}
-                  className="min-h-[44px] cursor-pointer rounded-md border border-[#2A2E37] bg-[#191B1F] px-4 py-2 text-sm font-medium text-[#F5F7FA] hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                  className="min-h-[44px] cursor-pointer rounded-md border border-suite-hairline bg-suite-surface px-4 py-2 text-sm font-medium text-ink-primary hover:bg-suite-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                 >
                   Download Markdown
                 </button>
@@ -946,8 +946,8 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
 
           {/* Bounded Pagination Bar */}
           {nextPageToken && videos.length < MAX_BOUNDED_ITEMS ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#2A2E37] bg-[#16181D] px-4 py-3">
-              <p className="text-xs text-[#9AA3B2]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-suite-hairline bg-suite-sidebar px-4 py-3">
+              <p className="text-xs text-ink-secondary">
                 Showing {videos.length}
                 {totalResults ? ` of ~${totalResults}` : ""} items. Load more pages in
                 bounded steps (up to {MAX_BOUNDED_ITEMS}).
@@ -957,7 +957,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                   type="button"
                   disabled={isLoading}
                   onClick={() => handleLoadPages(1)}
-                  className="min-h-[44px] cursor-pointer rounded-md border border-[#2A2E37] bg-[#191B1F] px-3.5 py-2 text-xs font-medium text-[#F5F7FA] hover:bg-[#232730] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                  className="min-h-[44px] cursor-pointer rounded-md border border-suite-hairline bg-suite-surface px-3.5 py-2 text-xs font-medium text-ink-primary hover:bg-suite-raised disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                 >
                   Load +50 more
                 </button>
@@ -965,7 +965,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                   type="button"
                   disabled={isLoading}
                   onClick={() => handleLoadPages(4)}
-                  className="min-h-[44px] cursor-pointer rounded-md border border-[#FF4F1F]/50 bg-[#FF4F1F]/15 px-3.5 py-2 text-xs font-semibold text-[#F5F7FA] hover:bg-[#FF4F1F]/25 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                  className="min-h-[44px] cursor-pointer rounded-md border border-signal/50 bg-signal/15 px-3.5 py-2 text-xs font-semibold text-ink-primary hover:bg-signal/25 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                 >
                   Load up to {MAX_BOUNDED_ITEMS}
                 </button>
@@ -974,7 +974,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
           ) : null}
 
           {/* Controls: Keyword Filter + Filter Pills + Sort + Export */}
-          <div className="flex flex-col gap-3 border-t border-[#2A2E37] pt-4">
+          <div className="flex flex-col gap-3 border-t border-suite-hairline pt-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 <label htmlFor="tool-keyword-filter" className="sr-only">
@@ -986,7 +986,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                   placeholder="Filter by title, channel, or description..."
-                  className="min-h-[44px] w-full rounded-md border border-[#2A2E37] bg-[#16181D] px-3.5 py-2 text-sm text-[#F5F7FA] placeholder:text-[#9AA3B2]/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                  className="min-h-[44px] w-full rounded-md border border-suite-hairline bg-suite-sidebar px-3.5 py-2 text-sm text-ink-primary placeholder:text-ink-secondary/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                 />
               </div>
 
@@ -998,7 +998,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                   id="tool-sort-select"
                   value={sortMode}
                   onChange={(e) => setSortMode(e.target.value as SortMode)}
-                  className="min-h-[44px] rounded-md border border-[#2A2E37] bg-[#16181D] px-3 py-2 text-xs font-medium text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                  className="min-h-[44px] rounded-md border border-suite-hairline bg-suite-sidebar px-3 py-2 text-xs font-medium text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                 >
                   <option value="order">Sort: Playlist order</option>
                   <option value="longest">Sort: Longest first</option>
@@ -1011,7 +1011,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                   <button
                     type="button"
                     onClick={handleExportCsv}
-                    className="min-h-[44px] cursor-pointer rounded-md border border-[#2A2E37] bg-[#16181D] px-3.5 py-2 text-xs font-medium text-[#F5F7FA] hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                    className="min-h-[44px] cursor-pointer rounded-md border border-suite-hairline bg-suite-sidebar px-3.5 py-2 text-xs font-medium text-ink-primary hover:bg-suite-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                   >
                     Export CSV
                   </button>
@@ -1040,10 +1040,10 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setFilterMode(pill.id)}
-                    className={`min-h-[44px] cursor-pointer rounded-md border px-3.5 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
+                    className={`min-h-[44px] cursor-pointer rounded-md border px-3.5 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
                       active
-                        ? "border-[#FF4F1F] bg-[#FF4F1F]/15 text-[#F5F7FA]"
-                        : "border-[#2A2E37] bg-[#16181D] text-[#9AA3B2] hover:text-[#F5F7FA]"
+                        ? "border-signal bg-signal/15 text-ink-primary"
+                        : "border-suite-hairline bg-suite-sidebar text-ink-secondary hover:text-ink-primary"
                     }`}
                   >
                     {pill.label}
@@ -1052,7 +1052,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
               })}
 
               {stats.topChannels.length > 0 ? (
-                <span className="ml-auto hidden font-mono text-[11px] text-[#9AA3B2] md:inline">
+                <span className="ml-auto hidden font-mono text-[11px] text-ink-secondary md:inline">
                   Top:{" "}
                   {stats.topChannels
                     .map(([name, count]) => `${name} (${count})`)
@@ -1064,11 +1064,11 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
 
           {/* Results List */}
           {visibleVideos.length === 0 ? (
-            <div className="rounded-md border border-[#2A2E37] bg-[#16181D] p-6 text-center text-sm text-[#9AA3B2]">
+            <div className="rounded-md border border-suite-hairline bg-suite-sidebar p-6 text-center text-sm text-ink-secondary">
               No videos match the active filter.
             </div>
           ) : (
-            <ul className="divide-y divide-[#2A2E37] overflow-hidden rounded-md border border-[#2A2E37] bg-[#16181D]">
+            <ul className="divide-y divide-suite-hairline overflow-hidden rounded-md border border-suite-hairline bg-suite-sidebar">
               {visibleVideos.map((video) => {
                 const isDup = Boolean(
                   video.videoId && stats.duplicateIds.has(video.videoId),
@@ -1079,7 +1079,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                     className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center"
                   >
                     <div className="flex min-w-0 flex-1 items-start gap-3">
-                      <span className="w-8 shrink-0 pt-0.5 font-mono text-xs text-[#9AA3B2]">
+                      <span className="w-8 shrink-0 pt-0.5 font-mono text-xs text-ink-secondary">
                         #{video.position + 1}
                       </span>
 
@@ -1090,12 +1090,12 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                           loading="lazy"
                           width={96}
                           height={54}
-                          className="h-[54px] w-24 shrink-0 rounded border border-[#2A2E37] object-cover"
+                          className="h-[54px] w-24 shrink-0 rounded border border-suite-hairline object-cover"
                         />
                       ) : (
                         <div
                           aria-hidden="true"
-                          className="flex h-[54px] w-24 shrink-0 items-center justify-center rounded border border-[#2A2E37] bg-[#191B1F] font-mono text-[10px] text-[#9AA3B2]"
+                          className="flex h-[54px] w-24 shrink-0 items-center justify-center rounded border border-suite-hairline bg-suite-surface font-mono text-[10px] text-ink-secondary"
                         >
                           NO THUMB
                         </div>
@@ -1107,16 +1107,16 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                             href={video.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="block truncate text-sm font-medium text-[#F5F7FA] hover:text-[#FF4F1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                            className="block truncate text-sm font-medium text-ink-primary hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                           >
                             {highlightMatch(video.title, keyword)}
                           </a>
                         ) : (
-                          <p className="truncate text-sm font-medium text-[#9AA3B2]">
+                          <p className="truncate text-sm font-medium text-ink-secondary">
                             {highlightMatch(video.title, keyword)}
                           </p>
                         )}
-                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#9AA3B2]">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-secondary">
                           <span>
                             {video.uploader
                               ? highlightMatch(video.uploader, keyword)
@@ -1128,12 +1128,12 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                             </span>
                           ) : null}
                           {video.unavailable ? (
-                            <span className="rounded border border-[#F59E0B]/40 bg-[#2B200E]/60 px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#F59E0B]">
+                            <span className="rounded border border-triage-warn/40 bg-triage-warn-tint/60 px-1.5 py-0.5 font-mono text-[10px] uppercase text-triage-warn">
                               Unavailable
                             </span>
                           ) : null}
                           {isDup ? (
-                            <span className="rounded border border-[#F59E0B]/40 bg-[#2B200E]/60 px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#F59E0B]">
+                            <span className="rounded border border-triage-warn/40 bg-triage-warn-tint/60 px-1.5 py-0.5 font-mono text-[10px] uppercase text-triage-warn">
                               Duplicate
                             </span>
                           ) : null}
@@ -1142,7 +1142,7 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
                     </div>
 
                     <div className="flex shrink-0 items-center justify-between gap-3 pl-11 sm:justify-end sm:pl-0">
-                      <span className="font-mono text-xs text-[#F5F7FA]">
+                      <span className="font-mono text-xs text-ink-primary">
                         {formatDurationClock(video.durationSeconds)}
                       </span>
                     </div>
@@ -1158,28 +1158,28 @@ export default function ToolWidget({ tool }: { tool: SeoToolDefinition }) {
       <div
         className={`mt-6 flex flex-col gap-3 rounded-md border p-4 sm:flex-row sm:items-center sm:justify-between ${
           showLargePlaylistNotice
-            ? "border-[#FF4F1F]/40 bg-[#16181D]"
-            : "border-[#2A2E37] bg-[#16181D]"
+            ? "border-signal/40 bg-suite-sidebar"
+            : "border-suite-hairline bg-suite-sidebar"
         }`}
       >
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-[#F5F7FA]">
+          <p className="text-sm font-semibold text-ink-primary">
             {tool.waitlistPitch.heading}
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-[#9AA3B2]">
+          <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
             {tool.waitlistPitch.body}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <Link
             href="/#waitlist"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-[#FF4F1F] px-4 py-2 text-xs font-semibold text-[#111214] hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-signal px-4 py-2 text-xs font-semibold text-suite-canvas hover:bg-signal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
           >
             Join Early Access
           </Link>
           <Link
             href="/search"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#2A2E37] bg-[#191B1F] px-4 py-2 text-xs font-medium text-[#F5F7FA] hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-suite-hairline bg-suite-surface px-4 py-2 text-xs font-medium text-ink-primary hover:bg-suite-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
           >
             Full Search Tool
           </Link>

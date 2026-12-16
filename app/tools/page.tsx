@@ -24,19 +24,19 @@ export const metadata: Metadata = {
 
 export default function ToolsDirectoryPage() {
   return (
-    <div className="min-h-screen bg-[#111214] text-[#F5F7FA]">
+    <div className="min-h-screen bg-suite-canvas text-ink-primary">
       <SiteHeader activePath="/tools" />
 
       <main id="main-content" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="max-w-3xl">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-5xl">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-ink-primary sm:text-5xl">
             Free YouTube Playlist Tools
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-[#9AA3B2] sm:text-lg">
+          <p className="mt-4 text-base leading-relaxed text-ink-secondary sm:text-lg">
             Focused, read-only utilities for auditing public YouTube playlists—zero browser
             extensions, zero account required, and zero edits to your source lists.
           </p>
-          <p className="mt-4 font-mono text-xs uppercase tracking-[0.14em] text-[#9AA3B2]">
+          <p className="mt-4 font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary">
             READ-ONLY BY DEFAULT · SOURCE NEVER EDITED · UP TO 250 ITEMS FREE
           </p>
         </div>
@@ -46,24 +46,24 @@ export default function ToolsDirectoryPage() {
             <Link
               key={tool.slug}
               href={`/tools/${tool.slug}`}
-              className="group flex flex-col justify-between rounded-lg border border-[#2A2E37] bg-[#191B1F] p-5 transition-colors hover:border-[#3A404D] hover:bg-[#1D2027] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+              className="group flex flex-col justify-between rounded-lg border border-suite-hairline bg-suite-surface p-5 transition-colors hover:border-suite-strong hover:bg-suite-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             >
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9AA3B2]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
                   {tool.badge}
                 </p>
-                <h2 className="mt-2 text-lg font-semibold text-[#F5F7FA] group-hover:text-[#FF4F1F]">
+                <h2 className="mt-2 text-lg font-semibold text-ink-primary group-hover:text-signal">
                   {tool.shortName}
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#9AA3B2]">
+                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
                   {tool.subtitle}
                 </p>
               </div>
-              <div className="mt-5 flex items-center justify-between border-t border-[#2A2E37] pt-3 text-xs font-medium text-[#F5F7FA]">
+              <div className="mt-5 flex items-center justify-between border-t border-suite-hairline pt-3 text-xs font-medium text-ink-primary">
                 <span>Open tool</span>
                 <span
                   aria-hidden="true"
-                  className="font-mono text-[#FF4F1F] transition-transform group-hover:translate-x-0.5"
+                  className="font-mono text-signal transition-transform group-hover:translate-x-0.5"
                 >
                   →
                 </span>
@@ -72,13 +72,13 @@ export default function ToolsDirectoryPage() {
           ))}
         </div>
 
-        <section className="mt-14 rounded-xl border border-[#2A2E37] bg-[#191B1F] p-6 sm:p-8">
+        <section className="mt-14 rounded-xl border border-suite-hairline bg-suite-surface p-6 sm:p-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="max-w-2xl">
-              <h2 className="font-display text-2xl font-bold tracking-tight text-[#F5F7FA]">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-ink-primary">
                 Have a 600-video private playlist to clean?
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#9AA3B2]">
+              <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
                 VidList Pro Library connects read-only to your YouTube account, imports full
                 snapshots, helps you triage what stays with keyboard shortcuts and AI evidence,
                 and copies your clean list into a new private playlist.
@@ -87,13 +87,13 @@ export default function ToolsDirectoryPage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/#waitlist"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-[#FF4F1F] px-5 py-2.5 text-sm font-semibold text-[#111214] hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-signal px-5 py-2.5 text-sm font-semibold text-suite-canvas hover:bg-signal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
               >
                 Join Early Access
               </Link>
               <Link
                 href="/guides"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#2A2E37] bg-[#16181D] px-5 py-2.5 text-sm font-medium text-[#F5F7FA] hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-suite-hairline bg-suite-sidebar px-5 py-2.5 text-sm font-medium text-ink-primary hover:bg-suite-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
               >
                 Read Playlist Guides
               </Link>
@@ -102,23 +102,23 @@ export default function ToolsDirectoryPage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#2A2E37] bg-[#16181D]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-[#9AA3B2] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <footer className="border-t border-suite-hairline bg-suite-sidebar">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-ink-secondary sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>VidList Pro · Playlist management &amp; curation</p>
           <div className="flex flex-wrap gap-2">
-            <Link href="/" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
+            <Link href="/" className="inline-flex min-h-[44px] items-center px-2 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
               Home
             </Link>
-            <Link href="/search" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
+            <Link href="/search" className="inline-flex min-h-[44px] items-center px-2 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
               Free Search
             </Link>
-            <Link href="/guides" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
+            <Link href="/guides" className="inline-flex min-h-[44px] items-center px-2 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
               Guides
             </Link>
-            <Link href="/library" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
+            <Link href="/library" className="inline-flex min-h-[44px] items-center px-2 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
               Library
             </Link>
-            <Link href="/#waitlist" className="inline-flex min-h-[44px] items-center px-2 hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]">
+            <Link href="/#waitlist" className="inline-flex min-h-[44px] items-center px-2 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
               Early Access
             </Link>
           </div>

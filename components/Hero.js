@@ -246,7 +246,7 @@ export default function Hero() {
       ref={sectionRef}
       onPointerMove={handleHeroPointerMove}
       onPointerLeave={handleHeroPointerLeave}
-      className="relative overflow-hidden border-b border-[#2A2E37] bg-[#111214]"
+      className="relative overflow-hidden border-b border-suite-hairline bg-suite-canvas"
     >
       <HeroBroadcastBackdrop
         pointerRef={heroPointerRef}
@@ -257,7 +257,7 @@ export default function Hero() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           {/* Left editorial column */}
           <div className="lg:col-span-6 flex flex-col items-start text-left">
-            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.05] tracking-[-0.03em] text-[#F5F7FA] mb-6">
+            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.05] tracking-[-0.03em] text-ink-primary mb-6">
               Tame 600-video YouTube playlists in minutes.
             </h1>
 
@@ -270,7 +270,7 @@ export default function Hero() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto">
               <Link
                 href="/search"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-lg bg-[#FF4F1F] hover:bg-[#E64519] text-[#111214] font-sans font-semibold text-sm sm:text-base transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111214]"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-lg bg-signal hover:bg-signal-hover text-suite-canvas font-sans font-semibold text-sm sm:text-base transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-suite-canvas"
               >
                 <span>Try Free Playlist Search</span>
                 <svg
@@ -291,23 +291,23 @@ export default function Hero() {
 
               <a
                 href="#waitlist"
-                className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-lg bg-[#191B1F]/90 hover:bg-[#232730] text-[#F5F7FA] font-sans font-semibold text-sm sm:text-base border border-[#2A2E37] hover:border-[#3A404D] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111214]"
+                className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-lg bg-suite-surface/90 hover:bg-suite-raised text-ink-primary font-sans font-semibold text-sm sm:text-base border border-suite-hairline hover:border-suite-strong transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-suite-canvas"
               >
                 Join Early Access
               </a>
             </div>
 
-            <div className="mt-9 pt-6 border-t border-[#22262E] w-full max-w-lg flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#9AA3B2]">
+            <div className="mt-9 pt-6 border-t border-suite-subtle w-full max-w-lg flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-secondary">
               <span className="inline-flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                <span className="w-1.5 h-1.5 rounded-full bg-triage-keep" aria-hidden="true" />
                 Read-only by default
               </span>
               <span className="inline-flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8]" aria-hidden="true" />
+                <span className="w-1.5 h-1.5 rounded-full bg-triage-later" aria-hidden="true" />
                 Source never edited
               </span>
               <span className="inline-flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#9AA3B2]" aria-hidden="true" />
+                <span className="w-1.5 h-1.5 rounded-full bg-ink-secondary" aria-hidden="true" />
                 One-click data delete
               </span>
             </div>
@@ -324,19 +324,19 @@ export default function Hero() {
               <div
                 ref={cardBack2Ref}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-7 bottom-0 h-10 rounded-xl bg-[#13151A] border border-[#22262E]"
+                className="pointer-events-none absolute inset-x-7 bottom-0 h-10 rounded-xl bg-[#13151A] border border-suite-subtle"
               />
               <div
                 ref={cardBack1Ref}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-3.5 bottom-2.5 h-10 rounded-xl bg-[#16181D] border border-[#2A2E37]"
+                className="pointer-events-none absolute inset-x-3.5 bottom-2.5 h-10 rounded-xl bg-suite-sidebar border border-suite-hairline"
               />
 
               {/* Active Focus Triage broadcast monitor card */}
               <div
                 ref={cardFrontRef}
                 aria-label="Focus Triage interactive preview"
-                className="relative bg-[#191B1F] border border-[#2A2E37] rounded-xl overflow-hidden"
+                className="relative bg-suite-surface border border-suite-hairline rounded-xl overflow-hidden"
               >
                 {/* Specular pointer-tracking top edge glint */}
                 <div
@@ -346,11 +346,11 @@ export default function Hero() {
                 />
 
                 {/* Monitor telemetry top bar */}
-                <div className="px-4 pt-3.5 pb-3 border-b border-[#22262E] bg-[#16181D]">
+                <div className="px-4 pt-3.5 pb-3 border-b border-suite-subtle bg-suite-sidebar">
                   <div className="flex items-center justify-between gap-2 mb-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
-                        className="w-2 h-2 rounded-full bg-[#FF4F1F] shrink-0"
+                        className="w-2 h-2 rounded-full bg-signal shrink-0"
                         aria-hidden="true"
                       />
                       <span className="font-mono text-[11px] uppercase tracking-[0.08em] tabular-nums text-[#B4BCCB] whitespace-nowrap">
@@ -371,10 +371,10 @@ export default function Hero() {
                           onClick={() => handleSelectIndex(idx)}
                           aria-label={`Preview video ${item.index}: ${item.title}`}
                           aria-current={idx === itemIndex ? 'true' : undefined}
-                          className={`inline-flex items-center justify-center min-w-[36px] min-h-[44px] sm:min-h-[32px] -my-1.5 sm:my-0 px-2 rounded font-mono text-[11px] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
+                          className={`inline-flex items-center justify-center min-w-[36px] min-h-[44px] sm:min-h-[32px] -my-1.5 sm:my-0 px-2 rounded font-mono text-[11px] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
                             idx === itemIndex
-                              ? 'bg-[#2B1611] text-[#FF784F] border border-[#FF4F1F]/40'
-                              : 'text-[#9AA3B2] hover:text-[#F5F7FA] hover:bg-[#232730]'
+                              ? 'bg-signal-tint text-[#FF784F] border border-signal/40'
+                              : 'text-ink-secondary hover:text-ink-primary hover:bg-suite-raised'
                           }`}
                         >
                           #{item.index}
@@ -383,7 +383,7 @@ export default function Hero() {
                       <button
                         type="button"
                         onClick={handleCycleItem}
-                        className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[32px] -my-1.5 sm:my-0 px-2.5 rounded text-[11px] font-mono text-[#B4BCCB] hover:text-[#F5F7FA] hover:bg-[#232730] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                        className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[32px] -my-1.5 sm:my-0 px-2.5 rounded text-[11px] font-mono text-[#B4BCCB] hover:text-ink-primary hover:bg-suite-raised transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                         aria-label="Preview next video in Focus Triage demo"
                       >
                         <span>Next</span>
@@ -399,13 +399,13 @@ export default function Hero() {
                   </div>
 
                   {/* Interactive playhead scrubber */}
-                  <div className="relative h-1.5 w-full rounded-full bg-[#22262E]">
+                  <div className="relative h-1.5 w-full rounded-full bg-suite-subtle">
                     <div
-                      className="h-full rounded-full bg-[#FF4F1F] transition-[width] duration-300 ease-out"
+                      className="h-full rounded-full bg-signal transition-[width] duration-300 ease-out"
                       style={{ width: `${current.progressPct}%` }}
                     />
                     <span
-                      className="absolute top-1/2 -translate-y-1/2 w-1 h-3 rounded-sm bg-[#FF4F1F] transition-[left] duration-300 ease-out"
+                      className="absolute top-1/2 -translate-y-1/2 w-1 h-3 rounded-sm bg-signal transition-[left] duration-300 ease-out"
                       style={{ left: `calc(${current.progressPct}% - 2px)` }}
                       aria-hidden="true"
                     />
@@ -426,10 +426,10 @@ export default function Hero() {
                   <div
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium border ${
                       current.evidenceTone === 'warning'
-                        ? 'bg-[#2B200E] border-[#F59E0B]/40 text-[#FCD34D]'
+                        ? 'bg-triage-warn-tint border-triage-warn/40 text-[#FCD34D]'
                         : current.evidenceTone === 'keep'
-                          ? 'bg-[#0F291E] border-[#22C55E]/40 text-[#86EFAC]'
-                          : 'bg-[#2E131A] border-[#F43F5E]/40 text-[#FDA4AF]'
+                          ? 'bg-triage-keep-tint border-triage-keep/40 text-[#86EFAC]'
+                          : 'bg-triage-remove-tint border-triage-remove/40 text-[#FDA4AF]'
                     }`}
                   >
                     {current.evidenceTone === 'keep' ? (
@@ -478,10 +478,10 @@ export default function Hero() {
                       type="button"
                       aria-pressed={activeDecision === 'keep'}
                       onClick={() => handleDecision('keep')}
-                      className={`min-h-[44px] px-2.5 py-2 rounded-lg border text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
+                      className={`min-h-[44px] px-2.5 py-2 rounded-lg border text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
                         activeDecision === 'keep'
-                          ? 'bg-[#0F291E] border-[#22C55E]/70 text-[#86EFAC]'
-                          : 'bg-[#16181D] border-[#2A2E37] text-[#B4BCCB] hover:border-[#22C55E]/50 hover:text-[#F5F7FA]'
+                          ? 'bg-triage-keep-tint border-triage-keep/70 text-[#86EFAC]'
+                          : 'bg-suite-sidebar border-suite-hairline text-[#B4BCCB] hover:border-triage-keep/50 hover:text-ink-primary'
                       }`}
                     >
                       <span>Keep</span>
@@ -492,10 +492,10 @@ export default function Hero() {
                       type="button"
                       aria-pressed={activeDecision === 'later'}
                       onClick={() => handleDecision('later')}
-                      className={`min-h-[44px] px-2.5 py-2 rounded-lg border text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
+                      className={`min-h-[44px] px-2.5 py-2 rounded-lg border text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
                         activeDecision === 'later'
-                          ? 'bg-[#0E2433] border-[#38BDF8]/70 text-[#7DD3FC]'
-                          : 'bg-[#16181D] border-[#2A2E37] text-[#B4BCCB] hover:border-[#38BDF8]/50 hover:text-[#F5F7FA]'
+                          ? 'bg-triage-later-tint border-triage-later/70 text-[#7DD3FC]'
+                          : 'bg-suite-sidebar border-suite-hairline text-[#B4BCCB] hover:border-triage-later/50 hover:text-ink-primary'
                       }`}
                     >
                       <span>Later</span>
@@ -506,10 +506,10 @@ export default function Hero() {
                       type="button"
                       aria-pressed={activeDecision === 'remove'}
                       onClick={() => handleDecision('remove')}
-                      className={`min-h-[44px] px-2.5 py-2 rounded-lg border text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
+                      className={`min-h-[44px] px-2.5 py-2 rounded-lg border text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
                         activeDecision === 'remove'
-                          ? 'bg-[#2E131A] border-[#F43F5E]/70 text-[#FDA4AF]'
-                          : 'bg-[#16181D] border-[#2A2E37] text-[#B4BCCB] hover:border-[#F43F5E]/50 hover:text-[#F5F7FA]'
+                          ? 'bg-triage-remove-tint border-triage-remove/70 text-[#FDA4AF]'
+                          : 'bg-suite-sidebar border-suite-hairline text-[#B4BCCB] hover:border-triage-remove/50 hover:text-ink-primary'
                       }`}
                     >
                       <span>Remove</span>
@@ -521,13 +521,13 @@ export default function Hero() {
                 {/* Flush hairline telemetry footer (no nested card) */}
                 <div
                   aria-live="polite"
-                  className="px-4 sm:px-5 py-3 border-t border-[#22262E] bg-[#16181D] font-mono text-[11px] tabular-nums text-[#9AA3B2] flex flex-wrap items-center justify-between gap-2"
+                  className="px-4 sm:px-5 py-3 border-t border-suite-subtle bg-suite-sidebar font-mono text-[11px] tabular-nums text-ink-secondary flex flex-wrap items-center justify-between gap-2"
                 >
                   <span>
                     {current.channel} &middot; {current.saved} &middot;{' '}
                     {current.views}
                   </span>
-                  <span className="text-[#F5F7FA] uppercase">
+                  <span className="text-ink-primary uppercase">
                     Status: {activeDecision}
                   </span>
                 </div>

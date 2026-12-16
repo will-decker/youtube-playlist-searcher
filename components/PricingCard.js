@@ -80,17 +80,17 @@ export default function PricingCard() {
   return (
     <section
       id="waitlist"
-      className="bg-[#111214] py-20 sm:py-24"
+      className="bg-suite-canvas py-20 sm:py-24"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Single split panel — zero nested bordered card inside card */}
-        <div className="bg-[#191B1F] border border-[#2A2E37] rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="bg-suite-surface border border-suite-hairline rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           {/* Left context column */}
           <div className="lg:col-span-6 p-7 sm:p-10 lg:p-12 flex flex-col justify-center space-y-5">
-            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em] text-[#F5F7FA]">
+            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.025em] text-ink-primary">
               Get private playlist snapshots &amp; AI triage as invites open.
             </h2>
-            <p className="text-base text-[#9AA3B2] leading-relaxed">
+            <p className="text-base text-ink-secondary leading-relaxed">
               Public playlist search and our free utilities work today with no
               account required. Join Early Access to get notified as we roll
               out expanded YouTube OAuth access for private playlists, Focus
@@ -100,28 +100,28 @@ export default function PricingCard() {
             <ul className="space-y-3 pt-2 text-sm text-[#D1D7E2]">
               <li className="flex items-start gap-2.5">
                 <span
-                  className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#22C55E] shrink-0"
+                  className="mt-1.5 w-1.5 h-1.5 rounded-full bg-triage-keep shrink-0"
                   aria-hidden="true"
                 />
                 <span>No credit card required and no spam—just invite updates.</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <span
-                  className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#22C55E] shrink-0"
+                  className="mt-1.5 w-1.5 h-1.5 rounded-full bg-triage-keep shrink-0"
                   aria-hidden="true"
                 />
                 <span>Read-only YouTube permissions by default; source playlists are never modified.</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <span
-                  className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#22C55E] shrink-0"
+                  className="mt-1.5 w-1.5 h-1.5 rounded-full bg-triage-keep shrink-0"
                   aria-hidden="true"
                 />
                 <span>
                   Have a public playlist right now?{' '}
                   <Link
                     href="/search"
-                    className="text-[#FF784F] hover:text-[#FF4F1F] underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded"
+                    className="text-[#FF784F] hover:text-signal underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal rounded"
                   >
                     Try Free Playlist Search
                   </Link>
@@ -132,7 +132,7 @@ export default function PricingCard() {
           </div>
 
           {/* Right flush form bay separated by a single 1px hairline */}
-          <div className="lg:col-span-6 bg-[#16181D] border-t lg:border-t-0 lg:border-l border-[#22262E] p-7 sm:p-10 lg:p-12 flex flex-col justify-center">
+          <div className="lg:col-span-6 bg-suite-sidebar border-t lg:border-t-0 lg:border-l border-suite-subtle p-7 sm:p-10 lg:p-12 flex flex-col justify-center">
             {confirmation ? (
               <div
                 role="status"
@@ -141,7 +141,7 @@ export default function PricingCard() {
               >
                 <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[#86EFAC]">
                   <span
-                    className="w-2 h-2 rounded-full bg-[#22C55E]"
+                    className="w-2 h-2 rounded-full bg-triage-keep"
                     aria-hidden="true"
                   />
                   <span>
@@ -150,7 +150,7 @@ export default function PricingCard() {
                       : 'Spot Reserved'}
                   </span>
                 </div>
-                <h3 className="font-display font-bold text-2xl text-[#F5F7FA]">
+                <h3 className="font-display font-bold text-2xl text-ink-primary">
                   {confirmation.alreadyRegistered
                     ? 'You are already on the early access list.'
                     : 'You are on the early access list.'}
@@ -159,7 +159,7 @@ export default function PricingCard() {
                   {confirmation.alreadyRegistered ? (
                     <>
                       We already have{' '}
-                      <span className="font-mono text-[#F5F7FA]">
+                      <span className="font-mono text-ink-primary">
                         {confirmation.email}
                       </span>{' '}
                       on file and will email you as private library invites
@@ -168,7 +168,7 @@ export default function PricingCard() {
                   ) : (
                     <>
                       We have{' '}
-                      <span className="font-mono text-[#F5F7FA]">
+                      <span className="font-mono text-ink-primary">
                         {confirmation.email}
                       </span>{' '}
                       saved and will email you as private library invites
@@ -179,13 +179,13 @@ export default function PricingCard() {
                 <div className="pt-2 flex flex-wrap gap-3">
                   <Link
                     href="/search"
-                    className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-[#FF4F1F] hover:bg-[#E64519] text-[#111214] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                    className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-signal hover:bg-signal-hover text-suite-canvas text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                   >
                     Try Free Playlist Search
                   </Link>
                   <Link
                     href="/tools"
-                    className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-[#191B1F] hover:bg-[#232730] border border-[#2A2E37] text-[#F5F7FA] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                    className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-suite-surface hover:bg-suite-raised border border-suite-hairline text-ink-primary text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                   >
                     Browse Free Tools
                   </Link>
@@ -200,7 +200,7 @@ export default function PricingCard() {
                 <div>
                   <label
                     htmlFor="waitlist-email"
-                    className="block text-sm font-medium text-[#F5F7FA] mb-1.5"
+                    className="block text-sm font-medium text-ink-primary mb-1.5"
                   >
                     Email address
                   </label>
@@ -214,7 +214,7 @@ export default function PricingCard() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     disabled={isSubmitting}
-                    className="!bg-[#111214]"
+                    className="!bg-suite-canvas"
                     aria-invalid={errorMessage ? 'true' : 'false'}
                     aria-describedby={
                       errorMessage ? 'waitlist-error' : undefined
@@ -225,10 +225,10 @@ export default function PricingCard() {
                 <div>
                   <label
                     htmlFor="waitlist-playlist-size"
-                    className="block text-sm font-medium text-[#F5F7FA] mb-1.5"
+                    className="block text-sm font-medium text-ink-primary mb-1.5"
                   >
                     Largest playlist size{' '}
-                    <span className="text-[#9AA3B2] font-normal">
+                    <span className="text-ink-secondary font-normal">
                       (optional)
                     </span>
                   </label>
@@ -238,7 +238,7 @@ export default function PricingCard() {
                     value={playlistSize}
                     onChange={(e) => setPlaylistSize(e.target.value)}
                     disabled={isSubmitting}
-                    className="w-full min-h-[44px] bg-[#111214] border border-[#2A2E37] rounded-lg px-4 py-2.5 font-sans text-sm sm:text-base text-[#F5F7FA] transition-colors duration-150 hover:border-[#3A404D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:border-[#FF4F1F] disabled:opacity-50"
+                    className="w-full min-h-[44px] bg-suite-canvas border border-suite-hairline rounded-lg px-4 py-2.5 font-sans text-sm sm:text-base text-ink-primary transition-colors duration-150 hover:border-suite-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:border-signal disabled:opacity-50"
                   >
                     <option value="">Select a playlist size...</option>
                     {PLAYLIST_SIZE_OPTIONS.map((option) => (
@@ -252,10 +252,10 @@ export default function PricingCard() {
                 <div>
                   <label
                     htmlFor="waitlist-primary-goal"
-                    className="block text-sm font-medium text-[#F5F7FA] mb-1.5"
+                    className="block text-sm font-medium text-ink-primary mb-1.5"
                   >
                     What do you want most?{' '}
-                    <span className="text-[#9AA3B2] font-normal">
+                    <span className="text-ink-secondary font-normal">
                       (optional)
                     </span>
                   </label>
@@ -265,7 +265,7 @@ export default function PricingCard() {
                     value={primaryGoal}
                     onChange={(e) => setPrimaryGoal(e.target.value)}
                     disabled={isSubmitting}
-                    className="w-full min-h-[44px] bg-[#111214] border border-[#2A2E37] rounded-lg px-4 py-2.5 font-sans text-sm sm:text-base text-[#F5F7FA] transition-colors duration-150 hover:border-[#3A404D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:border-[#FF4F1F] disabled:opacity-50"
+                    className="w-full min-h-[44px] bg-suite-canvas border border-suite-hairline rounded-lg px-4 py-2.5 font-sans text-sm sm:text-base text-ink-primary transition-colors duration-150 hover:border-suite-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:border-signal disabled:opacity-50"
                   >
                     <option value="">Choose your top workflow...</option>
                     {PRIMARY_GOAL_OPTIONS.map((option) => (
@@ -280,7 +280,7 @@ export default function PricingCard() {
                   <div
                     id="waitlist-error"
                     role="alert"
-                    className="rounded-lg bg-[#2E131A] border border-[#F43F5E]/45 px-3.5 py-2.5 text-sm text-[#FDA4AF]"
+                    className="rounded-lg bg-triage-remove-tint border border-triage-remove/45 px-3.5 py-2.5 text-sm text-[#FDA4AF]"
                   >
                     {errorMessage}
                   </div>
@@ -294,7 +294,7 @@ export default function PricingCard() {
                   {isSubmitting ? 'Saving your spot...' : 'Join Early Access'}
                 </Button>
 
-                <p className="text-xs text-[#9AA3B2] text-center">
+                <p className="text-xs text-ink-secondary text-center">
                   Stored privately for invite notifications only. Never sold or shared.
                 </p>
               </form>

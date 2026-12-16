@@ -18,7 +18,7 @@ export default function Landing() {
   const ogImageUrl = `${origin}/images/hero/design-systems.jpg`;
 
   return (
-    <div className="min-h-screen bg-[#111214] font-sans text-[#F5F7FA] selection:bg-[#FF4F1F]/30 selection:text-[#F5F7FA]">
+    <div className="min-h-screen bg-suite-canvas font-sans text-ink-primary selection:bg-signal/30 selection:text-ink-primary">
       <Head>
         <title>{PAGE_TITLE}</title>
         <meta name="description" content={PAGE_DESCRIPTION} />
@@ -44,16 +44,16 @@ export default function Landing() {
         <PricingCard />
       </main>
 
-      <footer className="border-t border-[#2A2E37] bg-[#111214]">
+      <footer className="border-t border-suite-hairline bg-suite-canvas">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2">
               <BrandMark size="sm" />
-              <span className="font-display font-bold text-base text-[#F5F7FA]">
+              <span className="font-display font-bold text-base text-ink-primary">
                 VidList Pro
               </span>
             </div>
-            <p className="text-xs text-[#9AA3B2]">
+            <p className="text-xs text-ink-secondary">
               &copy; 2026 VidList Pro (vidlistpro.com). Read-only by default;
               your source playlists are never edited.
             </p>
@@ -61,35 +61,35 @@ export default function Landing() {
 
           <nav
             aria-label="Footer navigation"
-            className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#9AA3B2]"
+            className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-secondary"
           >
             <Link
               href="/search"
-              className="inline-flex items-center min-h-[44px] px-2 hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded"
+              className="inline-flex items-center min-h-[44px] px-2 hover:text-ink-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal rounded"
             >
               Free Search
             </Link>
             <Link
               href="/tools"
-              className="inline-flex items-center min-h-[44px] px-2 hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded"
+              className="inline-flex items-center min-h-[44px] px-2 hover:text-ink-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal rounded"
             >
               Free Tools
             </Link>
             <Link
               href="/guides"
-              className="inline-flex items-center min-h-[44px] px-2 hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded"
+              className="inline-flex items-center min-h-[44px] px-2 hover:text-ink-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal rounded"
             >
               Guides
             </Link>
             <Link
               href="/library"
-              className="inline-flex items-center min-h-[44px] px-2 hover:text-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded"
+              className="inline-flex items-center min-h-[44px] px-2 hover:text-ink-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal rounded"
             >
               Library
             </Link>
             <a
               href="#waitlist"
-              className="inline-flex items-center min-h-[44px] px-2 text-[#FF784F] hover:text-[#FF4F1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] rounded"
+              className="inline-flex items-center min-h-[44px] px-2 text-[#FF784F] hover:text-signal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal rounded"
             >
               Early Access
             </a>

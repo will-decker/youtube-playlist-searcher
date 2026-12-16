@@ -274,7 +274,7 @@ export default function Search() {
       part.toLowerCase() === normalizedSearch ? (
         <mark
           key={index}
-          className="rounded bg-[#FF4F1F]/25 px-0.5 font-medium text-[#F5F7FA]"
+          className="rounded bg-signal/25 px-0.5 font-medium text-ink-primary"
         >
           {part}
         </mark>
@@ -325,20 +325,20 @@ export default function Search() {
         />
       </Head>
 
-      <div className="rounded-xl border border-[#2A2E37] bg-[#111214] px-4 py-8 text-[#F5F7FA] sm:px-8 sm:py-10">
+      <div className="rounded-xl border border-suite-hairline bg-suite-canvas px-4 py-8 text-ink-primary sm:px-8 sm:py-10">
         {/* Hero / Search Header */}
         <section className="mx-auto mb-10 max-w-3xl text-center">
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#2A2E37] bg-[#191B1F] px-3 py-1 font-mono text-xs uppercase tracking-wider text-[#9AA3B2]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#FF4F1F]" aria-hidden="true" />
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-suite-hairline bg-suite-surface px-3 py-1 font-mono text-xs uppercase tracking-wider text-ink-secondary">
+            <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden="true" />
             Free Public Playlist Inspector · Zero Sign-In
           </p>
 
-          <h1 className="mb-4 font-display text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-5xl">
+          <h1 className="mb-4 font-display text-3xl font-bold tracking-tight text-ink-primary sm:text-5xl">
             Search, Audit &amp; Export Any{' '}
-            <span className="text-[#FF4F1F]">YouTube Playlist</span>
+            <span className="text-signal">YouTube Playlist</span>
           </h1>
 
-          <p className="mx-auto mb-8 max-w-2xl text-base leading-relaxed text-[#9AA3B2]">
+          <p className="mx-auto mb-8 max-w-2xl text-base leading-relaxed text-ink-secondary">
             Load up to 250 public videos, check total watch time, spot duplicates and
             unavailable entries, search video transcripts, and export to CSV or Markdown.
           </p>
@@ -357,14 +357,14 @@ export default function Search() {
                 value={playlistId}
                 onChange={(e) => setPlaylistId(e.target.value)}
                 placeholder="Paste YouTube Playlist URL or ID..."
-                className="min-h-[48px] w-full rounded-lg border border-[#2A2E37] bg-[#191B1F] px-4 py-3 text-base text-[#F5F7FA] placeholder:text-[#9AA3B2] transition-colors focus:border-[#FF4F1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                className="min-h-[48px] w-full rounded-lg border border-suite-hairline bg-suite-surface px-4 py-3 text-base text-ink-primary placeholder:text-ink-secondary transition-colors focus:border-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
               />
             </div>
 
             <button
               type="submit"
               disabled={isLoading}
-              className="min-h-[48px] shrink-0 rounded-lg bg-[#FF4F1F] px-6 py-3 font-display text-sm font-semibold uppercase tracking-wide text-[#111214] transition-colors hover:bg-[#E64519] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111214]"
+              className="min-h-[48px] shrink-0 rounded-lg bg-signal px-6 py-3 font-display text-sm font-semibold uppercase tracking-wide text-suite-canvas transition-colors hover:bg-signal-hover disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-suite-canvas"
             >
               {isLoading && !batchProgress ? 'LOADING...' : 'SEARCH NOW'}
             </button>
@@ -373,9 +373,9 @@ export default function Search() {
           {error && (
             <div
               role="alert"
-              className="mx-auto mt-5 max-w-2xl rounded-lg border border-[#F43F5E]/40 bg-[#F43F5E]/10 px-4 py-3 text-left text-sm text-[#F5F7FA]"
+              className="mx-auto mt-5 max-w-2xl rounded-lg border border-triage-remove/40 bg-triage-remove/10 px-4 py-3 text-left text-sm text-ink-primary"
             >
-              <span className="font-mono text-xs font-semibold uppercase text-[#F43F5E]">
+              <span className="font-mono text-xs font-semibold uppercase text-triage-remove">
                 Error:{' '}
               </span>
               {error}
@@ -387,17 +387,17 @@ export default function Search() {
         {showPrivateErrorCta && (
           <section
             aria-label="Private playlist early access"
-            className="mx-auto mb-8 max-w-2xl rounded-xl border border-[#2A2E37] bg-[#191B1F] p-5"
+            className="mx-auto mb-8 max-w-2xl rounded-xl border border-suite-hairline bg-suite-surface p-5"
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="mb-1 font-mono text-xs uppercase tracking-wider text-[#F59E0B]">
+                <p className="mb-1 font-mono text-xs uppercase tracking-wider text-triage-warn">
                   Private or unlisted playlist?
                 </p>
-                <h2 className="mb-1 font-display text-lg font-semibold text-[#F5F7FA]">
+                <h2 className="mb-1 font-display text-lg font-semibold text-ink-primary">
                   Connect your account with VidList Pro
                 </h2>
-                <p className="text-sm leading-relaxed text-[#9AA3B2]">
+                <p className="text-sm leading-relaxed text-ink-secondary">
                   Public search only reads public playlists. Join Early Access for private
                   playlist imports, Focus Triage, AI cleanup, and verified private playlist
                   copy.
@@ -405,7 +405,7 @@ export default function Search() {
               </div>
               <a
                 href="/#waitlist"
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-[#FF4F1F] px-4 py-2.5 text-sm font-semibold text-[#111214] transition-colors hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F]"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-signal px-4 py-2.5 text-sm font-semibold text-suite-canvas transition-colors hover:bg-signal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-suite-surface"
               >
                 Join Early Access →
               </a>
@@ -418,24 +418,24 @@ export default function Search() {
           <div
             role="status"
             aria-live="polite"
-            className="mb-6 rounded-xl border border-[#2A2E37] bg-[#191B1F] p-4"
+            className="mb-6 rounded-xl border border-suite-hairline bg-suite-surface p-4"
           >
             <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#F5F7FA]">
+              <p className="font-mono text-xs uppercase tracking-wider text-ink-primary">
                 Loading playlist batch · {batchProgress.loaded} / {batchProgress.target}{' '}
                 videos
               </p>
               <button
                 type="button"
                 onClick={handleCancelLoading}
-                className="min-h-[44px] rounded-md border border-[#F43F5E]/50 bg-[#F43F5E]/15 px-3 py-1.5 text-xs font-medium text-[#F43F5E] transition-colors hover:bg-[#F43F5E]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                className="min-h-[44px] rounded-md border border-triage-remove/50 bg-triage-remove/15 px-3 py-1.5 text-xs font-medium text-triage-remove transition-colors hover:bg-triage-remove/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
               >
                 Cancel loading
               </button>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-[#22262E]">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-suite-subtle">
               <div
-                className="h-full rounded-full bg-[#FF4F1F] transition-transform duration-300"
+                className="h-full rounded-full bg-signal transition-transform duration-300"
                 style={{
                   width: `${Math.min(
                     100,
@@ -452,48 +452,48 @@ export default function Search() {
             {/* Playlist Stats Strip */}
             <section
               aria-label="Playlist statistics"
-              className="mb-6 rounded-xl border border-[#2A2E37] bg-[#191B1F] p-4 sm:p-5"
+              className="mb-6 rounded-xl border border-suite-hairline bg-suite-surface p-4 sm:p-5"
             >
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-lg border border-[#2A2E37] bg-[#111214] p-3.5">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                <div className="rounded-lg border border-suite-hairline bg-suite-canvas p-3.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-ink-secondary">
                     Loaded Videos
                   </p>
-                  <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#F5F7FA]">
+                  <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-ink-primary">
                     {stats.totalCount}
                     {nextPageToken ? '+' : ''}
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#2A2E37] bg-[#111214] p-3.5">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                <div className="rounded-lg border border-suite-hairline bg-suite-canvas p-3.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-ink-secondary">
                     Total Duration
                   </p>
-                  <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#F5F7FA]">
+                  <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-ink-primary">
                     {stats.formattedDuration}
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#2A2E37] bg-[#111214] p-3.5">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                <div className="rounded-lg border border-suite-hairline bg-suite-canvas p-3.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-ink-secondary">
                     Duplicates
                   </p>
                   <p
                     className={`mt-1 font-mono text-2xl font-semibold tabular-nums ${
-                      stats.duplicateCount > 0 ? 'text-[#F59E0B]' : 'text-[#22C55E]'
+                      stats.duplicateCount > 0 ? 'text-triage-warn' : 'text-triage-keep'
                     }`}
                   >
                     {stats.duplicateCount}
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#2A2E37] bg-[#111214] p-3.5">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                <div className="rounded-lg border border-suite-hairline bg-suite-canvas p-3.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-ink-secondary">
                     Unavailable
                   </p>
                   <p
                     className={`mt-1 font-mono text-2xl font-semibold tabular-nums ${
-                      stats.unavailableCount > 0 ? 'text-[#F43F5E]' : 'text-[#22C55E]'
+                      stats.unavailableCount > 0 ? 'text-triage-remove' : 'text-triage-keep'
                     }`}
                   >
                     {stats.unavailableCount}
@@ -502,14 +502,14 @@ export default function Search() {
               </div>
 
               {stats.topCreators.length > 0 && (
-                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#2A2E37] pt-3.5">
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-suite-hairline pt-3.5">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-ink-secondary">
                     Top creators:
                   </span>
                   {stats.topCreators.map((creator) => (
                     <span
                       key={creator.name}
-                      className="rounded-md border border-[#2A2E37] bg-[#22262E] px-2.5 py-1 text-xs text-[#F5F7FA]"
+                      className="rounded-md border border-suite-hairline bg-suite-subtle px-2.5 py-1 text-xs text-ink-primary"
                     >
                       {creator.name} ({creator.count})
                     </span>
@@ -522,17 +522,17 @@ export default function Search() {
             {showLargePlaylistCta && (
               <section
                 aria-label="Large playlist upgrade"
-                className="mb-6 rounded-xl border border-[#FF4F1F]/35 bg-[#191B1F] p-5"
+                className="mb-6 rounded-xl border border-signal/35 bg-suite-surface p-5"
               >
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div>
-                    <p className="mb-1 font-mono text-xs uppercase tracking-wider text-[#FF4F1F]">
+                    <p className="mb-1 font-mono text-xs uppercase tracking-wider text-signal">
                       Large playlist detected
                     </p>
-                    <h2 className="mb-1 font-display text-lg font-semibold text-[#F5F7FA]">
+                    <h2 className="mb-1 font-display text-lg font-semibold text-ink-primary">
                       Clean up 50+ video playlists in minutes without losing order
                     </h2>
-                    <p className="text-sm leading-relaxed text-[#9AA3B2]">
+                    <p className="text-sm leading-relaxed text-ink-secondary">
                       Get Focus Triage keyboard review, AI criteria cleanup with quoted
                       evidence, and verified private playlist copy—without editing your
                       original playlist.
@@ -540,7 +540,7 @@ export default function Search() {
                   </div>
                   <a
                     href="/#waitlist"
-                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-[#FF4F1F] px-4 py-2.5 text-sm font-semibold text-[#111214] transition-colors hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#191B1F]"
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-signal px-4 py-2.5 text-sm font-semibold text-suite-canvas transition-colors hover:bg-signal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-suite-surface"
                   >
                     Join Early Access →
                   </a>
@@ -551,7 +551,7 @@ export default function Search() {
             {/* Filter, Sort & Export Toolbar */}
             <section
               aria-label="Filter, sort, and export controls"
-              className="mb-6 space-y-4 rounded-xl border border-[#2A2E37] bg-[#191B1F] p-4 sm:p-5"
+              className="mb-6 space-y-4 rounded-xl border border-suite-hairline bg-suite-surface p-4 sm:p-5"
             >
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
                 <div className="relative flex-1">
@@ -564,7 +564,7 @@ export default function Search() {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Filter videos by title, description, or channel..."
-                    className="min-h-[44px] w-full rounded-lg border border-[#2A2E37] bg-[#111214] px-4 py-2.5 text-sm text-[#F5F7FA] placeholder:text-[#9AA3B2] transition-colors focus:border-[#FF4F1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                    className="min-h-[44px] w-full rounded-lg border border-suite-hairline bg-suite-canvas px-4 py-2.5 text-sm text-ink-primary placeholder:text-ink-secondary transition-colors focus:border-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                   />
                 </div>
 
@@ -573,7 +573,7 @@ export default function Search() {
                     type="button"
                     onClick={handleExportCsv}
                     disabled={displayedVideos.length === 0}
-                    className="min-h-[44px] rounded-lg border border-[#2A2E37] bg-[#22262E] px-3.5 py-2 text-xs font-medium text-[#F5F7FA] transition-colors hover:border-[#9AA3B2] hover:bg-[#2A2E37] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                    className="min-h-[44px] rounded-lg border border-suite-hairline bg-suite-subtle px-3.5 py-2 text-xs font-medium text-ink-primary transition-colors hover:border-ink-secondary hover:bg-suite-hairline disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                   >
                     Export CSV
                   </button>
@@ -581,14 +581,14 @@ export default function Search() {
                     type="button"
                     onClick={handleExportMarkdown}
                     disabled={displayedVideos.length === 0}
-                    className="min-h-[44px] rounded-lg border border-[#2A2E37] bg-[#22262E] px-3.5 py-2 text-xs font-medium text-[#F5F7FA] transition-colors hover:border-[#9AA3B2] hover:bg-[#2A2E37] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                    className="min-h-[44px] rounded-lg border border-suite-hairline bg-suite-subtle px-3.5 py-2 text-xs font-medium text-ink-primary transition-colors hover:border-ink-secondary hover:bg-suite-hairline disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                   >
                     Export Markdown
                   </button>
                   {exportNotice && (
                     <span
                       role="status"
-                      className="font-mono text-xs text-[#22C55E]"
+                      className="font-mono text-xs text-triage-keep"
                     >
                       {exportNotice}
                     </span>
@@ -596,14 +596,14 @@ export default function Search() {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-3 border-t border-[#2A2E37] pt-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-col gap-3 border-t border-suite-hairline pt-4 lg:flex-row lg:items-center lg:justify-between">
                 {/* Filter Pills */}
                 <div
                   role="group"
                   aria-label="Filter playlist entries"
                   className="flex flex-wrap items-center gap-2"
                 >
-                  <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                  <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-ink-secondary">
                     Filter:
                   </span>
                   {FILTER_OPTIONS.map((option) => {
@@ -621,10 +621,10 @@ export default function Search() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setStatusFilter(option.id)}
-                        className={`min-h-[44px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
+                        className={`min-h-[44px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
                           active
-                            ? 'border-[#FF4F1F] bg-[#FF4F1F] font-semibold text-[#111214]'
-                            : 'border-[#2A2E37] bg-[#111214] text-[#9AA3B2] hover:border-[#9AA3B2] hover:text-[#F5F7FA]'
+                            ? 'border-signal bg-signal font-semibold text-suite-canvas'
+                            : 'border-suite-hairline bg-suite-canvas text-ink-secondary hover:border-ink-secondary hover:text-ink-primary'
                         }`}
                       >
                         {option.label}{' '}
@@ -640,7 +640,7 @@ export default function Search() {
                   aria-label="Sort playlist entries"
                   className="flex flex-wrap items-center gap-2"
                 >
-                  <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-[#9AA3B2]">
+                  <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-ink-secondary">
                     Sort:
                   </span>
                   {SORT_OPTIONS.map((option) => {
@@ -651,10 +651,10 @@ export default function Search() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setSortBy(option.id)}
-                        className={`min-h-[44px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] ${
+                        className={`min-h-[44px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
                           active
-                            ? 'border-[#FF4F1F]/70 bg-[#22262E] text-[#F5F7FA]'
-                            : 'border-[#2A2E37] bg-[#111214] text-[#9AA3B2] hover:border-[#9AA3B2] hover:text-[#F5F7FA]'
+                            ? 'border-signal/70 bg-suite-subtle text-ink-primary'
+                            : 'border-suite-hairline bg-suite-canvas text-ink-secondary hover:border-ink-secondary hover:text-ink-primary'
                         }`}
                       >
                         {option.label}
@@ -664,14 +664,14 @@ export default function Search() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#2A2E37] pt-3 text-xs text-[#9AA3B2]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-suite-hairline pt-3 text-xs text-ink-secondary">
                 <p className="font-mono">
                   Showing{' '}
-                  <span className="font-semibold text-[#F5F7FA]">
+                  <span className="font-semibold text-ink-primary">
                     {displayedVideos.length}
                   </span>{' '}
                   of{' '}
-                  <span className="font-semibold text-[#F5F7FA]">{videos.length}</span>{' '}
+                  <span className="font-semibold text-ink-primary">{videos.length}</span>{' '}
                   loaded videos
                 </p>
                 <p className="font-mono">
@@ -703,13 +703,13 @@ export default function Search() {
                   return (
                     <article
                       key={`${video.id || metadata.videoId || 'item'}-${index}`}
-                      className="flex h-full flex-col overflow-hidden rounded-xl border border-[#2A2E37] bg-[#191B1F] transition-colors hover:border-[#3A404D]"
+                      className="flex h-full flex-col overflow-hidden rounded-xl border border-suite-hairline bg-suite-surface transition-colors hover:border-suite-strong"
                     >
                       <button
                         type="button"
                         onClick={() => setSelectedVideo(video)}
                         aria-label={`Open video details and transcript for ${metadata.title}`}
-                        className="group relative block aspect-video w-full overflow-hidden border-b border-[#2A2E37] bg-[#111214] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F1F]"
+                        className="group relative block aspect-video w-full overflow-hidden border-b border-suite-hairline bg-suite-canvas text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
                       >
                         {thumbnailUrl ? (
                           <img
@@ -720,9 +720,9 @@ export default function Search() {
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                           />
                         ) : (
-                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#111214] p-4 text-center">
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-suite-canvas p-4 text-center">
                             <svg
-                              className="h-8 w-8 text-[#9AA3B2]/50"
+                              className="h-8 w-8 text-ink-secondary/50"
                               viewBox="0 0 24 24"
                               fill="none"
                               stroke="currentColor"
@@ -732,34 +732,34 @@ export default function Search() {
                               <rect x="3" y="5" width="18" height="14" rx="2" />
                               <path d="M10 9l5 3-5 3V9z" />
                             </svg>
-                            <span className="font-mono text-xs uppercase tracking-wider text-[#9AA3B2]">
+                            <span className="font-mono text-xs uppercase tracking-wider text-ink-secondary">
                               {unavailable ? 'Unavailable video' : 'No preview'}
                             </span>
                           </div>
                         )}
 
-                        <div className="pointer-events-none absolute inset-0 bg-[#111214]/0 transition-colors group-hover:bg-[#111214]/45" />
+                        <div className="pointer-events-none absolute inset-0 bg-suite-canvas/0 transition-colors group-hover:bg-suite-canvas/45" />
 
                         <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
-                          <span className="rounded-lg bg-[#FF4F1F] px-3.5 py-1.5 font-display text-xs font-semibold uppercase tracking-wide text-[#111214]">
+                          <span className="rounded-lg bg-signal px-3.5 py-1.5 font-display text-xs font-semibold uppercase tracking-wide text-suite-canvas">
                             Open Inspector
                           </span>
                         </div>
 
                         {durationLabel && (
-                          <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-[#111214]/90 px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums text-[#F5F7FA]">
+                          <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-suite-canvas/90 px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums text-ink-primary">
                             {durationLabel}
                           </span>
                         )}
 
                         <div className="pointer-events-none absolute left-2 top-2 flex gap-1.5">
                           {duplicate && (
-                            <span className="rounded border border-[#F59E0B]/50 bg-[#111214]/90 px-2 py-0.5 font-mono text-[11px] font-medium uppercase text-[#F59E0B]">
+                            <span className="rounded border border-triage-warn/50 bg-suite-canvas/90 px-2 py-0.5 font-mono text-[11px] font-medium uppercase text-triage-warn">
                               Duplicate
                             </span>
                           )}
                           {unavailable && (
-                            <span className="rounded border border-[#F43F5E]/50 bg-[#111214]/90 px-2 py-0.5 font-mono text-[11px] font-medium uppercase text-[#F43F5E]">
+                            <span className="rounded border border-triage-remove/50 bg-suite-canvas/90 px-2 py-0.5 font-mono text-[11px] font-medium uppercase text-triage-remove">
                               Unavailable
                             </span>
                           )}
@@ -769,37 +769,37 @@ export default function Search() {
                       <div className="flex flex-1 flex-col justify-between p-4">
                         <div>
                           <h2
-                            className="mb-1.5 font-display text-base font-semibold leading-snug text-[#F5F7FA]"
+                            className="mb-1.5 font-display text-base font-semibold leading-snug text-ink-primary"
                             title={metadata.title}
                           >
                             <button
                               type="button"
                               onClick={() => setSelectedVideo(video)}
-                              className="line-clamp-2 w-full rounded text-left transition-colors hover:text-[#FF4F1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                              className="line-clamp-2 w-full rounded text-left transition-colors hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                             >
                               {renderHighlightedText(metadata.title)}
                             </button>
                           </h2>
 
-                          <p className="mb-2.5 text-sm font-medium text-[#9AA3B2]">
+                          <p className="mb-2.5 text-sm font-medium text-ink-secondary">
                             {metadata.uploader || 'Uploader unknown'}
                           </p>
 
                           {metadata.description && (
-                            <p className="mb-4 line-clamp-3 text-xs leading-relaxed text-[#9AA3B2]/90">
+                            <p className="mb-4 line-clamp-3 text-xs leading-relaxed text-ink-secondary/90">
                               {renderHighlightedText(metadata.description)}
                             </p>
                           )}
                         </div>
 
-                        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#2A2E37] pt-3">
-                          <span className="truncate rounded border border-[#2A2E37] bg-[#111214] px-2 py-1 font-mono text-[11px] text-[#9AA3B2]">
+                        <div className="mt-auto flex items-center justify-between gap-2 border-t border-suite-hairline pt-3">
+                          <span className="truncate rounded border border-suite-hairline bg-suite-canvas px-2 py-1 font-mono text-[11px] text-ink-secondary">
                             {metadata.videoId || 'Unavailable entry'}
                           </span>
                           <button
                             type="button"
                             onClick={() => setSelectedVideo(video)}
-                            className="min-h-[44px] shrink-0 rounded-md px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#FF4F1F] transition-colors hover:bg-[#22262E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                            className="min-h-[44px] shrink-0 rounded-md px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-signal transition-colors hover:bg-suite-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                           >
                             Transcript →
                           </button>
@@ -810,12 +810,12 @@ export default function Search() {
                 })}
               </div>
             ) : (
-              <div className="rounded-xl border border-[#2A2E37] bg-[#191B1F] p-10 text-center">
-                <p className="font-display text-xl font-semibold text-[#F5F7FA]">
+              <div className="rounded-xl border border-suite-hairline bg-suite-surface p-10 text-center">
+                <p className="font-display text-xl font-semibold text-ink-primary">
                   No loaded videos match{' '}
                   {trimmedSearch ? `"${trimmedSearch}"` : 'your current filter'}.
                 </p>
-                <p className="mt-2 text-sm text-[#9AA3B2]">
+                <p className="mt-2 text-sm text-ink-secondary">
                   Try clearing your search term or switching back to the All filter.
                 </p>
                 {(trimmedSearch || statusFilter !== 'all') && (
@@ -825,7 +825,7 @@ export default function Search() {
                       setSearchTerm('');
                       setStatusFilter('all');
                     }}
-                    className="mt-4 min-h-[44px] rounded-lg border border-[#2A2E37] bg-[#22262E] px-4 py-2 text-sm font-medium text-[#F5F7FA] transition-colors hover:border-[#FF4F1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                    className="mt-4 min-h-[44px] rounded-lg border border-suite-hairline bg-suite-subtle px-4 py-2 text-sm font-medium text-ink-primary transition-colors hover:border-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                   >
                     Reset filters
                   </button>
@@ -840,7 +840,7 @@ export default function Search() {
                   type="button"
                   onClick={handleLoadMore}
                   disabled={isLoading || !nextPageToken}
-                  className="min-h-[44px] w-full rounded-lg border border-[#2A2E37] bg-[#22262E] px-6 py-2.5 font-display text-sm font-semibold uppercase tracking-wide text-[#F5F7FA] transition-colors hover:border-[#9AA3B2] hover:bg-[#2A2E37] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:w-auto"
+                  className="min-h-[44px] w-full rounded-lg border border-suite-hairline bg-suite-subtle px-6 py-2.5 font-display text-sm font-semibold uppercase tracking-wide text-ink-primary transition-colors hover:border-ink-secondary hover:bg-suite-hairline disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:w-auto"
                 >
                   {isLoading
                     ? 'LOADING...'
@@ -855,7 +855,7 @@ export default function Search() {
                   type="button"
                   onClick={handleLoadUpTo250}
                   disabled={isLoading}
-                  className="min-h-[44px] w-full rounded-lg border border-[#FF4F1F]/50 bg-[#FF4F1F]/15 px-6 py-2.5 font-display text-sm font-semibold uppercase tracking-wide text-[#FF4F1F] transition-colors hover:bg-[#FF4F1F] hover:text-[#111214] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:w-auto"
+                  className="min-h-[44px] w-full rounded-lg border border-signal/50 bg-signal/15 px-6 py-2.5 font-display text-sm font-semibold uppercase tracking-wide text-signal transition-colors hover:bg-signal hover:text-suite-canvas disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:w-auto"
                 >
                   Load up to {MAX_BOUNDED_ITEMS}
                 </button>
@@ -865,7 +865,7 @@ export default function Search() {
                 <button
                   type="button"
                   onClick={handleCancelLoading}
-                  className="min-h-[44px] w-full rounded-lg border border-[#F43F5E]/50 bg-[#F43F5E]/15 px-5 py-2.5 text-sm font-medium text-[#F43F5E] transition-colors hover:bg-[#F43F5E]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F] sm:w-auto"
+                  className="min-h-[44px] w-full rounded-lg border border-triage-remove/50 bg-triage-remove/15 px-5 py-2.5 text-sm font-medium text-triage-remove transition-colors hover:bg-triage-remove/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:w-auto"
                 >
                   Cancel
                 </button>
@@ -873,12 +873,12 @@ export default function Search() {
 
               {reachedBoundedCap && (
                 <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:gap-4">
-                  <span className="rounded-lg border border-[#2A2E37] bg-[#191B1F] px-4 py-2.5 font-mono text-xs text-[#9AA3B2]">
+                  <span className="rounded-lg border border-suite-hairline bg-suite-surface px-4 py-2.5 font-mono text-xs text-ink-secondary">
                     Free public search capped at {MAX_BOUNDED_ITEMS} videos
                   </span>
                   <a
                     href="/#waitlist"
-                    className="inline-flex min-h-[44px] items-center rounded-lg bg-[#FF4F1F] px-4 py-2.5 text-sm font-semibold text-[#111214] transition-colors hover:bg-[#E64519] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F1F]"
+                    className="inline-flex min-h-[44px] items-center rounded-lg bg-signal px-4 py-2.5 text-sm font-semibold text-suite-canvas transition-colors hover:bg-signal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                   >
                     Import full playlist →
                   </a>

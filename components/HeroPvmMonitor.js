@@ -436,7 +436,7 @@ export default function HeroPvmMonitor({
   }, []);
 
   return (
-    <div className="relative aspect-video w-full rounded-lg overflow-hidden border border-[#2A2E37] bg-[#111214]">
+    <div className="relative aspect-video w-full rounded-lg overflow-hidden border border-suite-hairline bg-suite-canvas">
       {/* Real SSR / reduced-motion / fallback thumbnail image */}
       <img
         src={activeItem.thumbnail}
@@ -466,14 +466,14 @@ export default function HeroPvmMonitor({
       {/* Broadcast OSD: bottom-left title + bottom-right duration */}
       <div className="pointer-events-none absolute inset-x-3 bottom-2.5 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-display font-bold text-sm sm:text-base text-[#F5F7FA] leading-tight truncate drop-shadow-sm">
+          <p className="font-display font-bold text-sm sm:text-base text-ink-primary leading-tight truncate drop-shadow-sm">
             {activeItem.title}
           </p>
           <p className="text-[11px] sm:text-xs text-[#D1D7E2] truncate">
             {activeItem.subtitle}
           </p>
         </div>
-        <span className="shrink-0 px-2 py-0.5 rounded bg-[#111214]/90 border border-[#2A2E37] font-mono text-[11px] sm:text-xs tabular-nums text-[#F5F7FA]">
+        <span className="shrink-0 px-2 py-0.5 rounded bg-suite-canvas/90 border border-suite-hairline font-mono text-[11px] sm:text-xs tabular-nums text-ink-primary">
           {activeItem.duration}
         </span>
       </div>
